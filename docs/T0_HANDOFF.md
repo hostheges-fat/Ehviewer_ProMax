@@ -1,6 +1,6 @@
 # T0 Handoff — EhViewer Pro Max
 
-> Status: GitHub App access is now enabled for this repository. Working branch created successfully. Implementation has not yet changed app source code; this commit records the verified baseline and safety constraints.
+> Status: GitHub App access verified; isolated implementation branch created. Initial product identity and launcher branding changes are committed. No APK build has been verified yet.
 
 ## 1. Product requirements
 
@@ -30,9 +30,9 @@
 - Java/Kotlin bytecode target: Java 21.
 - `compileSdk 35`, `minSdk 23`, `targetSdk 30`.
 - Existing namespace: `com.hippo.ehviewer`.
-- Existing applicationId: `com.xjs.ehviewer`.
-- Existing versionCode: `111`; versionName: `2.0.2.11`.
-- Existing app label: `EhViewer`.
+- Base-branch applicationId: `com.xjs.ehviewer`; working branch now uses `ehviewer.pro.max`.
+- Base-branch versionCode/versionName: `111` / `2.0.2.11`; working branch now uses `112` / `2026.12.22.3.00`.
+- Base-branch app label: `EhViewer`; working branch now uses `Ehviewer1222`.
 - GitHub workflow config uses Temurin JDK 21 and `./gradlew app:assembleDebug`.
 - The working runtime has JDK 21 but no configured Android SDK; no local APK build has been produced.
 - The latest base commit query returned no associated push workflow runs; CI success is not yet established.
@@ -110,11 +110,14 @@ These paths and the tag-selection flow already exist on the live branch. The pat
 ## 10. Current execution state
 
 - Authorization verified: GitHub App installation `188485524` lists `hostheges-fat/Ehviewer_ProMax` with push permission.
-- Working branch created: `codex/ehviewerpromax-ui-20261222`.
-- Branch base: `cfad605f56c7fccec027fd0a84db0dab2ef9012e`.
-- This handoff file is being committed first.
-- No app source changes or APK artifacts have been made yet.
-- Local build is blocked by missing Android SDK configuration; use the repository's GitHub Actions once branch workflow triggers are enabled.
+- Working branch: `codex/ehviewerpromax-ui-20261222`; base `cfad605f56c7fccec027fd0a84db0dab2ef9012e`.
+- T0 document commit: `3b58decdc2a960774615de086bf8a3c85e409c7b`.
+- Product metadata commit: `b753cea8bfe5361c486dee97fc7432a85687e012`.
+- App label commit: `904f4d5147bcd2f27352e121afe2424337a69e28`.
+- Pastel launcher vector commit: `11fffabb47a6dd227f6b651dd3ce632cbacf204e`.
+- Manifest launcher icon commit: `31629ae5a53c570fe05fca4c27f3fa9ed1849cd0`.
+- Working branch now has applicationId `ehviewer.pro.max`, versionCode `112`, versionName `2026.12.22.3.00`, app label `Ehviewer1222`, aligned FileProvider authority constants, and a pastel uppercase-E vector icon.
+- GitHub Actions query for the latest commit returned no runs. Local build remains blocked by missing Android SDK; no APK is available.
 
 ## 11. Next actions
 
@@ -134,3 +137,14 @@ These paths and the tag-selection flow already exist on the live branch. The pat
 ## 12. Handoff rule
 
 At each meaningful session end, update this document with branch/head, changed paths, rationale, actual tests/build results, blockers and the next smallest action. A new session must read this file and verify the live branch HEAD before continuing.
+
+
+## 13. Session log — 2026-12-22
+
+- Confirmed GitHub App installation now includes this repository with push/admin/maintain permissions.
+- Created `codex/ehviewerpromax-ui-20261222` from the verified base commit; original base branch was not modified.
+- Committed the initial handoff document and the first branding/metadata slice described above.
+- Updated `app/build.gradle`, `app/src/main/res/values/strings.xml`, `app/src/main/AndroidManifest.xml`, and added `app/src/main/res/drawable/ic_launcher_pro_max.xml`.
+- Read-back verification confirms applicationId, version values, label, FileProvider manifest placeholder, and launcher icon references are consistent at the file-text level.
+- GitHub Actions returned no workflow runs for the latest commit; no compilation or runtime test has been claimed.
+- Next: verify Gradle/AGP wrapper compatibility and CI behavior; audit authority call sites, test.key, version tags, and feature parity before broader UI work.
