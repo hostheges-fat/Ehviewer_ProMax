@@ -117,7 +117,7 @@ These paths and the tag-selection flow already exist on the live branch. The pat
 - Pastel launcher vector commit: `11fffabb47a6dd227f6b651dd3ce632cbacf204e`.
 - Manifest launcher icon commit: `31629ae5a53c570fe05fca4c27f3fa9ed1849cd0`.
 - Working branch now has applicationId `ehviewer.pro.max`, versionCode `112`, versionName `2026.12.22.3.00`, app label `Ehviewer1222`, aligned FileProvider authority constants, and a pastel uppercase-E vector icon.
-- GitHub Actions query for the latest commit returned no runs. Local build remains blocked by missing Android SDK; no APK is available.
+- A draft PR is open: https://github.com/hostheges-fat/Ehviewer_ProMax/pull/1 (head `codex/ehviewerpromax-ui-20261222`, base `BiLi_PC_Gamer`). The workflow is configured for pushes and PRs targeting only `BiLi_PC_Gamer`; no run was returned by the workflow-runs query for the current PR head. Local build remains blocked by missing Android SDK; no APK is available.
 
 ## 11. Next actions
 
@@ -148,3 +148,5 @@ At each meaningful session end, update this document with branch/head, changed p
 - Read-back verification confirms applicationId, version values, label, FileProvider manifest placeholder, and launcher icon references are consistent at the file-text level.
 - GitHub Actions returned no workflow runs for the latest commit; no compilation or runtime test has been claimed.
 - Next: verify Gradle/AGP wrapper compatibility and CI behavior; audit authority call sites, test.key, version tags, and feature parity before broader UI work.
+
+- Draft PR #1 created to expose the initial slice to review and target the existing CI workflow; it was not merged. Workflow-run lookup returned no runs for the PR head.
