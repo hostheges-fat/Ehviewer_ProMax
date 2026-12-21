@@ -61,8 +61,8 @@ android {
             buildConfigField 'String', 'FILE_PROVIDER_AUTHORITY', '"ehviewer.pro.max.fileprovider"'
         }
         debug {
-            applicationIdSuffix ".debug"
-            buildConfigField 'String', 'FILE_PROVIDER_AUTHORITY', '"ehviewer.pro.max.debug.fileprovider"'
+            // Keep the personal-use debug APK installable under the requested package ID.
+            buildConfigField 'String', 'FILE_PROVIDER_AUTHORITY', '"ehviewer.pro.max.fileprovider"'
         }
     }
 
