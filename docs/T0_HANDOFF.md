@@ -4,6 +4,15 @@
 
 ## 1. Product requirements
 
+### Personal-device target (owner confirmed)
+- Personal-use software only; do not spend effort on commercial product polish, wide device coverage, store compliance, or broad OEM compatibility unless it affects the target handset.
+- Primary device: HONOR GT Pro.
+- OS target: Android 17.
+- UI language: Simplified Chinese (zh-CN).
+- First-release acceptance: install and launch reliably on this handset; Chinese navigation and core browse/search/login/read/download flows work smoothly.
+- Visual priority: comfortable one-handed use, clear text hierarchy, smooth scrolling/gestures, restrained transitions, low jank and sensible battery/memory use. Avoid expensive visual effects that make the image reader slower.
+- Do not treat the version as a public-market product release; prioritize this device and personal workflow.
+
 - Display name: `Ehviewer1222`
 - Android applicationId requested: `ehviewer.pro.max`
 - Version name requested: `2026.12.22.3.00`
@@ -35,6 +44,7 @@
 - Base-branch app label: `EhViewer`; working branch now uses `Ehviewer1222`.
 - GitHub workflow config uses Temurin JDK 21 and `./gradlew app:assembleDebug`.
 - The working runtime has JDK 21 but no configured Android SDK; no local APK build has been produced.
+- Debug applicationIdSuffix has been removed so the debug APK also uses the requested exact package ID ehviewer.pro.max.
 - The latest base commit query returned no associated push workflow runs; CI success is not yet established.
 
 Versioning: set requested versionName exactly. Select a monotonically increasing integer versionCode after examining release/tag history. Changing applicationId creates a separate Android install identity, not an in-place update to `com.xjs.ehviewer`.
@@ -109,6 +119,18 @@ These paths and the tag-selection flow already exist on the live branch. The pat
 
 ## 10. Current execution state
 
+### User-facing progress preference
+- Report in plain Chinese, without engineering-heavy phrasing or self-justifying analysis.
+- One sentence should communicate one concrete, user-visible meaning or next step.
+- Stop to report only when a test run is actually in progress; state a specific expected finish time in Beijing time (China Standard Time, UTC+08:00). Do not fabricate an ETA when no test is running.
+- Avoid status chatter that does not change the user's understanding of usability, next delivery, or a real blocker.
+
+### First usable personal build estimate
+- Estimate: about 3–5 focused development days for the first installable daily-use version on HONOR GT Pro / Android 17 / Simplified Chinese.
+- Scope: stable build/install/startup, first-pass home and key navigation refresh, preserve core browse/search/login/reader/download behavior, and targeted device regression.
+- A full restyle and Kotlin migration of every legacy screen is a separate follow-up measured in additional weeks; it is not a prerequisite for the first usable build.
+
+
 - Authorization verified: GitHub App installation `188485524` lists `hostheges-fat/Ehviewer_ProMax` with push permission.
 - Working branch: `codex/ehviewerpromax-ui-20261222`; base `cfad605f56c7fccec027fd0a84db0dab2ef9012e`.
 - T0 document commit: `3b58decdc2a960774615de086bf8a3c85e409c7b`.
@@ -179,3 +201,13 @@ At each meaningful session end, update this document with branch/head, changed p
 - [ ] No regression to deep links, file intents, Wi-Fi transfer, local archive reader, backup/restore and shortcuts.
 - [ ] Build and package metadata confirm exact applicationId/versionName and output APK installability.
 
+
+
+## 14. Personal target and reporting preference — 2026-12-22
+
+- The user confirmed this is personal-use software, targeting HONOR GT Pro / Android 17 / Simplified Chinese only.
+- First usable build estimate communicated: 3–5 focused development days, for device install, launch, key UI refresh, and core-flow regression; whole-project all-screen Kotlin restyle is explicitly not included in that first milestone.
+- User requests plain, natural Chinese progress messages, one clear point per sentence, no unnecessary engineering narration.
+- When an actual test run is in progress and work pauses for it, report the expected finish as an explicit Beijing-time clock time. Do not provide made-up ETAs when no test is running.
+- Debug applicationIdSuffix .debug was removed so assembleDebug can produce package ehviewer.pro.max; debug FileProvider authority now matches ${applicationId}.fileprovider.
+- .github/workflows/build.yml push trigger now includes codex/ehviewerpromax-ui-20261222; workflow read-back confirms it is active, but Actions API currently reports zero workflow runs for this branch.
