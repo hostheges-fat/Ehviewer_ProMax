@@ -16,6 +16,24 @@
 
 <resources>
 
+    <!-- Porcelain Petal / 瓷白花笺 design tokens -->
+    <color name="petal_primary">#B44978</color>
+    <color name="petal_deep">#87365D</color>
+    <color name="petal_on_dark">#D47AA2</color>
+    <color name="mist_lilac">#B99AD9</color>
+    <color name="champagne">#D6AD62</color>
+    <color name="porcelain">#FFF9F6</color>
+    <color name="blush_surface">#FFF1F6</color>
+    <color name="card_surface">#FFFFFF</color>
+    <color name="main_ink">#342B31</color>
+    <color name="muted_ink">#776A73</color>
+    <color name="soft_divider">#EADFE5</color>
+    <color name="dark_background">#211A21</color>
+    <color name="dark_surface">#2D242D</color>
+    <color name="dark_surface_raised">#382B37</color>
+    <color name="dark_text">#F7EFF4</color>
+    <color name="dark_muted_text">#B8AAB4</color>
+    <color name="dark_divider">#4B3B47</color>
     <!-- primary_drawable_light     54% -->
     <!-- secondary_drawable_light   26% -->
     <!-- primary_drawable_dark     100% -->
@@ -32,7 +50,7 @@
     <color name="theme_change_light">@color/colorAccent</color>
     <color name="theme_change_other">@color/colorPrimary</color>
 
-    <color name="popupWindow_background_light">#ffF2F2F2</color>
+    <color name="popupWindow_background_light">@color/porcelain</color>
     <color name="popupWindow_background_dark">#ff2E2E2E</color>
     <color name="popupWindow_background_black">#ff151515</color>
 
@@ -40,7 +58,7 @@
     <color name="primary_text_disabled_material_black">#4dffffff</color>
 
     <color name="background_dark">#ff303030</color>
-    <color name="background_light">#fffafafa</color>
+    <color name="background_light">@color/porcelain</color>
 
     <color name="content_light">@color/grey_100</color>
     <color name="content_dark">@color/grey_825</color>
@@ -126,9 +144,9 @@
     <color name="grey_100">#fff5f5f5</color>
     <color name="brown_500">#ff795548</color>
 
-    <color name="colorPrimary" >@color/teal_500</color>
-    <color name="colorPrimaryDark">@color/teal_700</color>
-    <color name="colorAccent">@color/purple_a200</color>
+    <color name="colorPrimary">@color/petal_primary</color>
+    <color name="colorPrimaryDark">@color/petal_deep</color>
+    <color name="colorAccent">@color/petal_primary</color>
 
     <color name="translucent_bg">#80ffffff</color>
     <color name="trans">#00ffffff</color>
@@ -169,7 +187,7 @@
     <color name="unknown_bg">@android:color/black</color>
 
     <!-- divider -->
-    <color name="divider_light">#20000000</color>
+    <color name="divider_light">@color/soft_divider</color>
     <color name="divider_dark">#20ffffff</color>
 
     <!-- shadow -->
