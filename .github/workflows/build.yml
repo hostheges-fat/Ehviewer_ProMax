@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [ BiLi_PC_Gamer ]
+    branches: [ BiLi_PC_Gamer, codex/ehviewerpromax-ui-20261222 ]
   pull_request:
     branches: [ BiLi_PC_Gamer ]
   workflow_dispatch:
