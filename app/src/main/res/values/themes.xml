@@ -22,18 +22,18 @@
         <item name="colorPrimary">@color/colorPrimary</item>
 
         <item name="popupWindowStyle">@color/popupWindow_background_light</item>
-        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:navigationBarColor">@color/porcelain</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowLightNavigationBar">true</item>
         <item name="buttonStyle">@style/ThemeChangeButtonStyleLight</item>
 
-        <item name="android:windowBackground">@color/white</item>
+        <item name="android:windowBackground">@color/porcelain</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
         <item name="actionBarStyle">@style/ActionBarStyle</item>
         <item name="colorEdgeEffect">@color/colorPrimary</item>
         <item name="dividerColor">@color/divider_light</item>
-        <item name="toolbarColor">@color/colorPrimary</item>
+        <item name="toolbarColor">@color/porcelain</item>
         <item name="textColorThemePrimary">@color/colorPrimary</item>
         <item name="textColorThemePrimary2">@color/loading_indicator_blue</item>
         <item name="textColorThemeAccent">@color/colorAccent</item>
@@ -70,7 +70,7 @@
     </style>
 
     <style name="AppTheme" parent="BaseTheme">
-        <item name="android:windowBackground">@color/white</item>
+        <item name="android:windowBackground">@color/porcelain</item>
     </style>
     <!--    <style name="AppTheme" parent="BaseTheme"/>-->
 
@@ -87,24 +87,24 @@
     <!-- Base Dark Theme -->
     <!-- =============== -->
     <style name="BaseTheme.Dark" parent="Theme.MaterialComponents">
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/grey_900</item>
-        <item name="colorAccent">@color/colorPrimary</item>
-        <item name="colorControlActivated">@color/colorPrimary</item>
+        <item name="colorPrimary">@color/petal_on_dark</item>
+        <item name="colorPrimaryDark">@color/dark_background</item>
+        <item name="colorAccent">@color/petal_on_dark</item>
+        <item name="colorControlActivated">@color/petal_on_dark</item>
         <item name="actionBarStyle">@style/ActionBarStyle</item>
 
         <item name="popupWindowStyle">@color/popupWindow_background_dark</item>
-        <item name="android:navigationBarColor">@color/grey_850</item>
+        <item name="android:navigationBarColor">@color/dark_background</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="buttonStyle">@style/ThemeChangeButtonStyleDark</item>
 
-        <item name="android:windowBackground">@color/grey_850</item>
-        <item name="android:colorBackground">@color/grey_850</item>
-        <item name="colorBackgroundFloating">@color/grey_850</item>
+        <item name="android:windowBackground">@color/dark_background</item>
+        <item name="android:colorBackground">@color/dark_background</item>
+        <item name="colorBackgroundFloating">@color/dark_surface</item>
 
-        <item name="colorEdgeEffect">@color/grey_500</item>
-        <item name="dividerColor">@color/divider_dark</item>
+        <item name="colorEdgeEffect">@color/petal_on_dark</item>
+        <item name="dividerColor">@color/dark_divider</item>
         <item name="toolbarColor">?android:attr/colorBackground</item>
         <item name="textColorThemePrimary">?android:attr/textColorSecondary</item>
         <item name="textColorThemeAccent">?android:attr/textColorSecondary</item>
@@ -153,10 +153,10 @@
     <!-- Base Black Theme -->
     <!-- =============== -->
     <style name="BaseTheme.Black" parent="Theme.MaterialComponents">
-        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimary">@color/petal_on_dark</item>
         <item name="colorPrimaryDark">@android:color/black</item>
-        <item name="colorAccent">@color/colorPrimary</item>
-        <item name="colorControlActivated">@color/colorPrimary</item>
+        <item name="colorAccent">@color/petal_on_dark</item>
+        <item name="colorControlActivated">@color/petal_on_dark</item>
         <item name="actionBarStyle">@style/ActionBarStyle</item>
 
         <item name="popupWindowStyle">@color/popupWindow_background_black</item>
@@ -169,8 +169,8 @@
         <item name="android:colorBackground">@android:color/black</item>
         <item name="colorBackgroundFloating">@android:color/black</item>
         <item name="android:textColorPrimary">@color/primary_text_material_black</item>
-        <item name="colorEdgeEffect">@color/grey_500</item>
-        <item name="dividerColor">@color/divider_dark</item>
+        <item name="colorEdgeEffect">@color/petal_on_dark</item>
+        <item name="dividerColor">@color/dark_divider</item>
         <item name="toolbarColor">@android:color/black</item>
         <item name="textColorThemePrimary">?android:attr/textColorSecondary</item>
         <item name="textColorThemeAccent">?android:attr/textColorSecondary</item>
