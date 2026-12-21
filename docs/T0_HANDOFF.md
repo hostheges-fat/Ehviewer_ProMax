@@ -150,3 +150,32 @@ At each meaningful session end, update this document with branch/head, changed p
 - Next: verify Gradle/AGP wrapper compatibility and CI behavior; audit authority call sites, test.key, version tags, and feature parity before broader UI work.
 
 - Draft PR #1 created to expose the initial slice to review and target the existing CI workflow; it was not merged. Workflow-run lookup returned no runs for the PR head.
+
+
+## 14. User device and personal-use acceptance standard
+
+- Intended device: HONOR GT Pro only.
+- Intended OS baseline: Android 17 as stated by the user.
+- Primary UI language: Simplified Chinese.
+- Distribution/use: personal software for one owner's device, not a commercial product or public app-store release.
+- Do not spend effort on broad multi-device market coverage, storefront polish, marketing assets, analytics growth, or enterprise/product concerns unless they directly affect this device's real use.
+- First-version acceptance must prioritize install/launch, sign-in (including existing WebView/cookie paths), browse/search, detail/reader gestures, favorites/history, download and local archive reading, persistent settings, and recovery after app/process restart.
+- Keep the existing network source selection, Hosts/DNS/DoH/proxy/TLS behavior intact; verify real network outcomes on the target device rather than optimizing for synthetic benchmarks alone.
+- Test UI for the target device's actual screen resolution, refresh rate and system font/display settings when available; don't guess the exact hardware configuration if it has not been read from the device.
+- User-facing progress reports should be plain-language Chinese. Each sentence should state one concrete result or next action with an obvious impact on the user's experience. Avoid engineering jargon, internal reasoning, verbose process narration, and claims that no longer help the user decide what happens next.
+- Pause development only when an actual test is being run. When a test run is active and expected completion can be estimated, tell the user the expected finish time in Beijing time (UTC+8). Do not invent a test run, imply background work, or promise delivery later without a running execution.
+
+## 15. First-version acceptance checklist for HONOR GT Pro / Android 17
+
+- [ ] Install on the actual HONOR GT Pro without signing/update conflicts; document that the new applicationId installs as a separate app from the old package.
+- [ ] Chinese text, toolbar, dialog, system bars, gesture navigation and keyboard layout remain readable and correctly inset.
+- [ ] Launch, sign in, switch EH/EX site and restore session after relaunch.
+- [ ] Gallery list, text search, advanced search, tag selector and image search work.
+- [ ] Gallery detail, comments/previews/favorites work.
+- [ ] Reader: swipe/page navigation, progress restore, screen orientation and long image rendering work without touch interception.
+- [ ] Downloads: queue/cancel/resume, archive download, storage permission / SAF selection, file naming and completed archive opening work.
+- [ ] Existing settings persist; Hosts, built-in hosts, DoH and proxy mode selections still work.
+- [ ] Background download/notification behavior and restart recovery work under HONOR power management.
+- [ ] No regression to deep links, file intents, Wi-Fi transfer, local archive reader, backup/restore and shortcuts.
+- [ ] Build and package metadata confirm exact applicationId/versionName and output APK installability.
+
