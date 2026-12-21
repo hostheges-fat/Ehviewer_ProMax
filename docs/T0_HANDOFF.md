@@ -13,7 +13,7 @@
 - Visual priority: comfortable one-handed use, clear text hierarchy, smooth scrolling/gestures, restrained transitions, low jank and sensible battery/memory use. Avoid expensive visual effects that make the image reader slower.
 - Do not treat the version as a public-market product release; prioritize this device and personal workflow.
 
-- Display name: `Ehviewer1222`
+- Display name: `Ehviewer Pro Max` (internal product identifier: `Ehviewer1222`)
 - Android applicationId requested: `ehviewer.pro.max`
 - Version name requested: `2026.12.22.3.00`
 - Launcher mark: soft pastel / fairy-tale style uppercase `E`
@@ -41,7 +41,7 @@
 - Existing namespace: `com.hippo.ehviewer`.
 - Base-branch applicationId: `com.xjs.ehviewer`; working branch now uses `ehviewer.pro.max`.
 - Base-branch versionCode/versionName: `111` / `2.0.2.11`; working branch now uses `112` / `2026.12.22.3.00`.
-- Base-branch app label: `EhViewer`; working branch now uses `Ehviewer1222`.
+- Base-branch app label: `EhViewer`; working branch now uses `Ehviewer Pro Max`.
 - GitHub workflow config uses Temurin JDK 21 and `./gradlew app:assembleDebug`.
 - The working runtime has JDK 21 but no configured Android SDK; no local APK build has been produced.
 - Debug applicationIdSuffix has been removed so the debug APK also uses the requested exact package ID ehviewer.pro.max.
@@ -106,8 +106,8 @@ These paths and the tag-selection flow already exist on the live branch. The pat
 - Keep source namespace `com.hippo.ehviewer` unless source-level reasons justify changing it.
 - Requested `ehviewer.pro.max` is an applicationId change.
 - Manifest provider uses `${applicationId}.fileprovider`.
-- Gradle currently hard-codes `BuildConfig.FILE_PROVIDER_AUTHORITY` as `com.hippo.ehviewer.fileprovider` for release and `com.hippo.ehviewer.debug.fileprovider` for debug. Audit every call site and align generated values with actual manifest authorities before changing applicationId.
-- Debug build currently appends `.debug`; release variant is the one expected to use exact applicationId `ehviewer.pro.max`.
+- Gradle sets both release/debug `BuildConfig.FILE_PROVIDER_AUTHORITY` to `ehviewer.pro.max.fileprovider`; the debug `applicationIdSuffix` is removed so the generated value matches the manifest's `${applicationId}.fileprovider`.
+- Re-check every `BuildConfig.FILE_PROVIDER_AUTHORITY` call site before any future applicationId or build-type change.
 
 ## 9. Security / hygiene
 
@@ -151,8 +151,9 @@ These paths and the tag-selection flow already exist on the live branch. The pat
 - [ ] Audit FileProvider authority call sites and all 10 paths in `my_changes.txt`.
 - [ ] Record baseline CI build status.
 - [ ] Create a complete feature parity matrix and UI component inventory.
-- [ ] Implement requested app label, applicationId, versionName/versionCode and pastel `E` adaptive icon.
-- [ ] Modernize main home UI in small commits while keeping routing and business logic intact.
+- [x] Implement applicationId, versionName/versionCode, pastel `E` adaptive icon, and the `Ehviewer Pro Max` app label for Simplified Chinese.
+- [x] Add the first shared Porcelain Petal color palette and apply it to light, dark and AMOLED theme foundations.
+- [ ] Continue the home, gallery/search, detail, downloads, sign-in and reader visual pass in small commits while keeping routing and business logic intact.
 - [ ] Run build, UI smoke tests, login/search/reader/download regressions, and network behavior checks.
 - [ ] Produce and attach an APK only after a successful build and artifact/package verification.
 
@@ -211,3 +212,16 @@ At each meaningful session end, update this document with branch/head, changed p
 - When an actual test run is in progress and work pauses for it, report the expected finish as an explicit Beijing-time clock time. Do not provide made-up ETAs when no test is running.
 - Debug applicationIdSuffix .debug was removed so assembleDebug can produce package ehviewer.pro.max; debug FileProvider authority now matches ${applicationId}.fileprovider.
 - .github/workflows/build.yml push trigger now includes codex/ehviewerpromax-ui-20261222; workflow read-back confirms it is active, but Actions API currently reports zero workflow runs for this branch.
+
+
+## 16. Session log — 2026-12-22, first visual foundation
+
+- Continued on `codex/ehviewerpromax-ui-20261222`; the working branch was already 17 commits ahead of `BiLi_PC_Gamer` and had the initial app identity, version, FileProvider value, launcher icon, and visual style guide. No new branch was created.
+- Added the named Porcelain Petal palette to `app/src/main/res/values/colors.xml`: petal rose, deep rose, on-dark rose, lilac, champagne, porcelain, blush, ink, divider, and dark-surface tokens.
+- Applied porcelain backgrounds and a quiet porcelain toolbar to the light theme; applied warm plum-charcoal surfaces and softened rose active states to Dark; retained pure black surfaces for AMOLED.
+- Updated the default and Simplified Chinese app labels to `Ehviewer Pro Max`.
+- Files changed in this pass: `app/src/main/res/values/colors.xml`, `app/src/main/res/values/themes.xml`, `app/src/main/res/values/strings.xml`, and `app/src/main/res/values-zh-rCN/strings.xml`.
+- The four file changes were read back from the branch and the expected palette/theme/label values were present.
+- GitHub Actions returned no workflow run for the latest head commit for either `push` or `pull_request`; no local Android SDK build was available. No APK, successful compile, or device test is claimed.
+- Existing applicationId `ehviewer.pro.max`, versionCode `112`, versionName `2026.12.22.3.00`, source namespace, navigation, sign-in, gallery, reader, download, database, and network stack were not changed in this visual pass.
+- Next smallest action: obtain one successful Android build on CI or the target handset, then check the home/navigation surface on HONOR GT Pro before advancing to gallery/search.
