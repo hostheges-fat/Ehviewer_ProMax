@@ -292,7 +292,9 @@ public class DownloadLabelsScene extends ToolbarScene {
         public void onClick(View v) {
             int position = getAdapterPosition();
             Context context = getEHContext();
-            if (null == context || null == mList || null == mRecyclerView) {
+            if (null == context || null == mList || null == mRecyclerView
+                    || position == RecyclerView.NO_POSITION
+                    || position < 0 || position >= mList.size()) {
                 return;
             }
 
