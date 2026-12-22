@@ -53,7 +53,8 @@
                     android:gravity="center"
                     android:text="@string/favorited"
                     android:drawablePadding="8dp"
-                    android:textColor="?android:attr/textColorPrimary"    style="@style/GalleryDetailAction"/>
+                    android:textColor="?android:attr/textColorPrimary"
+                    style="@style/GalleryDetailAction" />
 
                 <TextView
                     android:id="@+id/heart_outline"
@@ -62,7 +63,8 @@
                     android:gravity="center"
                     android:text="@string/not_favorited"
                     android:drawablePadding="8dp"
-                    android:textColor="?android:attr/textColorPrimary"    style="@style/GalleryDetailAction"/>
+                    android:textColor="?android:attr/textColorPrimary"
+                    style="@style/GalleryDetailAction" />
 
             </FrameLayout>
 
@@ -73,7 +75,8 @@
                 android:gravity="center"
                 android:text="@string/rate"
                 android:drawablePadding="8dp"
-                android:textColor="?android:attr/textColorPrimary"    style="@style/GalleryDetailAction"/>
+                android:textColor="?android:attr/textColorPrimary"
+                    style="@style/GalleryDetailAction" />
 
             <TextView
                 android:id="@+id/share"
@@ -82,7 +85,8 @@
                 android:gravity="center"
                 android:text="@string/share"
                 android:drawablePadding="8dp"
-                android:textColor="?android:attr/textColorPrimary"    style="@style/GalleryDetailAction"/>
+                android:textColor="?android:attr/textColorPrimary"
+                    style="@style/GalleryDetailAction" />
 
             <TextView
                 android:id="@+id/torrent"
@@ -90,7 +94,8 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:drawablePadding="8dp"
-                android:textColor="?android:attr/textColorPrimary"    style="@style/GalleryDetailAction"/>
+                android:textColor="?android:attr/textColorPrimary"
+                    style="@style/GalleryDetailAction" />
 
             <TextView
                 android:id="@+id/archiver"
@@ -99,7 +104,8 @@
                 android:text="@string/archiver"
                 android:gravity="center"
                 android:drawablePadding="8dp"
-                android:textColor="?android:attr/textColorPrimary"    style="@style/GalleryDetailAction"/>
+                android:textColor="?android:attr/textColorPrimary"
+                    style="@style/GalleryDetailAction" />
 
             <TextView
                 android:id="@+id/h_h"
@@ -108,7 +114,8 @@
                 android:text="@string/h_h"
                 android:gravity="center"
                 android:drawablePadding="8dp"
-                android:textColor="?android:attr/textColorPrimary"    style="@style/GalleryDetailAction"/>
+                android:textColor="?android:attr/textColorPrimary"
+                    style="@style/GalleryDetailAction" />
 
             <TextView
                 android:id="@+id/similar"
@@ -117,7 +124,8 @@
                 android:gravity="center"
                 android:text="@string/similar_gallery"
                 android:drawablePadding="8dp"
-                android:textColor="?android:attr/textColorPrimary"    style="@style/GalleryDetailAction"/>
+                android:textColor="?android:attr/textColorPrimary"
+                    style="@style/GalleryDetailAction" />
 
             <TextView
                 android:id="@+id/search_cover"
@@ -126,7 +134,8 @@
                 android:gravity="center"
                 android:text="@string/search_cover"
                 android:drawablePadding="8dp"
-                android:textColor="?android:attr/textColorPrimary"    style="@style/GalleryDetailAction"/>
+                android:textColor="?android:attr/textColorPrimary"
+                    style="@style/GalleryDetailAction" />
 
         </LinearLayout>
     </HorizontalScrollView>
