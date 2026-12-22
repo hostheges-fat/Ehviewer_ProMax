@@ -39,7 +39,8 @@
         android:layout_marginLeft="@dimen/gallery_search_bar_margin_h"
         android:layout_marginRight="@dimen/gallery_search_bar_margin_h"
         android:layout_marginTop="@dimen/gallery_search_bar_margin_v"
-        style="@style/SearchBar.Petal"/>
+        style="@style/SearchBar.Petal"
+        android:foreground="@drawable/search_bar_glass_foreground"/>
 
     <com.hippo.widget.FabLayout
         xmlns:app="http://schemas.android.com/apk/res-auto"
