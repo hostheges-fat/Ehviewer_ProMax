@@ -1,0 +1,54 @@
+# Ehviewer Pro Max — next chat handoff
+
+> Read this first, then continue the actual project work on the existing branch. Do not restart planning or ask the user to repeat known details.
+
+## Current repository state
+
+- Repository: `hostheges-fat/Ehviewer_ProMax`
+- Working branch: `codex/ehviewerpromax-ui-20261222`
+- Verified head before this handoff note: `46746e1bc4cf94483d4afcca4490d032c6cdfe54` (`docs: record gallery detail tag polish`).
+- Draft PR #1: https://github.com/hostheges-fat/Ehviewer_ProMax/pull/1
+- Base branch: `BiLi_PC_Gamer`; the working branch is isolated and has not been merged.
+
+## Product target
+
+- Personal-use app for HONOR GT Pro, Android 17, Simplified Chinese.
+- `applicationId`: `ehviewer.pro.max`
+- `versionName`: `2026.12.22.3.00`
+- `versionCode`: `112`
+- Source namespace stays `com.hippo.ehviewer`.
+- Preserve the existing real login/cookie, EH/EX source, gallery/search, detail, reader, downloads, favorites, history, database, settings, DNS/Hosts/DoH/proxy/TLS and file/permission flows.
+
+## Actual visual work already committed
+
+- Porcelain Petal / 瓷白花笺 foundation: porcelain, rose, lilac and restrained champagne accents across Light, Dark and AMOLED.
+- Launcher identity and app label updated to Ehviewer Pro Max.
+- Main drawer has a softer header, active item state and theme-aware colors while keeping the existing menu IDs and handlers.
+- Gallery SearchBar uses a translucent theme-matched tint, fine edge highlight and restrained elevation. This is glass-inspired styling, not real-time backdrop blur.
+- Both gallery adapters' List and Grid item layouts share the updated card geometry; data, image loading and adapter behavior were not rewritten.
+- Gallery detail header title typography is clearer; the download/read action card uses an 18dp raised surface; tag group labels have a separate rose tone in all three themes; tag rows have a little more vertical space.
+- The short design guide is in `DESIGN.md`; the longer guide is `docs/UI_STYLE_GUIDE.md`; historical notes are in `docs/T0_HANDOFF.md`.
+- Design rules are guidance, not a cage. Adapt the design whenever it makes the first release clearer, prettier, more coherent or smoother.
+
+## Build and test status at handoff
+
+- The Build GitHub Actions workflow is active and its push trigger includes the working branch.
+- For the verified head above, GitHub returned zero push workflow runs and no commit status checks.
+- No successful Android compile, APK artifact, emulator run or HONOR GT Pro device test has been verified. Do not state otherwise.
+- There is no current test run and therefore no valid finish-time estimate yet.
+
+## Next execution order
+
+1. Start a real `app:assembleDebug` build through the branch's GitHub Actions workflow or a verified Android build environment. At the moment the build starts, tell the user the estimated completion clock time in **Beijing time (UTC+08:00)**, in one short sentence.
+2. Read the actual run result and logs. Fix the first concrete failure, then rebuild; do not infer success from source read-back.
+3. After a successful build, verify the APK artifact, package ID and version, then test install/launch and the first-release core flows on HONOR GT Pro when the device is available.
+4. Prioritize a usable first version: install/launch, sign-in/session restore, browse/search, detail, reader gestures, favorites/history, download/archive reading, persisted settings and existing network behavior. Full-project Kotlin migration can remain incremental.
+5. Continue the detail/download/reader and remaining screen polish after the build baseline is real.
+
+## User communication
+
+- Chinese only.
+- Each progress report should be only two or three short sentences; one sentence, one point.
+- When build/test starts, state the expected finish as a specific Beijing-time clock point, e.g. `预计北京时间 21:35 给你构建结果。` Update it if the run materially changes.
+- No long technical narration, no repeated options, no empty reassurance, and no asking the user to repeat known information.
+- The user values visible engineering progress and honest results over explanations.
