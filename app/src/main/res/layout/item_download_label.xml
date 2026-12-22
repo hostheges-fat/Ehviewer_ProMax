@@ -41,6 +41,7 @@
                 android:layout_height="48dp"
                 android:padding="12dp"
                 android:background="?attr/selectableItemBackground"
+                android:contentDescription="@string/download_label_delete"
                 app:srcCompat="@drawable/v_delete_x24"/>
 
             <TextView
@@ -64,6 +65,7 @@
                 android:layout_height="48dp"
                 android:padding="12dp"
                 android:background="?attr/selectableItemBackground"
+                android:contentDescription="@string/download_label_reorder"
                 app:srcCompat="@drawable/v_reorder_x24"/>
 
         </LinearLayout>
