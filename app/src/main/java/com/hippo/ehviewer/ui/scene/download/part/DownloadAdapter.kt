@@ -89,7 +89,15 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
 
     private var movedItem: View? = null
 
-    private val thumbnailCache: MutableMap<String?, Bitmap?> = HashMap<String?, Bitmap?>()
+    private val thumbnailCache: MutableMap<String?, Bitmap?> =
+        object : LinkedHashMap<String?, Bitmap?>(24, 0.75f, true) {
+            override fun removeEldestEntry(
+                eldest: MutableMap.MutableEntry<String?, Bitmap?>?
+            ): Boolean {
+                // Keep archive thumbnails bounded; visible ImageViews retain their own bitmap references.
+                return size > 24
+            }
+        }
 
     interface DownloadAdapterCallback {
         val indexPage: Int
