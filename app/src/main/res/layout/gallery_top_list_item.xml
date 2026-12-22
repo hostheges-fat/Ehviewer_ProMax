@@ -30,7 +30,8 @@
         android:paddingRight="12dp"
         android:paddingBottom="4dp"
         android:layout_margin="8dp"
-        android:includeFontPadding="true" />
+        android:includeFontPadding="true" /
+        android:minHeight="48dp">
 <!--    android:background="@drawable/top_list_item_bg"-->
 </LinearLayout>
 
