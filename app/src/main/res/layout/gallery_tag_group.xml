@@ -21,4 +21,6 @@
     android:layout_height="match_parent"
     android:orientation="horizontal"
     android:paddingLeft="@dimen/keyline_margin"
-    android:paddingRight="@dimen/keyline_margin"/>
+    android:paddingRight="@dimen/keyline_margin"
+    android:paddingTop="2dp"
+    android:paddingBottom="2dp"/>
