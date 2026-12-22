@@ -99,3 +99,7 @@
 
 - Settings selected-state color polish: Light uses the existing porcelain blush token, Dark uses the warm raised-plum surface, and AMOLED uses a near-black petal-tinted token. All three selector files were read back and point at the intended theme-specific colors.
 - Latest preference styling commits: `8539a4170c2b8d907b7e8dc5fbdb3c37d6f883a2`, `e8de250efb7e136d6952a35a8d9d419620201cdb`, `8f07ebc1a3d47eaac17adf4dc5ad9cc2aed3e744`, `47fc2673195af4e5a09e4db417d419987b4a3aa9`, `bc05eb8a542c55b6f4a626bb075f17453481bbef`, `0030b5e95b06be6fbd430843226dfdd612e3c82d`.
+
+- Gallery detail scrolling fix: `gallery_detail_info.xml` and `gallery_detail_actions.xml` now wrap content height rather than requesting the full parent height. This prevents the info/action sections from reserving a screen-sized blank region inside the vertically scrolling detail page. All existing view IDs, click listeners and rating/favorite controls remain unchanged.
+- Download-label accessibility: delete and reorder icons now expose localized content descriptions in English and Simplified Chinese.
+- Latest verified detail layout commits: `3952ee3e3ea60ae8287eac3a47159a01845efcef` and `505cec2435099782f18893f1eb0bd200950aefeb`. Read-back confirms both roots use `wrap_content`.
