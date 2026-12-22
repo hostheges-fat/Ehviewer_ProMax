@@ -1,6 +1,6 @@
 # Ehviewer Pro Max — DESIGN.md
 
-> Working design contract for the personal HONOR GT Pro / Android 17 build. This file is intended to be read before adding or restyling any screen.
+> Flexible visual reference for the personal HONOR GT Pro / Android 17 build. Use it to keep the app coherent, but adapt or change any rule when a better-looking, clearer, smoother design serves the first release.
 
 ## Product feeling
 
@@ -27,7 +27,7 @@
 | Main ink | `#342B31` | Primary text |
 | Muted ink | `#776A73` | Secondary text |
 
-Use Android resource tokens and theme attributes, not one-off raw colors. Keep contrast strong in Simplified Chinese. Do not use pale lilac or gold for small text.
+Use Android resource tokens when they help consistency, but adjust individual screens when a stronger visual result calls for it. Keep Simplified Chinese comfortable to read.
 
 ## Shape, spacing, and typography
 
@@ -64,7 +64,7 @@ Use Android resource tokens and theme attributes, not one-off raw colors. Keep c
 ## Engineering guardrails
 
 - This is a personal-use build for HONOR GT Pro / Android 17 / Simplified Chinese, not a multi-device commercial redesign.
-- Make presentation changes in small slices. Do not rewrite navigation, request logic, database, authentication, download, parser, DNS, Hosts, proxy, or TLS behavior for visual reasons.
+- Make presentation changes in useful slices, and adapt the visual rules whenever the screen needs a better solution. Do not rewrite navigation, request logic, database, authentication, download, parser, DNS, Hosts, proxy, or TLS behavior for visual reasons.
 - Existing Java and View-based screens may be restyled incrementally. Kotlin/Compose may be introduced only where it does not break lifecycle, state restoration, gestures, or existing domain logic.
 - Do not replace a real action with a demo screen, sample data, or a decorative placeholder.
 
