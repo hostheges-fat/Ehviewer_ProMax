@@ -28,6 +28,9 @@
         android:id="@+id/user"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_toStartOf="@id/time"
+        android:singleLine="true"
+        android:ellipsize="end"
         android:fontFamily="sans-serif-medium"
         android:textSize="14sp"
         android:textColor="?attr/textColorThemePrimary"/>
