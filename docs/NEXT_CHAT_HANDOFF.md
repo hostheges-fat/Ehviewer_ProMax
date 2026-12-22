@@ -83,3 +83,7 @@
 - Gallery detail header safety polish: title, uploader, and category metadata are now constrained to the space before the overflow-action button. This prevents long gallery titles/metadata from colliding with the top-right action menu; no gallery data or click behavior changed.
 - Latest code commit for this change: `bab7563bb60effedf4fb779fbfcc306c25872f48`. The XML was read back from the branch and contains all three end-bound constraints.
 - CI remains unstarted: latest branch check still shows zero workflow runs, zero commit statuses, zero artifacts. The GitHub Actions workflow itself is active, but this connector exposes no workflow-dispatch write action; do not claim an APK build has started.
+
+- Download-label polish: added `bg_download_label_card.xml` with a 14dp theme-aware surface and hairline divider-color stroke; label rows now have 8dp separation and touch feedback on rename/delete/reorder controls. IDs, text binding, drag handling, rename/delete callbacks and persistence are unchanged.
+- Latest code commits: `bab7563bb60effedf4fb779fbfcc306c25872f48` (detail header) and `744f632aa6183ab1b34b2d46873685e15e29bdb5` (download labels).
+- Latest XML read-back confirms the new background and row styles are present. No build or APK is verified.
