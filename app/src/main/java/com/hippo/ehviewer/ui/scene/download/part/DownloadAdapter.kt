@@ -494,6 +494,9 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
 
         thumb.load(Color.TRANSPARENT.toDrawable())
         Thread(Runnable {
+            if (cacheKey != thumb.getTag(R.id.thumb)) {
+                return@Runnable
+            }
             val thumbnail = decodeLocalAlbumThumb(info)
             mScene.runOnUiThread(Runnable {
                 if (cacheKey != thumb.getTag(R.id.thumb)) {
@@ -572,6 +575,9 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
 
         // Load thumbnail in background thread
         Thread(Runnable {
+            if (uriString != thumb.getTag(R.id.thumb)) {
+                return@Runnable
+            }
             try {
                 val thumbnail = extractFirstImageFromArchive(archiveUri)
                 mScene.runOnUiThread {
