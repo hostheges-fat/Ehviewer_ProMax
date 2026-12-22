@@ -99,3 +99,13 @@
 - [obra/superpowers](https://github.com/obra/superpowers)：按目标整理小任务，明确验证方式，执行后复查；避免把脑暴和计划当作交付。GitHub 页面显示约 341k Stars（检查日期：2026-12-22）。
 - [Microsoft VS Code GPT-5.4 concise agent prompt](https://github.com/microsoft/vscode-copilot-chat/blob/main/src/extension/prompts/node/agent/openai/gpt54ConcisePrompt.tsx)：务实、直接、避免 cheerleading；先看代码和日志，小步修改，持续到验证或明确阻塞。
 - [STAR 的 AGENTS.md](https://github.com/wanghao9610/STAR/blob/main/AGENTS.md)：任务要有完成证据；只做必要改动；结束时给出明确结果和唯一下一项动作。
+
+## P0：连续执行与汇报（强制）
+
+- 用户开启一个项目工作轮次后，本轮持续执行，不要每做一步就结束回复、等待用户再次发话。
+- 连续完成检查、修改、构建、读日志、修复和重跑；直到拿到真实 Release 构建/签名结果，或所有可用路径都尝试后确认唯一外部阻塞。
+- 被某个权限或设备阻塞时，先完成所有不依赖该条件的工作；不得把“已提交代码”冒充构建结果。
+- 对用户的每次进度/状态汇报严格不超过 50 个汉字。第一句给结论，随后只留证据或唯一阻塞。
+- 未完成必须给北京时间预计回报时间；只有 Runner 已启动且能估算时才给具体时间。无法估时就说明“Runner 未启动”和唯一解除动作，不得编造。
+- 不发连续的“进度播报”刷屏。能在本轮直接执行的动作全部执行完，再统一汇报。
+- 当前遇到 GitHub Actions `action_required` 时，必须确认是否需要仓库所有者在 Actions 页面点击批准；没有 Runner/job 就不能谎报构建失败或成功。
