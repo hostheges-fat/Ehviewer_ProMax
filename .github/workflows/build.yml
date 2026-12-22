@@ -23,60 +23,79 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      # Print names only. Secret values remain inside the runner and are never logged.
-      - name: Discover configured signing secret names
+      # Reveal names only. Never print or export any secret values.
+      - name: Inspect configured signing entry names
         env:
           SECRETS_JSON: ${{ toJSON(secrets) }}
+          VARS_JSON: ${{ toJSON(vars) }}
         run: |
           python3 - <<'PY'
           import json, os
-          values = json.loads(os.environ.get("SECRETS_JSON", "{}"))
-          names = sorted(
-              name for name in values
-              if any(token in name.upper() for token in ("SIGN", "KEY", "STORE", "CERT", "P12", "JKS"))
-          )
-          print("Signing-related secret names (values are not read or printed):")
-          print("\\n".join(names) if names else "NONE")
+          tokens = ("SIGN", "KEY", "STORE", "CERT", "P12", "JKS", "RELEASE")
+          for label, env_name in (("Actions Secrets", "SECRETS_JSON"), ("Actions Variables", "VARS_JSON")):
+              values = json.loads(os.environ.get(env_name, "{}"))
+              names = sorted(name for name in values if any(t in name.upper() for t in tokens))
+              print(f"{label} signing-related names:")
+              print("\n".join(names) if names else "NONE")
           PY
 
-      - name: Build actual Release variant
+      - name: Prepare protected Release signing material
+        env:
+          EHVIEWER_RELEASE_KEYSTORE_BASE64: ${{ secrets.EHVIEWER_RELEASE_KEYSTORE_BASE64 }}
+          EHVIEWER_RELEASE_STORE_PASSWORD: ${{ secrets.EHVIEWER_RELEASE_STORE_PASSWORD }}
+          EHVIEWER_RELEASE_KEY_ALIAS: ${{ secrets.EHVIEWER_RELEASE_KEY_ALIAS }}
+          EHVIEWER_RELEASE_KEY_PASSWORD: ${{ secrets.EHVIEWER_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in EHVIEWER_RELEASE_KEYSTORE_BASE64 EHVIEWER_RELEASE_STORE_PASSWORD EHVIEWER_RELEASE_KEY_ALIAS EHVIEWER_RELEASE_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then missing+=("$name"); fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf 'Missing GitHub Actions Secrets: %s\n' "${missing[*]}"
+            echo "Do not use the public repository file test.key as a production signing key."
+            exit 1
+          fi
+          STORE_FILE="$RUNNER_TEMP/ehviewer-release.p12"
+          printf '%s' "$EHVIEWER_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$STORE_FILE"
+          test -s "$STORE_FILE"
+          chmod 600 "$STORE_FILE"
+          {
+            echo "EHVIEWER_RELEASE_STORE_FILE=$STORE_FILE"
+            echo "EHVIEWER_RELEASE_STORE_PASSWORD=$EHVIEWER_RELEASE_STORE_PASSWORD"
+            echo "EHVIEWER_RELEASE_KEY_ALIAS=$EHVIEWER_RELEASE_KEY_ALIAS"
+            echo "EHVIEWER_RELEASE_KEY_PASSWORD=$EHVIEWER_RELEASE_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build actual signed Release variant
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon --stacktrace :app:assembleAppReleaseRelease
 
-      - name: Verify APK metadata and signature
-        id: verify
-        if: always()
+      - name: Verify Release APK metadata and signature
         run: |
           set -euo pipefail
-          APK="$(find app/build/outputs/apk/appRelease/release -maxdepth 1 -type f -name '*.apk' -print -quit 2>/dev/null || true)"
-          if [ -z "$APK" ]; then
-            echo "No Release APK was produced."
-            exit 1
-          fi
-          echo "apk_path=$APK" >> "$GITHUB_OUTPUT"
-          TOOLS_VERSION="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d -printf '%f\\n' | sort -V | tail -n1)"
+          APK="$(find app/build/outputs/apk/appRelease/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          TOOLS_VERSION="$(ls -1 "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
           AAPT="$ANDROID_HOME/build-tools/$TOOLS_VERSION/aapt"
           APKSIGNER="$ANDROID_HOME/build-tools/$TOOLS_VERSION/apksigner"
-          "$AAPT" dump badging "$APK" | head -n 1
-          MANIFEST="$("$AAPT" dump xmltree "$APK" AndroidManifest.xml)"
-          if printf '%s' "$MANIFEST" | grep -q 'android:debuggable'; then
-            echo "Release manifest unexpectedly declares debuggable."
+          BADGING="$("$AAPT" dump badging "$APK")"
+          printf '%s\n' "$BADGING" | head -n 1
+          printf '%s\n' "$BADGING" | grep -F "package: name='ehviewer.pro.max'"
+          printf '%s\n' "$BADGING" | grep -F "versionCode='112'"
+          printf '%s\n' "$BADGING" | grep -F "versionName='2026.12.22.3.00'"
+          if printf '%s\n' "$BADGING" | grep -q '^application-debuggable$'; then
+            echo "Release APK is marked debuggable."
             exit 1
           fi
-          if "$APKSIGNER" verify --verbose --print-certs "$APK"; then
-            echo "Release APK signature: verified"
-          else
-            echo "Release APK is not signed with a verifiable certificate."
-            exit 1
-          fi
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
           sha256sum "$APK"
 
-      - name: Upload Release candidate for inspection
-        if: always()
+      - name: Upload verified Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Release-candidate-${{ github.sha }}
+          name: Ehviewer-Pro-Max-Release-${{ github.sha }}
           path: app/build/outputs/apk/appRelease/release/*.apk
-          if-no-files-found: warn
-          retention-days: 14
+          if-no-files-found: error
+          retention-days: 30
