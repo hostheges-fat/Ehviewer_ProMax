@@ -25,8 +25,9 @@
         android:id="@+id/swipe_handler"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
         android:orientation="vertical"
-        android:background="?attr/contentColorPrimary">
+        android:background="@drawable/bg_download_label_card">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -39,6 +40,8 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:padding="12dp"
+                android:background="?attr/selectableItemBackground"
+                android:contentDescription="@string/quick_search_delete"
                 app:srcCompat="@drawable/v_delete_x24"/>
 
             <TextView
@@ -60,14 +63,13 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:padding="12dp"
+                android:background="?attr/selectableItemBackground"
+                android:contentDescription="@string/quick_search_reorder"
                 app:srcCompat="@drawable/v_reorder_x24"/>
 
         </LinearLayout>
 
-        <View
-            android:layout_width="wrap_content"
-            android:layout_height="1dp"
-            android:background="?attr/dividerColor"/>
+
 
     </com.hippo.widget.ShadowLinearLayout>
 </FrameLayout>
