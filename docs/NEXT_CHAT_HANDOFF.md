@@ -109,3 +109,6 @@
 
 - Gallery comment readability: usernames now use a medium 14sp accent treatment; timestamps use 12sp secondary text aligned to the username baseline; comment bodies fill the available width and use 2dp line spacing. Padding is RTL-aware. The LinkifyTextView and its HTML/link/image loading path are unchanged.
 - Read-back verified the updated comment row XML. No Android compile is available in this environment.
+
+- Detail navigation targets: comment and preview entry labels now have a centered 48dp minimum touch height, matching the existing clickable parent containers.
+- Latest detail touch/readability commits: `55f686b37806084e7c976d6972470dcd0fe226cc`, `758eeb1586c4a72b197242ee5011578ec1d8ad8a`, `5969e4358ee7c690c91bd2f1efee71ebae915cbb`, `ccab50d04b06ee7286975630938824929f6a1138`, `ea9ffa3dd6af83c12aba314d12664add5b0ba808`, `ecdcb9f4676d8752bbae2d231c95800e4040bdf2`.
