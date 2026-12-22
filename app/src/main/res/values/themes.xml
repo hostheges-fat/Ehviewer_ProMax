@@ -44,6 +44,8 @@
         <item name="contentColorThemePrimary">@color/colorPrimary</item>
         <item name="contentColorThemeAccent">@color/colorAccent</item>
         <item name="contentColorReactive">@color/content_reactive_light</item>
+        <item name="glassSurfaceColor">@color/glass_surface_light</item>
+        <item name="glassStrokeColor">@color/glass_stroke_light</item>
         <item name="widgetColorThemePrimary">@color/colorPrimary</item>
         <item name="widgetColorThemeAccent">@color/colorAccent</item>
         <item name="progressColor">@color/progress_light</item>
@@ -115,6 +117,8 @@
         <item name="contentColorThemePrimary">?attr/contentColorPrimary</item>
         <item name="contentColorThemeAccent">?attr/contentColorPrimary</item>
         <item name="contentColorReactive">@color/content_reactive_dark</item>
+        <item name="glassSurfaceColor">@color/glass_surface_dark</item>
+        <item name="glassStrokeColor">@color/glass_stroke_dark</item>
         <item name="widgetColorThemePrimary">@color/widget_dark</item>
         <item name="widgetColorThemeAccent">@color/widget_dark</item>
         <item name="progressColor">@color/progress_dark</item>
@@ -181,6 +185,8 @@
         <item name="contentColorThemePrimary">?attr/contentColorPrimary</item>
         <item name="contentColorThemeAccent">?attr/contentColorPrimary</item>
         <item name="contentColorReactive">@color/content_reactive_black</item>
+        <item name="glassSurfaceColor">@color/glass_surface_black</item>
+        <item name="glassStrokeColor">@color/glass_stroke_black</item>
         <item name="widgetColorThemePrimary">@color/widget_black</item>
         <item name="widgetColorThemeAccent">@color/widget_black</item>
         <item name="progressColor">@color/progress_black</item>
