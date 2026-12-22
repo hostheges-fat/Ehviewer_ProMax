@@ -1126,4 +1126,14 @@
     <string name="favorites_actions_expand">Show favorite actions</string>
     <string name="favorites_actions_collapse">Hide favorite actions</string>
     <string name="favorites_selection_exit">Exit selection mode</string>
+    <string name="download_fab_select_all">Select all downloads</string>
+    <string name="download_fab_start_selected">Start selected downloads</string>
+    <string name="download_fab_stop_selected">Pause selected downloads</string>
+    <string name="download_fab_delete_selected">Remove selected downloads</string>
+    <string name="download_fab_move_selected">Move selected downloads</string>
+    <string name="download_fab_random">Open a random download</string>
+    <string name="download_fab_drag_enable">Enable drag to reorder downloads</string>
+    <string name="download_fab_drag_disable">Disable drag to reorder downloads</string>
+    <string name="download_fab_select_mode">Select downloads</string>
+    <string name="download_fab_selection_exit">Exit download selection mode</string>
 </resources>
