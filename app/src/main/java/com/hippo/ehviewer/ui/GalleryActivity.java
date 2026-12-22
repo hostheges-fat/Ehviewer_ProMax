@@ -502,10 +502,12 @@ public class GalleryActivity extends EhActivity implements SeekBar.OnSeekBarChan
 
     @Override
     protected void onDestroy() {
-        if (!transferService.isShutdown()) {
-            transferService.shutdown();
-            transferService = null;
+        stopAutoRead();
+        if (transferService != null && !transferService.isShutdown()) {
+            transferService.shutdownNow();
         }
+        transferService = null;
+        transHandle.removeCallbacksAndMessages(null);
         mGLRootView = null;
         mGalleryView = null;
         if (mGalleryAdapter != null) {
@@ -555,6 +557,7 @@ public class GalleryActivity extends EhActivity implements SeekBar.OnSeekBarChan
 
     @Override
     protected void onPause() {
+        stopAutoRead();
         super.onPause();
 
         if (mGLRootView != null) {
@@ -678,39 +681,51 @@ public class GalleryActivity extends EhActivity implements SeekBar.OnSeekBarChan
 //        }
 //    }
 
+    private void stopAutoRead() {
+        autoTransferring = false;
+        if (mAutoTransferPanel != null) {
+            mAutoTransferPanel.setImageResource(R.drawable.ic_start_play_24);
+            mAutoTransferPanel.setContentDescription(getString(R.string.reader_auto_turn_start));
+        }
+        if (transferService != null && !transferService.isShutdown()) {
+            transferService.shutdown();
+        }
+        transHandle.removeCallbacksAndMessages(null);
+    }
+
     private void autoRead(View view) {
-        autoTransferring = !autoTransferring;
         if (mAutoTransferPanel == null) {
             return;
         }
+        if (autoTransferring) {
+            stopAutoRead();
+            return;
+        }
 
-        if (!autoTransferring) {
-            mAutoTransferPanel.setImageResource(R.drawable.ic_start_play_24);
-            mAutoTransferPanel.setContentDescription(getString(R.string.reader_auto_turn_start));
-            transferService.shutdown();
-        } else {
-            mAutoTransferPanel.setImageResource(R.drawable.ic_pause_circle);
-            mAutoTransferPanel.setContentDescription(getString(R.string.reader_auto_turn_stop));
-            if (transferService.isShutdown()) {
-                transferService = Executors.newSingleThreadScheduledExecutor();
-            }
-            // A zero-second start is valid; ScheduledExecutorService still requires a positive period.
-            long initialDelay = Math.max(0L, Settings.getStartTransferTime());
-            long waitTime = Math.max(1L, initialDelay * 2L);
-            try {
-                transferService.scheduleWithFixedDelay(() -> transHandle.post(() -> {
-                    if (mGalleryView == null) {
-                        return;
-                    }
-                    if (mLayoutMode == GalleryView.LAYOUT_RIGHT_TO_LEFT) {
-                        mGalleryView.pageLeft();
-                    } else {
-                        mGalleryView.pageRight();
-                    }
-                }), initialDelay, waitTime, TimeUnit.SECONDS);
-            } catch (IllegalArgumentException ignore) {
-
-            }
+        autoTransferring = true;
+        mAutoTransferPanel.setImageResource(R.drawable.ic_pause_circle);
+        mAutoTransferPanel.setContentDescription(getString(R.string.reader_auto_turn_stop));
+        if (transferService == null || transferService.isShutdown()) {
+            transferService = Executors.newSingleThreadScheduledExecutor();
+        }
+        // A zero-second start is valid; ScheduledExecutorService still requires a positive period.
+        long initialDelay = Math.max(0L, Settings.getStartTransferTime());
+        long waitTime = Math.max(1L, initialDelay * 2L);
+        try {
+            transferService.scheduleWithFixedDelay(() -> transHandle.post(() -> {
+                // A queued main-thread callback must not advance the reader after auto-turn stops.
+                if (!autoTransferring || mGalleryView == null) {
+                    return;
+                }
+                if (mLayoutMode == GalleryView.LAYOUT_RIGHT_TO_LEFT) {
+                    mGalleryView.pageLeft();
+                } else {
+                    mGalleryView.pageRight();
+                }
+            }), initialDelay, waitTime, TimeUnit.SECONDS);
+        } catch (RuntimeException e) {
+            Log.w("GalleryActivity", "Unable to start automatic page turning", e);
+            stopAutoRead();
         }
     }
 
