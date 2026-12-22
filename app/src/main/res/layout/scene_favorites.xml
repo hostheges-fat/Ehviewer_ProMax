@@ -91,7 +91,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:backgroundTint="?attr/widgetColorThemeAccent"
-            android:contentDescription="@string/favorites_random_cloud"
+            android:contentDescription="@string/favorites_random_all"
             app:srcCompat="@drawable/v_random_dark_x24" />
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -100,7 +100,7 @@
             android:layout_height="wrap_content"
             android:scaleX="-1"
             app:backgroundTint="?attr/widgetColorThemeAccent"
-            android:contentDescription="@string/favorites_random_local"
+            android:contentDescription="@string/favorites_random_current_page"
             app:srcCompat="@drawable/v_random_dark_x24" />
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
