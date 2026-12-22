@@ -219,6 +219,12 @@
         <item name="contentPadding">0dp</item>
     </style>
 
+    <style name="SearchBar.Petal" parent="CardView.Normal">
+        <item name="cardCornerRadius">18dp</item>
+        <item name="cardElevation">4dp</item>
+        <item name="cardMaxElevation">6dp</item>
+    </style>
+
     <style name="CardView.Reactive" parent="CardView.Normal">
         <item name="cardBackgroundColor">?attr/contentColorReactive</item>
     </style>
