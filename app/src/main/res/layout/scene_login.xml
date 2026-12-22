@@ -51,6 +51,8 @@
 
                 <com.hippo.widget.HackyTextInputEditText
                     android:id="@+id/username"
+                    android:autofillHints="username"
+                    android:importantForAutofill="yes"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:imeOptions="actionNext"
@@ -71,6 +73,8 @@
 
                 <com.hippo.widget.HackyTextInputEditText
                     android:id="@+id/password"
+                    android:autofillHints="password"
+                    android:importantForAutofill="yes"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:imeOptions="actionDone"
