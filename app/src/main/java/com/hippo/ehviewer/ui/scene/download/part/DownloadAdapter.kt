@@ -354,7 +354,7 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
             holder.percent.setText(null)
             holder.progressBar.setIndeterminate(true)
         } else {
-            holder.percent.setText(info.finished.toString() + "/" + info.total)
+            holder.percent.setText(((info.finished.toLong() * 100L / info.total).coerceIn(0L, 100L)).toString() + "%")
             holder.progressBar.setIndeterminate(false)
             holder.progressBar.setMax(info.total)
             holder.progressBar.setProgress(info.finished)
