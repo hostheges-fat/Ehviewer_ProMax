@@ -35,6 +35,11 @@
         android:id="@+id/text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:minHeight="24dp"
+        android:fontFamily="sans-serif-medium"
+        android:textSize="12sp"
+        android:textColor="?android:attr/textColorSecondary"
         android:gravity="center"/>
 
 </LinearLayout>
