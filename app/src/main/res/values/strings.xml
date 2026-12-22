@@ -520,6 +520,8 @@
     <string name="rename_label_title">Rename label</string>
     <string name="delete_label_title">Delete label</string>
     <string name="delete_label_message">Delete \"%s\"?</string>
+    <string name="download_label_delete">Delete label</string>
+    <string name="download_label_reorder">Reorder labels</string>
 
     <!-- History -->
     <string name="no_history">Viewed galleries will be shown here</string>
