@@ -1037,4 +1037,14 @@
     <string name="favorites_actions_expand">展开收藏操作</string>
     <string name="favorites_actions_collapse">收起收藏操作</string>
     <string name="favorites_selection_exit">退出选择模式</string>
+    <string name="download_fab_select_all">全选下载项</string>
+    <string name="download_fab_start_selected">开始下载所选项目</string>
+    <string name="download_fab_stop_selected">暂停所选下载</string>
+    <string name="download_fab_delete_selected">移除所选下载</string>
+    <string name="download_fab_move_selected">移动所选下载</string>
+    <string name="download_fab_random">随机打开一个下载项目</string>
+    <string name="download_fab_drag_enable">开启拖动排序</string>
+    <string name="download_fab_drag_disable">关闭拖动排序</string>
+    <string name="download_fab_select_mode">选择下载项目</string>
+    <string name="download_fab_selection_exit">退出下载选择模式</string>
 </resources>
