@@ -3,6 +3,19 @@ apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "org.jetbrains.kotlin.plugin.parcelize"
 apply plugin: "org.jetbrains.kotlin.kapt"
 apply plugin: "com.jaredsburrows.license"
+// Release signing is supplied only by GitHub Actions Secrets.
+def releaseSigning = [
+    storeFile: System.getenv('EHVIEWER_RELEASE_STORE_FILE'),
+    storePassword: System.getenv('EHVIEWER_RELEASE_STORE_PASSWORD'),
+    keyAlias: System.getenv('EHVIEWER_RELEASE_KEY_ALIAS'),
+    keyPassword: System.getenv('EHVIEWER_RELEASE_KEY_PASSWORD')
+]
+def releaseSigningConfigured = releaseSigning.values().every { it != null && !it.trim().isEmpty() }
+def releaseSigningPartiallyConfigured = releaseSigning.values().any { it != null && !it.trim().isEmpty() }
+if (releaseSigningPartiallyConfigured && !releaseSigningConfigured) {
+    throw new GradleException('Release signing environment is incomplete; refusing a partial signing configuration.')
+}
+
 if (file('google-services.json').exists()) {
     apply plugin: 'com.google.gms.google-services'
     apply plugin: 'com.google.firebase.crashlytics'
@@ -14,6 +27,18 @@ android {
     compileSdk 35
 //    buildToolsVersion "30.0.3"
 //    ndkVersion '26.1.10909125'
+
+    if (releaseSigningConfigured) {
+        signingConfigs {
+            release {
+                storeFile file(releaseSigning.storeFile)
+                storePassword releaseSigning.storePassword
+                keyAlias releaseSigning.keyAlias
+                keyPassword releaseSigning.keyPassword
+                storeType 'PKCS12'
+            }
+        }
+    }
 
     flavorDimensions "distribute"
     productFlavors {
@@ -56,6 +81,9 @@ android {
 
     buildTypes {
         release {
+            if (releaseSigningConfigured) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             buildConfigField 'String', 'FILE_PROVIDER_AUTHORITY', '"ehviewer.pro.max.fileprovider"'
