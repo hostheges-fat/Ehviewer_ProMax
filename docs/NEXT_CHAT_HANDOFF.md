@@ -106,3 +106,6 @@
 
 - Gallery detail action targets: introduced `GalleryDetailAction` with a 56dp minimum width/height, centered labels/icons and balanced padding. Applied it to favorite, rate, share, torrent, archiver, H@H, similar-gallery and cover-search actions; all original IDs, ripple setup and click handlers remain intact.
 - Read-back verified all nine action text views use the new style. Android build remains unverified.
+
+- Gallery comment readability: usernames now use a medium 14sp accent treatment; timestamps use 12sp secondary text aligned to the username baseline; comment bodies fill the available width and use 2dp line spacing. Padding is RTL-aware. The LinkifyTextView and its HTML/link/image loading path are unchanged.
+- Read-back verified the updated comment row XML. No Android compile is available in this environment.
