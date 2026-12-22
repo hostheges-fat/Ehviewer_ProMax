@@ -694,8 +694,9 @@ public class GalleryActivity extends EhActivity implements SeekBar.OnSeekBarChan
             if (transferService.isShutdown()) {
                 transferService = Executors.newSingleThreadScheduledExecutor();
             }
-            long initialDelay = Settings.getStartTransferTime();
-            long waitTime = initialDelay * 2L;
+            // A zero-second start is valid; ScheduledExecutorService still requires a positive period.
+            long initialDelay = Math.max(0L, Settings.getStartTransferTime());
+            long waitTime = Math.max(1L, initialDelay * 2L);
             try {
                 transferService.scheduleWithFixedDelay(() -> transHandle.post(() -> {
                     if (mGalleryView == null) {
