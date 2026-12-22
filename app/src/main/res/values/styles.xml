@@ -232,6 +232,12 @@
         <item name="cardMaxElevation">2dp</item>
     </style>
 
+    <style name="GalleryActionCard.Petal" parent="CardView.Reactive">
+        <item name="cardCornerRadius">18dp</item>
+        <item name="cardElevation">2dp</item>
+        <item name="cardMaxElevation">3dp</item>
+    </style>
+
     <style name="CardView.Reactive" parent="CardView.Normal">
         <item name="cardBackgroundColor">?attr/contentColorReactive</item>
     </style>
