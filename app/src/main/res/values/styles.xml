@@ -238,6 +238,16 @@
         <item name="cardMaxElevation">3dp</item>
     </style>
 
+    <style name="GalleryDetailAction">
+        <item name="android:minWidth">56dp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingLeft">8dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:paddingBottom">4dp</item>
+    </style>
+
     <style name="CardView.Reactive" parent="CardView.Normal">
         <item name="cardBackgroundColor">?attr/contentColorReactive</item>
     </style>
