@@ -40,6 +40,8 @@ abstract class EhTopListAdapter extends RecyclerView.Adapter<EhTopListAdapter.Eh
     @Override
     public void onBindViewHolder(@NonNull EhTopListAdapter.EhTopListViewHolder holder, int position) {
         holder.textView.setText(timeInfoId(position));
+        // RecyclerView reuses holders; remove the previous period's rows before rebinding.
+        holder.tableLayout.removeAllViews();
         if (ehTopListInfo.type== EhTopListDetail.ListType.GALLERY){
             holder.textView.setOnClickListener(v->clickTitle(urlFollow(position)));
             holder.textView.getPaint().setFlags(Paint.UNDERLINE_TEXT_FLAG);
@@ -52,7 +54,7 @@ abstract class EhTopListAdapter extends RecyclerView.Adapter<EhTopListAdapter.Eh
             GradientDrawable gradientDrawable = new GradientDrawable();
             gradientDrawable.setColor(getRandomColor(i));
             TopListItem topListItem = topListItemArray.get(i);
-            gradientDrawable.setCornerRadius(8);
+            gradientDrawable.setCornerRadius(8 * context.getResources().getDisplayMetrics().density);
             textView.setBackground(gradientDrawable);
 
             textView.setText(topListItem.value);
