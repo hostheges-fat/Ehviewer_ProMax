@@ -319,3 +319,19 @@
 - Two earlier Release runs on commit `1693a4dfe1aa292d3c7f03f4eb7750b7c8820088` were still running when this checkpoint was written. They use the earlier workflow revision and are not valid final acceptance.
 - No HONOR GT Pro / Android 17 install test has been run.
 - Root `AGENTS.md` now includes the user's P0 rule: continue all available work in one turn until the real build result or one external blocker; keep every user-facing status update under 50 Chinese characters and provide a Beijing-time ETA or the exact blocker.
+
+
+## Signed Release checkpoint — 2026-12-22 (public runner build)
+
+- Source branch: `codex/ehviewerpromax-ui-20261222`; source HEAD: `0f8166b4c2ba2bec8e46d02f128e22df40266f9a`.
+- PR #1 remains open/Draft against `BiLi_PC_Gamer`; it was not merged.
+- The owner selected the other public repository `hostheges-fat/Ginnungagap-Forge` as the build runner. A separate workflow `.github/workflows/ehviewer-release.yml` was added there; the existing runner workflows and their `.build-revision` pin were left unchanged.
+- Runner workflow commit: `f58afa3a525cb4e1f6f4887325b54a7727422d53`; source pin commit in runner repo: `1c808b8c4170089e83c498adb161ef4e19b13be2`, pinning the exact source HEAD above.
+- Successful Actions run: https://github.com/hostheges-fat/Ginnungagap-Forge/actions/runs/51066983264 (completed 2026-12-22 13:20:17Z).
+- Actual Gradle task: `:app:assembleAppReleaseRelease`; build, package metadata verification, fixed signing-certificate verification and artifact upload all succeeded.
+- Signing used the existing owner-configured Actions Secrets `ASITDO_KEYSTORE_BASE64` and `ASITDO_KEYSTORE_PASSWORD`, alias `asitdo-upload`, and the runner's `EXPECTED_SIGNING_CERT_SHA256` variable. Secret values were not printed or committed. Public source-repository `test.key` was not used.
+- Artifact: `Ehviewer-Pro-Max-Release-0f8166b4c2ba2bec8e46d02f128e22df40266f9a`, artifact ID `17551205870`, 17,334,623 bytes, expires 2026-12-25 13:19:42Z.
+- Verified APK: `app-appRelease-release.apk`; package `ehviewer.pro.max`; versionName `2026.12.22.3.00`; versionCode `112`; `debuggable=false`; Android APK signature verified and signer SHA-256 matched the owner's pinned certificate fingerprint.
+- APK SHA-256: `b5a5c8826be4099d1cae7acd57c49cad19b5bf5c765c94fbad2d691e60d91f46`.
+- Device acceptance remains outstanding: HONOR GT Pro / Android 17 installation and launch have not been tested. Do not describe the build as device-accepted or guarantee an in-place update until device testing and installed-app signer compatibility are verified.
+- The public-runner workflow is a separate build lane. Do not move product source into the runner repository, and keep the exact source SHA pin explicit.
