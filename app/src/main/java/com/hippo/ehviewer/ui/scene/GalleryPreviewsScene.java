@@ -290,11 +290,15 @@ public class GalleryPreviewsScene extends ToolbarScene implements EasyRecyclerVi
                 holder.image.unload();
                 holder.image.resetClip();
                 holder.text.setText(null);
+                holder.text.setContentDescription(null);
                 return;
             }
 
             preview.load(holder.image);
-            holder.text.setText(Integer.toString(preview.getPosition() + 1));
+            String pageNumber = Integer.toString(preview.getPosition() + 1);
+            holder.text.setText(pageNumber);
+            holder.text.setContentDescription(
+                    getString(R.string.gallery_preview_page_description, pageNumber));
         }
 
         @Override
