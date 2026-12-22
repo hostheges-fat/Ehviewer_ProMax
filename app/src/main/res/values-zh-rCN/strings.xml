@@ -1029,8 +1029,8 @@
     <string name="favorites_download_selected">下载所选收藏</string>
     <string name="favorites_delete_selected">删除所选收藏</string>
     <string name="favorites_move_selected">移动所选收藏</string>
-    <string name="favorites_random_cloud">随机打开云端收藏</string>
-    <string name="favorites_random_local">随机打开本地收藏</string>
+    <string name="favorites_random_all">随机打开收藏</string>
+    <string name="favorites_random_current_page">随机打开当前页收藏</string>
     <string name="favorites_sort">排序收藏</string>
     <string name="favorites_select_all">全选收藏</string>
     <string name="favorites_deselect_all">取消全选收藏</string>
