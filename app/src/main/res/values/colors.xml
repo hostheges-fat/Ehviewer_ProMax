@@ -34,6 +34,7 @@
     <color name="dark_text">#F7EFF4</color>
     <color name="dark_muted_text">#B8AAB4</color>
     <color name="dark_divider">#4B3B47</color>
+    <color name="preference_header_active_black">#171217</color>
 
     <!-- Restrained glass surfaces: translucent tint + edge highlight, not backdrop blur. -->
     <color name="glass_surface_light">#E6FFF9FC</color>
