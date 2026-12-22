@@ -1184,6 +1184,17 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
     }
 
     @SuppressLint("SetTextI18n")
+    private boolean isPreviewImageAttached(LoadImageView image) {
+        if (mGridLayout == null) {
+            return false;
+        }
+        ViewParent parent = image.getParent();
+        while (parent != null && parent != mGridLayout) {
+            parent = parent.getParent();
+        }
+        return parent == mGridLayout;
+    }
+
     private void bindPreviews(GalleryDetail gd) {
         LayoutInflater inflater = getLayoutInflater2();
         Resources resources = getResources2();
@@ -1243,7 +1254,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
             if (i < immediateLoadCount) {
                 // 前12个：立即加载（通常可见区域）
                 image.post(() -> {
-                    if (mGridLayout != null && image.getParent() == mGridLayout) {
+                    if (isPreviewImageAttached(image)) {
                         previewSet.load(image, gid, index);
                     }
                 });
@@ -1252,7 +1263,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
                 int delay = (i - immediateLoadCount) * 50; // 每个延迟50ms
                 delay = Math.min(delay, 500); // 最大延迟500ms
                 handler.postDelayed(() -> {
-                    if (mGridLayout != null && image.getParent() == mGridLayout) {
+                    if (isPreviewImageAttached(image)) {
                         previewSet.load(image, gid, index);
                     }
                 }, delay);
