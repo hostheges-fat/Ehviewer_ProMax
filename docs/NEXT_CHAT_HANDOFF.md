@@ -274,3 +274,11 @@
 - Latest AGENTS.md commit: `20079e57d80df45b2f51550ecfa901447b10b264`.
 - Reporting rule: answer the user's question first; state only verified results, the real blocker, and the immediate concrete action. No ceremonial acknowledgements, motivational slogans, rephrasing the user's request, repeated plans, or claims based on source inspection alone.
 - Engineering rule: inspect current state, make the smallest useful change, verify it, and continue until complete or genuinely blocked. Current user acceptance remains signed Release APK only.
+
+
+## P0 汇报要求 — 2026-12-22
+
+- 用户要求所有状态/进度汇报严格不超过 50 个汉字，先结论后证据。
+- 工作未完成必须给合理的北京时间预计完成/回报时刻；无法估时则说明唯一阻塞和解除条件，不得编造。
+- 禁止空话、口号、复述需求、礼貌铺垫和没有实质信息的进度播报。
+- 规则详见仓库根目录 `AGENTS.md` 的“P0：用户汇报（强制）”。
