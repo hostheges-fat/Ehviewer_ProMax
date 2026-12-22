@@ -244,3 +244,13 @@
 - Reader shutdown is now null-safe and centralized; the executor is stopped once, cleared on destroy, and the dedicated handler queue is drained.
 - Static source read-back verified both changes. Runtime testing and Android compile outcome are pending the active Build workflow.
 - Latest source HEAD: `599db6aec5c3a51589dd3a8b642aa28ef5fd42d0`. PR #1 remains open/draft on `BiLi_PC_Gamer`; no merge was performed.
+
+
+## First successful Android build — 2026-12-22
+
+- The first Android compile reached Java compilation and failed on one source error: `BasePreference.java` referenced `R.layout.item_preference_header` without importing `com.hippo.ehviewer.R`. This was fixed in commit `f0b8306cb0bee5667f15cc530407daeb1d57c6e4`.
+- Both Build workflows for that exact source commit passed: PR run `51037149062` and Push run `51037142005`. Fastlane metadata validation also passed. GitHub produced the `Build` artifact ZIP with `appRelease/debug/app-appRelease-debug.apk`.
+- APK metadata: applicationId `ehviewer.pro.max`, variant `appReleaseDebug`, versionName `2026.12.22.3.00`, versionCode `112`, minSdkVersionForDexing `23`. The APK ZIP integrity check passed. Extracted file SHA-256: `f3e889a1350c9707ea68ce30e12c258b1e8c7dedc755d17b7bdbe377fdeef7e3`. The extracted file is at `/mnt/data/Ehviewer-Pro-Max-debug.apk` in the current work session.
+- CI trigger cleanup: `.github/workflows/build.yml` now runs push builds only on `BiLi_PC_Gamer`; feature branches build through the PR trigger, avoiding duplicate push+pull_request builds on each feature commit. Manual `workflow_dispatch` remains enabled.
+- Current branch head after CI trigger cleanup: `5c7bafbcfc2bb67a3b72e796b537ded9ad81ee12`. PR #1 remains open and draft against `BiLi_PC_Gamer`; it has not been merged.
+- The successful APK was built from source head `f0b8306cb0bee5667f15cc530407daeb1d57c6e4`; the subsequent `5c7bafbc` commit only changes workflow triggers. No emulator install or HONOR GT Pro runtime test has been performed yet.
