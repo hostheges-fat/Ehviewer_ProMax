@@ -40,7 +40,7 @@
         android:layout_width="1dp"
         android:layout_height="24dp"
         android:layout_gravity="center_vertical"
-        android:background="#E0E0E0" />
+        android:background="?attr/dividerColor" />
 
     <TextView
         android:id="@+id/tv_tag_search_entrance"
