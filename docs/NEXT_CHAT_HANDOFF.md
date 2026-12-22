@@ -92,3 +92,7 @@
 - Resource hygiene: the plain-text splash heading inside `SplashTheme` was converted to an XML comment; all three splash theme items remain unchanged.
 - Latest code commits: `4b785432e7883ecbb7376b44459b304592a194d6` (splash resource cleanup) and `067e4fb80575d2e4d805dda0b3ebbc20e0fa0087` (settings row height).
 - CI check at the latest branch head: workflow metadata is active, but the repository has zero Actions runs across all branches, zero commit statuses, and zero APK artifacts. No workflow-dispatch write action is exposed in this GitHub connection; no build has started and no completion estimate should be announced until an actual run exists.
+
+- Settings landing page: `BasePreference` now explicitly binds the existing `item_preference_header.xml` row layout. The row uses a density-independent 72dp target, theme-aware selected background, touch ripple, consistent 16sp title/13sp summary hierarchy, and keeps the six existing header destinations and preference IDs intact.
+- Read-back verification: all four `BasePreference` constructors call the layout initializer; all six settings header entries still use `BasePreference`; the custom row exposes the required Android icon/title/summary IDs.
+- Latest settings UI commits: `8539a4170c2b8d907b7e8dc5fbdb3c37d6f883a2` and `e8de250efb7e136d6952a35a8d9d419620201cdb`.
