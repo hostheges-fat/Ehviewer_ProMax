@@ -1243,7 +1243,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
             if (i < immediateLoadCount) {
                 // 前12个：立即加载（通常可见区域）
                 image.post(() -> {
-                    if (image.getParent() != null && mGridLayout != null) {
+                    if (mGridLayout != null && image.getParent() == mGridLayout) {
                         previewSet.load(image, gid, index);
                     }
                 });
@@ -1252,7 +1252,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
                 int delay = (i - immediateLoadCount) * 50; // 每个延迟50ms
                 delay = Math.min(delay, 500); // 最大延迟500ms
                 handler.postDelayed(() -> {
-                    if (image.getParent() != null && mGridLayout != null) {
+                    if (mGridLayout != null && image.getParent() == mGridLayout) {
                         previewSet.load(image, gid, index);
                     }
                 }, delay);
