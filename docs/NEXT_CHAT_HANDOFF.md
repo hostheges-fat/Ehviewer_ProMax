@@ -222,3 +222,15 @@
 - Horizontal layout properties across all 39 changed layout XML files now use logical start/end alignment, margins and padding. A second structural XML parse passed for all 39 layouts, plus seven resource XML files (English/Chinese strings, colors, dimens, styles, attrs and themes). New accessibility string IDs were verified in both locales.
 - Latest source HEAD before this handoff update: `9685ac2e3c433473dec6af8f9a90e1a2fdfac691`. PR #1 remains open, draft, based on `BiLi_PC_Gamer`, and unmerged.
 - Build remains blocked before start: Build workflow is active but there are zero Actions runs, zero commit checks and zero APK artifacts. Fork Actions must be enabled by the repository owner; this connector cannot change that setting or dispatch a run. No APK, emulator or HONOR GT Pro test is verified.
+
+
+## Active continuation — RTL, previews and batch accessibility
+
+- Gallery detail preview attachment validation now walks the full `ViewParent` chain from the nested image view to the active preview grid. This fixes an overly strict direct-parent check while still rejecting detached/recycled rows.
+- Full preview-list page labels expose localized spoken page descriptions; rows without loaded data unload the old image, reset clipping, and clear both the visible caption and spoken description.
+- Archive thumbnail two-pass extraction is serialized per archive instance, both Pipe endpoints are closed, and decoder inputs use `use`. Local-album bounds and decode streams close independently.
+- Download batch FABs now have localized descriptions for select-all/start/pause/remove/move/random/drag-toggle; selection mode and drag enablement update the primary/toggle descriptions dynamically.
+- Favorites FABs now have localized descriptions for all nine actions; selection exit, expand/collapse and select/deselect states are announced accurately.
+- Horizontal alignment, margins and padding across all 39 changed layout XML files now use logical RTL-aware attributes. Structural parsing passed for all 39 changed layouts and 7 values resource XML files. All `@string` references in the changed layouts resolve in default English resources; new strings are paired in Simplified Chinese.
+- Latest source HEAD before this handoff update: `5cdb7db10b0f5f3f3b76c20ec9d9ef194fcda237`. PR #1 remains open/draft on `BiLi_PC_Gamer`.
+- Build has not started: the Build workflow is active but no Actions run, check-run or APK artifact exists. This fork still requires Actions enablement by its owner; the connected GitHub interface cannot change that setting or dispatch the workflow. No APK/emulator/HONOR GT Pro test is verified.
