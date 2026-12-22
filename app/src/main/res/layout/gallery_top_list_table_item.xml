@@ -9,6 +9,9 @@
         style="@style/TopListTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:gravity="center_vertical|start"
+        android:background="?attr/selectableItemBackground"
         android:layout_marginLeft="@dimen/top_list_item_table_margin"
         android:layout_marginBottom="@dimen/top_list_item_table_margin"
         android:layout_marginRight="@dimen/top_list_item_table_margin" />
