@@ -419,10 +419,10 @@ public final class MainActivity extends StageActivity
         if (Settings.getTheme() == 0) {
             mChangeTheme.setTextColor(getColor(R.color.theme_change_light));
 
-            mChangeTheme.setBackgroundColor(getColor(R.color.white));
+            mChangeTheme.setBackgroundColor(getColor(R.color.porcelain));
         } else if (Settings.getTheme() == 1) {
             mChangeTheme.setTextColor(getColor(R.color.theme_change_other));
-            mChangeTheme.setBackgroundColor(getColor(R.color.grey_850));
+            mChangeTheme.setBackgroundColor(getColor(R.color.dark_surface));
         } else {
             mChangeTheme.setTextColor(getColor(R.color.theme_change_other));
             mChangeTheme.setBackgroundColor(getColor(R.color.black));
