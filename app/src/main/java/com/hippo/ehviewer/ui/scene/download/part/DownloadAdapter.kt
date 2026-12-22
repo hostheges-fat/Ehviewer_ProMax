@@ -545,6 +545,7 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
 
     private fun loadArchiveThumbnail(thumb: LoadImageView, archiveUri: Uri) {
         val uriString = archiveUri.toString()
+        thumb.setTag(R.id.thumb, uriString)
 
         // Check cache first
         if (thumbnailCache.containsKey(uriString)) {
@@ -566,6 +567,10 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
             try {
                 val thumbnail = extractFirstImageFromArchive(archiveUri)
                 mScene.runOnUiThread {
+                    // Ignore a late archive callback after this holder has been rebound.
+                    if (uriString != thumb.getTag(R.id.thumb)) {
+                        return@runOnUiThread
+                    }
                     if (thumbnail != null && !thumbnail.isRecycled) {
                         // Cache the thumbnail
                         thumbnailCache[uriString] = thumbnail
