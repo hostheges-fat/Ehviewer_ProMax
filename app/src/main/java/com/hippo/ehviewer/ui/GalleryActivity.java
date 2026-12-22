@@ -686,9 +686,11 @@ public class GalleryActivity extends EhActivity implements SeekBar.OnSeekBarChan
 
         if (!autoTransferring) {
             mAutoTransferPanel.setImageResource(R.drawable.ic_start_play_24);
+            mAutoTransferPanel.setContentDescription(getString(R.string.reader_auto_turn_start));
             transferService.shutdown();
         } else {
             mAutoTransferPanel.setImageResource(R.drawable.ic_pause_circle);
+            mAutoTransferPanel.setContentDescription(getString(R.string.reader_auto_turn_stop));
             if (transferService.isShutdown()) {
                 transferService = Executors.newSingleThreadScheduledExecutor();
             }
