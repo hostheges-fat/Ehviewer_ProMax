@@ -146,8 +146,8 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginLeft="@dimen/keyline_margin"
-        android:layout_marginRight="@dimen/keyline_margin"
+        android:layout_marginStart="@dimen/keyline_margin"
+        android:layout_marginEnd="@dimen/keyline_margin"
         android:background="?attr/dividerColor"/>
 
     <com.hippo.easyrecyclerview.EasyRecyclerView
