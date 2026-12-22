@@ -317,6 +317,8 @@ class FavoritesScene : BaseScene(), EasyRecyclerView.OnItemClickListener,
         mFabLayout!!.setHidePrimaryFab(false)
         mFabLayout!!.setOnClickFabListener(this)
         mFabLayout!!.setOnExpandListener(this)
+        mFabLayout!!.getPrimaryFab().contentDescription =
+            getString(R.string.favorites_actions_expand)
         addAboveSnackView(mFabLayout)
 
         // Restore search mode
