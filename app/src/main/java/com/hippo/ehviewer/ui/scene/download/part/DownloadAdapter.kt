@@ -277,6 +277,9 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
         val isImportedArchive = isImportedArchive(info)
         if (isImportedArchive) {
             bindState(holder, info, resources.getString(R.string.download_state_finish))
+            // Local archives are already available; DownloadService intentionally ignores start requests.
+            holder.start.setVisibility(View.GONE)
+            holder.stop.setVisibility(View.GONE)
             return
         }
 
