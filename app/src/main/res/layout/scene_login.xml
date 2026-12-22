@@ -105,7 +105,8 @@
                     android:layout_weight="1"
                     android:textColor="?attr/colorAccent"
                     android:textStyle="bold"
-                    android:text="@string/register"/>
+                    android:text="@string/register"/
+                    android:minHeight="48dp">
 
                 <Button
                     android:id="@+id/sign_in"
@@ -115,7 +116,8 @@
                     android:layout_weight="1"
                     android:textColor="?attr/colorPrimary"
                     android:textStyle="bold"
-                    android:text="@string/sign_in"/>
+                    android:text="@string/sign_in"/
+                    android:minHeight="48dp">
 
             </LinearLayout>
 
@@ -123,7 +125,12 @@
                 android:id="@+id/sign_in_via_webview"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:layout_gravity="center_horizontal"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:layout_marginBottom="8dp"
                 android:text="@string/sign_in_via_webview"
                 android:textColor="?attr/textColorThemeAccent"/>
@@ -132,7 +139,12 @@
                 android:id="@+id/sign_in_via_cookies"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:layout_gravity="center_horizontal"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:layout_marginBottom="8dp"
                 android:text="@string/sign_in_via_cookies"
                 android:textColor="?attr/textColorThemeAccent"/>
@@ -141,7 +153,12 @@
                 android:id="@+id/guest_mode"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:layout_gravity="center_horizontal"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:text="@string/guest_mode"
                 android:textColor="?attr/textColorThemeAccent"/>
 
