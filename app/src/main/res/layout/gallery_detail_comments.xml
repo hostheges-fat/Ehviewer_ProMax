@@ -30,6 +30,6 @@
         android:layout_height="wrap_content"
         android:minHeight="48dp"
         android:layout_gravity="center_horizontal"
-        android:textColor="?attr/textColorThemeAccent"/>
+        android:textColor="?attr/textColorThemeAccent"/\n        android:gravity="center">
 
 </LinearLayout>
