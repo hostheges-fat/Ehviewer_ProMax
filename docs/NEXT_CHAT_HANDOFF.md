@@ -185,3 +185,15 @@
 - Structural parsing has now passed for all 48 changed XML resource files (layouts, drawables, colors, mipmaps, values and localized strings). This only verifies XML well-formedness and does not replace Gradle/AAPT resource compilation.
 - Latest source HEAD before this handoff update: `a0eaec8fd9d02872e2592ebe3637f48de3b59ac1`. PR #1 remains open, draft, and based on `BiLi_PC_Gamer`.
 - Build blocker remains external: the fork's Build workflow metadata is active, but GitHub reports zero workflow runs, commit checks and APK artifacts. GitHub's fork policy requires Actions to be enabled on the fork before runs execute. The connected GitHub interface has no Actions-enable or workflow-dispatch write operation, so no build has started. No APK, emulator run or HONOR GT Pro runtime test is verified.
+
+
+## Sign-in, favorites and memory follow-through — 2026-12-22
+
+- Login: username/password now expose Android autofill hints. Register/sign-in buttons and WebView/Cookie/Guest links use 48dp targets; alternative links show theme ripple. Authentication handlers and request flow were not changed.
+- Cookie sign-in: credential fields have consistent vertical spacing and import/confirm actions have 48dp minimum height. Cookie parsing, clipboard import and session handling remain unchanged.
+- Favorites search now uses the Petal glass search surface with RTL-aware margins. History fast scroller uses logical `end` gravity and start/end padding.
+- Download thumbnail cache is now access-ordered and capped at 24 entries. Evicted bitmaps are not force-recycled, so visible ImageViews keep valid references.
+- Reader auto-turn supports a zero-second initial delay with a positive repeat period. Detail preview jobs check that their view still belongs to the active grid before loading.
+- The 48 previously changed XML resources and four new login/cookie/favorites/history layouts passed structural XML parsing. This is not Android Gradle/AAPT compilation.
+- Latest source HEAD before this handoff update: `d7bfe9132de95cae1076fa73a7f50b89666ae7ca`. PR #1 remains open/draft on `BiLi_PC_Gamer`.
+- Build is still blocked before start: Build workflow metadata is active, but Actions runs/checks/APK artifacts are all zero. The fork owner must enable Actions; the current connector cannot change this setting or dispatch runs. No APK/emulator/HONOR GT Pro test is verified.
