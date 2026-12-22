@@ -215,7 +215,9 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
                 holder.rating.rating = info.rating
             }
 
-            val spiderInfo = mCallback.spiderInfoMap!![info.gid]
+            // RecyclerView holders are reused; clear the previous gallery's page label first.
+            holder.readProgress.text = null
+            val spiderInfo = mCallback.spiderInfoMap?.get(info.gid)
 
             if (spiderInfo != null) {
                 val startPage = spiderInfo.startPage + 1
