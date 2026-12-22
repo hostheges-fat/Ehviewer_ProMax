@@ -157,3 +157,12 @@
 - Read-back verified the changed Kotlin/Java/XML resources. Latest source HEAD before this handoff update: `5be8f317888c149ce37527749c40b961b506f9bd`.
 - Public repository audit: `test.key` has a DER header consistent with a PKCS#12 PFX v3 container. It is not referenced by `app/build.gradle`, root `build.gradle`, or the Build workflow. Do not expose its contents or delete/rotate it blindly; confirm whether it is intentionally retained test signing material before removing it.
 - CI truth: workflow metadata is active; repository Actions runs, commit checks and APK artifacts remain zero. This fork still needs GitHub Actions enabled by its owner; the current connector cannot perform that settings/dispatch write action. No APK build, emulator test or HONOR GT Pro test is verified.
+
+
+## Latest detail/search correctness pass — 2026-12-22
+
+- Gallery tag-group rows now use `wrap_content` height inside the vertical detail ScrollView, matching the tags container and avoiding full-height blank rows.
+- Comment and preview entry TextViews have valid self-closing XML, centered content and 48dp minimum height. A structural XML check passed for eight recently edited layout files; this is not a substitute for Android resource compilation.
+- Search image/advanced-filter margins and top-list horizontal spacing now use start/end properties for RTL mirroring.
+- Latest source HEAD before this handoff update: `b7bf30efd43f3e559240f9673e62f13f055185d3`. The PR remains open and draft.
+- CI still has zero workflow runs, zero checks and zero APK artifacts. No build was started; the fork Actions enablement remains the external blocker.
