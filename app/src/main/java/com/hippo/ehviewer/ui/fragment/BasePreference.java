@@ -28,6 +28,6 @@ public class BasePreference extends Preference {
     @Override
     public void onBindViewHolder(@NonNull PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);
-        holder.itemView.setMinimumHeight(200);
+        holder.itemView.setMinimumHeight(Math.round(72f * holder.itemView.getResources().getDisplayMetrics().density));
     }
 }
