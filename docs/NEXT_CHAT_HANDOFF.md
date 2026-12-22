@@ -52,3 +52,12 @@
 - When build/test starts, state the expected finish as a specific Beijing-time clock point, e.g. `预计北京时间 21:35 给你构建结果。` Update it if the run materially changes.
 - No long technical narration, no repeated options, no empty reassurance, and no asking the user to repeat known information.
 - The user values visible engineering progress and honest results over explanations.
+
+
+## Continuation checkpoint — 2026-12-22
+
+- Repository access and push permissions were re-verified for this branch.
+- Previous branch head: `46746e1bc4cf94483d4afcca4490d032c6cdfe54`.
+- This checkpoint commit is intended to trigger the configured GitHub Actions `Build` workflow on push.
+- Build and APK artifact status are pending; do not infer success from the push.
+- Continue from the actual workflow result and logs, then resume detail/download/reader polish without changing protected networking behavior.
