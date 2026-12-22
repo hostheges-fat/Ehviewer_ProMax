@@ -34,6 +34,14 @@
     <color name="dark_text">#F7EFF4</color>
     <color name="dark_muted_text">#B8AAB4</color>
     <color name="dark_divider">#4B3B47</color>
+
+    <!-- Restrained glass surfaces: translucent tint + edge highlight, not backdrop blur. -->
+    <color name="glass_surface_light">#E6FFF9FC</color>
+    <color name="glass_stroke_light">#CCFFFFFF</color>
+    <color name="glass_surface_dark">#E62D242D</color>
+    <color name="glass_stroke_dark">#40FFFFFF</color>
+    <color name="glass_surface_black">#E6141115</color>
+    <color name="glass_stroke_black">#28FFFFFF</color>
     <!-- primary_drawable_light     54% -->
     <!-- secondary_drawable_light   26% -->
     <!-- primary_drawable_dark     100% -->
