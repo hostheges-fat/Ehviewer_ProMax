@@ -260,3 +260,12 @@ At each meaningful session end, update this document with branch/head, changed p
 - Next: run the Android debug build through the branch push workflow, then inspect the build result before further UI work.
 
 - Follow-up detail polish: the download/read action card now uses an 18dp raised surface, the title has a clearer medium-weight hierarchy, tag-group labels use a separate high-contrast rose tone in all three themes, and tag groups have a small vertical breathing space. Existing tag click/long-click behavior remains unchanged.
+
+
+## 20. Session log — 2026-12-22, next-chat handoff
+
+- Verified current branch head before this handoff note: `46746e1bc4cf94483d4afcca4490d032c6cdfe54`; latest product UI commits cover gallery detail title/action-card/tag-group polish.
+- Updated `DESIGN.md` to make the visual direction explicitly flexible rather than a rigid specification. The first-release visual result and usability take priority over literal rule-following.
+- Added `docs/NEXT_CHAT_HANDOFF.md` with the current repository state, completed slices, verified build status, next execution order, and the user's short-report / Beijing-time estimate preference.
+- Latest verified build status remains: workflow active, but zero Actions runs and no combined status checks for the head; no APK or successful compile has been verified.
+- Next chat should read `docs/NEXT_CHAT_HANDOFF.md` and `docs/T0_HANDOFF.md`, continue on the same working branch, and start with a real Android debug build. At test/build start, give one specific Beijing-time estimated finish point.
