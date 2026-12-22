@@ -533,11 +533,6 @@ public class GalleryActivity extends EhActivity implements SeekBar.OnSeekBarChan
         mRightText = null;
         mSeekBar = null;
 
-        if (transferService != null && !transferService.isShutdown()) {
-            transferService.shutdown();
-            transferService = null;
-        }
-
         super.onDestroy();
         SimpleHandler.getInstance().removeCallbacks(mHideSliderRunnable);
         //销毁事件
