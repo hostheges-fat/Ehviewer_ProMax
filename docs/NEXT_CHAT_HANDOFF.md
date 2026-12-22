@@ -132,3 +132,15 @@
 - Reader auto-turn control: upgraded its clickable target from 45dp to 48dp, added a theme ripple and keyboard focus, removed its previous accessibility exclusion, and added English/Simplified Chinese start/stop descriptions that update as auto-turn is toggled. The page-turn scheduling and navigation logic are unchanged.
 - Latest reader accessibility commits: `bc2b3f87233ac326e9c8148a398dbbf0fca1a9b7`, `6d7b653ade4b86baaa792ba41f90e4ab419ebb8f`, `2adc05c19f3e07cd3b65fd703b0d1041c7d24cd1`, `dde71e765a5b1ba23a043a43ab0992bfd494d7d8`.
 - Latest source HEAD before this handoff update: `dde71e765a5b1ba23a043a43ab0992bfd494d7d8`. Read-back verified the layout, both language resources and the toggle-state descriptions in `GalleryActivity`.
+
+
+## Continued execution — 2026-12-22
+
+- Download row reuse: clear `readProgress` before binding the current item, and access the optional spider-info map safely. This prevents another gallery's page counter lingering in a recycled row and avoids a null-map dereference.
+- Download progress now displays a real clamped percentage instead of raw finished/total integers; the indeterminate state for unknown totals remains unchanged. Percent and transfer speed use secondary text color, with the percentage slightly emphasized.
+- Download search dialog reuses `SearchBar.Petal` and its glass-edge foreground, with RTL-aware margins.
+- Quick-search rows now share the rounded theme-aware card surface, action ripples and localized English/Simplified Chinese delete/reorder descriptions. Stored search IDs, click/delete and drag-reorder behavior are unchanged.
+- Gallery tag chips have a centered 32dp minimum height.
+- Top-list holder binding now clears old table children before adding the current period's entries, preventing duplicate rows after RecyclerView reuse. Entry corner radii now scale with density, and entries plus period headings have 48dp touch targets.
+- Read-back verified all updated layouts and the two adapter code paths. Latest source HEAD before this handoff update: `938b71076d3b4e09e944294cd095d5048985bcae`.
+- CI remains blocked before build start: fork Actions are not enabled. Workflow metadata is active, but this integration offers no Actions-enable or workflow-dispatch write operation. Current run/check/artifact counts remain zero; no APK or device test is verified.
