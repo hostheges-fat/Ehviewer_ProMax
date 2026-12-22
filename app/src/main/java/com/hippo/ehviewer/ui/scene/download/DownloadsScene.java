@@ -554,12 +554,15 @@ public class DownloadsScene extends ToolbarScene
         mFabLayout.setOnExpandListener(this);
         mActionFabDrawable = new AddDeleteDrawable(context, resources.getColor(R.color.primary_drawable_dark, null));
         mFabLayout.getPrimaryFab().setImageDrawable(mActionFabDrawable);
+        mFabLayout.getPrimaryFab().setContentDescription(getString(R.string.download_fab_select_mode));
         FloatingActionButton fab = mFabLayout.getSecondaryFabAt(6);
         if (DRAG_ENABLE) {
             fab.setImageDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.v_mobile_hand_left_x24, context.getTheme()));
         } else {
             fab.setImageDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.v_mobile_hand_left_off_x24, context.getTheme()));
         }
+        fab.setContentDescription(getString(
+                DRAG_ENABLE ? R.string.download_fab_drag_disable : R.string.download_fab_drag_enable));
         addAboveSnackView(mFabLayout);
     }
 
