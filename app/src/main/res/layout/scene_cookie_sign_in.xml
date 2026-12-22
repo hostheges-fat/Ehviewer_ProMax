@@ -64,6 +64,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
                     android:layout_marginTop="@dimen/keyline_margin"
                     android:minWidth="@dimen/single_max_width"
                     android:hint="ipb_member_id">
@@ -85,6 +86,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
                     android:minWidth="@dimen/single_max_width"
                     android:hint="ipb_pass_hash">
 
@@ -105,6 +107,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
                     android:minWidth="@dimen/single_max_width"
                     android:hint="igneous">
 
@@ -147,7 +150,8 @@
             android:layout_weight="1"
             android:textColor="?attr/colorAccent"
             android:textStyle="bold"
-            android:text="@string/cookie_login_import_in_clipboard"/>
+            android:text="@string/cookie_login_import_in_clipboard"/
+            android:minHeight="48dp">
         <Button
             android:id="@+id/ok"
             style="?attr/buttonBarPositiveButtonStyle"
@@ -156,7 +160,8 @@
             android:layout_weight="1"
             android:textColor="?attr/colorPrimary"
             android:textStyle="bold"
-            android:text="@android:string/ok"/>
+            android:text="@android:string/ok"/
+            android:minHeight="48dp">
 
     </LinearLayout>
 </LinearLayout>
