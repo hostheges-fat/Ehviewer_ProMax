@@ -6,12 +6,13 @@
 
     <com.hippo.ehviewer.widget.SearchBar
         android:id="@+id/download_search_bar"
-        style="@style/CardView.Normal"
+        style="@style/SearchBar.Petal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/download_search_hint"
-        android:layout_marginLeft="@dimen/gallery_search_bar_margin_h"
+        android:layout_marginStart="@dimen/gallery_search_bar_margin_h"
         android:layout_marginTop="@dimen/gallery_search_bar_margin_v"
-        android:layout_marginRight="@dimen/gallery_search_bar_margin_h" />
+        android:layout_marginEnd="@dimen/gallery_search_bar_margin_h"
+        android:foreground="@drawable/search_bar_glass_foreground" />
 
 </LinearLayout>
