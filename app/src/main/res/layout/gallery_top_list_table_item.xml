@@ -12,9 +12,9 @@
         android:minHeight="48dp"
         android:gravity="center_vertical|start"
         android:background="?attr/selectableItemBackground"
-        android:layout_marginLeft="@dimen/top_list_item_table_margin"
+        android:layout_marginStart="@dimen/top_list_item_table_margin"
         android:layout_marginBottom="@dimen/top_list_item_table_margin"
-        android:layout_marginRight="@dimen/top_list_item_table_margin" />
+        android:layout_marginEnd="@dimen/top_list_item_table_margin" />
 
     <TableLayout
         android:id="@+id/list_items_table_view"
