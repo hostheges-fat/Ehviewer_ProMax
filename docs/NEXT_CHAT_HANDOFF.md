@@ -75,3 +75,7 @@
 - Current CI truth: workflow `.github/workflows/build.yml` is active, but the branch has zero workflow runs and zero commit checks. Closing/reopening draft PR #1 did not create a run. Do not describe an APK build as started or successful.
 - Local build truth: this runtime has JDK 21 but no Android SDK; outbound GitHub DNS access is unavailable, so a local checkout/build could not be started here.
 - Next action: obtain a real workflow run using an available authorized dispatch/trigger path; then inspect logs/artifact and fix concrete failures. Preserve PR #1 as draft until a verified build is available.
+
+- Reader-control polish: `gallery_slider_background_dark` now uses the warm `dark_background` token, AMOLED controls use `#080808`, and the bottom seek panel gains 4dp vertical breathing room plus 4dp elevation. Gallery paging/zoom gestures and page rendering logic were not changed.
+- Download list polish remains limited to applying `GalleryCard.Petal` to `item_download.xml`; progress/actions/drag behavior remain unchanged.
+- Latest source edits: `app/src/main/res/values/colors.xml`, `app/src/main/res/layout/activity_gallery.xml`, `app/src/main/res/layout/item_download.xml`. They have been written and read-back verification is still required; no Android compile is available in this runtime.
