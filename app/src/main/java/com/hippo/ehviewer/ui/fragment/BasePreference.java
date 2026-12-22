@@ -8,6 +8,8 @@ import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
 
+import com.hippo.ehviewer.R;
+
 public class BasePreference extends Preference {
     private void initHeaderLayout() {
         setLayoutResource(R.layout.item_preference_header);
