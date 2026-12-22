@@ -79,3 +79,7 @@
 - Reader-control polish: `gallery_slider_background_dark` now uses the warm `dark_background` token, AMOLED controls use `#080808`, and the bottom seek panel gains 4dp vertical breathing room plus 4dp elevation. Gallery paging/zoom gestures and page rendering logic were not changed.
 - Download list polish remains limited to applying `GalleryCard.Petal` to `item_download.xml`; progress/actions/drag behavior remain unchanged.
 - Latest source edits: `app/src/main/res/values/colors.xml`, `app/src/main/res/layout/activity_gallery.xml`, `app/src/main/res/layout/item_download.xml`. They have been written and read-back verification is still required; no Android compile is available in this runtime.
+
+- Gallery detail header safety polish: title, uploader, and category metadata are now constrained to the space before the overflow-action button. This prevents long gallery titles/metadata from colliding with the top-right action menu; no gallery data or click behavior changed.
+- Latest code commit for this change: `bab7563bb60effedf4fb779fbfcc306c25872f48`. The XML was read back from the branch and contains all three end-bound constraints.
+- CI remains unstarted: latest branch check still shows zero workflow runs, zero commit statuses, zero artifacts. The GitHub Actions workflow itself is active, but this connector exposes no workflow-dispatch write action; do not claim an APK build has started.
