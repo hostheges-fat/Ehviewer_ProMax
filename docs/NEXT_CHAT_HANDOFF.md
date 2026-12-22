@@ -209,3 +209,16 @@
 - Read-back verified the 9 favorites FAB descriptions, all 13 English/Simplified Chinese labels, dynamic selection/primary-state callbacks, archive pipe closure/serialization, and preview row cleanup.
 - Latest source HEAD before this checkpoint: `a50bcb2647bacf8fa5296e2cac3e50405f9698dd`. PR #1 remains open and draft on `BiLi_PC_Gamer`.
 - Build evidence remains zero runs, zero check-runs and zero APK artifacts. The workflow is active, but Actions has not been enabled on this fork. No build has started; no APK, emulator or HONOR GT Pro runtime test is verified.
+
+
+## Current continuation — detail, reader and batch-action quality
+
+- Gallery detail preview guard now walks the complete ViewParent chain from the nested image view to the active preview grid. The earlier direct-parent equality check was too strict because each image is nested inside its preview item row; this correction preserves thumbnail loading while still rejecting detached/recycled rows.
+- Archive thumbnail decode is serialized per archive instance. Each writer closes its Pipe output in `finally`, each decoder closes its input with `use`, and the first extraction worker exits before the second pass reuses the same archive. The second worker is also joined before archive cleanup.
+- Local album thumbnails close the bounds stream before opening the decode stream. Download thumbnail work checks the current row key before decode and before applying results; cache remains bounded to 24 entries.
+- Full preview-list rows unload/reset old image content and clear captions when the target page is not yet present, preventing recycled pages from displaying stale thumbnails.
+- Favorites toolbar shortcuts now have localized labels for all actions; primary and select-all buttons announce their current action/selection state. Random-from-collection and random-from-current-page labels match their distinct handlers.
+- Download batch shortcuts now have localized labels for select-all/start/pause/delete/move/random. Drag-reorder announces enable/disable state; entering and exiting custom selection mode updates the primary FAB description. Existing batch action handlers are unchanged.
+- Horizontal layout properties across all 39 changed layout XML files now use logical start/end alignment, margins and padding. A second structural XML parse passed for all 39 layouts, plus seven resource XML files (English/Chinese strings, colors, dimens, styles, attrs and themes). New accessibility string IDs were verified in both locales.
+- Latest source HEAD before this handoff update: `9685ac2e3c433473dec6af8f9a90e1a2fdfac691`. PR #1 remains open, draft, based on `BiLi_PC_Gamer`, and unmerged.
+- Build remains blocked before start: Build workflow is active but there are zero Actions runs, zero commit checks and zero APK artifacts. Fork Actions must be enabled by the repository owner; this connector cannot change that setting or dispatch a run. No APK, emulator or HONOR GT Pro test is verified.
