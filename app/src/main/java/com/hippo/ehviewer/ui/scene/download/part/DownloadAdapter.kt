@@ -608,6 +608,49 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
         }).start()
     }
 
+    private fun decodeArchiveEntry(
+        entry: A7ZipArchiveEntry,
+        fileName: String,
+        options: BitmapFactory.Options
+    ): Bitmap? {
+        val pipe = Pipe(8 * 1024)
+        val extractor = Thread(Runnable {
+            try {
+                entry.extract(pipe.outputStream)
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to extract image: $fileName", e)
+            } finally {
+                try {
+                    pipe.outputStream.close()
+                } catch (closeError: Exception) {
+                    Log.w(TAG, "Failed to close image pipe: $fileName", closeError)
+                }
+            }
+        }, "archive-thumbnail-extract")
+        extractor.start()
+
+        try {
+            return pipe.inputStream.use { input ->
+                BitmapFactory.decodeStream(input, null, options)
+            }
+        } finally {
+            // Closing the input wakes a blocked writer. Always wait for it before the
+            // archive entry is reused or the archive itself is closed, even on decode errors.
+            var interrupted = false
+            while (extractor.isAlive) {
+                try {
+                    extractor.join()
+                } catch (e: InterruptedException) {
+                    interrupted = true
+                    extractor.interrupt()
+                }
+            }
+            if (interrupted) {
+                Thread.currentThread().interrupt()
+            }
+        }
+    }
+
     private fun extractFirstImageFromArchive(archiveUri: Uri): Bitmap? {
         val context = mScene.ehContext ?: return null
 
@@ -691,35 +734,11 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
                     fileName.endsWith(".gif") || fileName.endsWith(".webp")
                 ) {
                     try {
-                        // Create a pipe to extract the image
-                        var pipe = Pipe(8 * 1024) // Increased buffer size
-
-                        // Extract in another thread with timeout
-                        val finalPipe = pipe
-                        var extractThread = Thread(Runnable {
-                            try {
-                                entry.extract(finalPipe.outputStream)
-                            } catch (e: Exception) {
-                                Log.w(TAG, "Failed to extract image: $fileName", e)
-                            } finally {
-                                try {
-                                    finalPipe.outputStream.close()
-                                } catch (closeError: Exception) {
-                                    Log.w(TAG, "Failed to close image pipe: $fileName", closeError)
-                                }
-                            }
-                        })
-                        extractThread.start()
-
-                        // Decode the image with size limits; close the pipe if decoding exits early.
+                        // Decode bounds and pixels in separate passes because BitmapFactory needs
+                        // the image dimensions before applying its sample size.
                         val options = BitmapFactory.Options()
                         options.inJustDecodeBounds = true
-                        pipe.inputStream.use { input ->
-                            BitmapFactory.decodeStream(input, null, options)
-                        }
-                        // The reader is closed now; wait for the writer to leave the archive
-                        // before attempting a second extraction from the same archive instance.
-                        extractThread.join()
+                        decodeArchiveEntry(entry, fileName, options)
 
                         // Calculate sample size for thumbnail (smaller target size for better performance)
                         val thumbnailSize = 150
@@ -732,38 +751,10 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
                             }
                         }
 
-                        // Recreate pipe for actual decoding
-                        pipe = Pipe(8 * 1024)
-                        val finalPipe1 = pipe
-                        extractThread = Thread(Runnable {
-                            try {
-                                entry.extract(finalPipe1.outputStream)
-                            } catch (e: Exception) {
-                                Log.w(
-                                    TAG,
-                                    "Failed to extract image on second attempt: $fileName",
-                                    e
-                                )
-                            } finally {
-                                try {
-                                    finalPipe1.outputStream.close()
-                                } catch (closeError: Exception) {
-                                    Log.w(TAG, "Failed to close image pipe: $fileName", closeError)
-                                }
-                            }
-                        })
-                        extractThread.start()
-
-                        // Decode with sample size and release the reader when complete.
                         options.inJustDecodeBounds = false
                         options.inSampleSize = sampleSize
                         options.inPreferredConfig = Bitmap.Config.RGB_565 // Use less memory
-                        val bitmap = pipe.inputStream.use { input ->
-                            BitmapFactory.decodeStream(input, null, options)
-                        }
-
-                        // The closed input wakes a blocked Pipe writer; join before closing the archive.
-                        extractThread.join()
+                        val bitmap = decodeArchiveEntry(entry, fileName, options)
 
                         if (bitmap != null && !bitmap.isRecycled) {
                             Log.d(TAG, "Successfully extracted thumbnail from $fileName")
