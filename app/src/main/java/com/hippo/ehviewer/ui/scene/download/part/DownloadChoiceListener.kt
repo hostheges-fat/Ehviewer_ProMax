@@ -44,6 +44,8 @@ class DownloadChoiceListener(private val mHost: Host) : CustomChoiceListener {
         }
         val fabLayout = mHost.fabLayout
         fabLayout?.isExpanded = true
+        fabLayout?.getPrimaryFab()?.contentDescription =
+            fabLayout.context.getString(R.string.download_fab_selection_exit)
         // Lock drawer
         mHost.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, Gravity.LEFT)
         mHost.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, Gravity.RIGHT)
@@ -57,6 +59,8 @@ class DownloadChoiceListener(private val mHost: Host) : CustomChoiceListener {
         recyclerView?.setOnItemLongClickListener(mHost.itemLongClickListener)
         val fabLayout = mHost.fabLayout
         fabLayout?.isExpanded = false
+        fabLayout?.getPrimaryFab()?.contentDescription =
+            fabLayout.context.getString(R.string.download_fab_select_mode)
         // Unlock drawer
         mHost.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED, Gravity.LEFT)
         mHost.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED, Gravity.RIGHT)
