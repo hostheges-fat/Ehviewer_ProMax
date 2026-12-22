@@ -178,7 +178,8 @@ public final class QuickSearchScene extends ToolbarScene {
         public void onClick(View v) {
             int position = getAdapterPosition();
             Context context = getEHContext();
-            if (position == RecyclerView.NO_POSITION || mQuickSearchList == null) {
+            if (position == RecyclerView.NO_POSITION || mQuickSearchList == null
+                    || position < 0 || position >= mQuickSearchList.size()) {
                 return;
             }
 
