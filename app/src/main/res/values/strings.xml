@@ -1118,8 +1118,8 @@
     <string name="favorites_download_selected">Download selected favorites</string>
     <string name="favorites_delete_selected">Delete selected favorites</string>
     <string name="favorites_move_selected">Move selected favorites</string>
-    <string name="favorites_random_cloud">Open a random cloud favorite</string>
-    <string name="favorites_random_local">Open a random local favorite</string>
+    <string name="favorites_random_all">Open a random favorite from the collection</string>
+    <string name="favorites_random_current_page">Open a random favorite from this page</string>
     <string name="favorites_sort">Sort favorites</string>
     <string name="favorites_select_all">Select all favorites</string>
     <string name="favorites_deselect_all">Deselect all favorites</string>
