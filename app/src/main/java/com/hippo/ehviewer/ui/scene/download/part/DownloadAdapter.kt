@@ -528,25 +528,28 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
             return null
         }
         try {
+            val options = BitmapFactory.Options()
+            options.inJustDecodeBounds = true
+            // Close the bounds stream before opening the decoder stream.
             thumbFile.openInputStream().use { boundsStream ->
-                val options = BitmapFactory.Options()
-                options.inJustDecodeBounds = true
                 BitmapFactory.decodeStream(boundsStream, null, options)
-                val thumbnailSize = 150
-                var sampleSize = 1
-                if (options.outHeight > thumbnailSize || options.outWidth > thumbnailSize) {
-                    val halfHeight = options.outHeight / 2
-                    val halfWidth = options.outWidth / 2
-                    while ((halfHeight / sampleSize) >= thumbnailSize && (halfWidth / sampleSize) >= thumbnailSize) {
-                        sampleSize *= 2
-                    }
+            }
+
+            val thumbnailSize = 150
+            var sampleSize = 1
+            if (options.outHeight > thumbnailSize || options.outWidth > thumbnailSize) {
+                val halfHeight = options.outHeight / 2
+                val halfWidth = options.outWidth / 2
+                while ((halfHeight / sampleSize) >= thumbnailSize && (halfWidth / sampleSize) >= thumbnailSize) {
+                    sampleSize *= 2
                 }
-                options.inJustDecodeBounds = false
-                options.inSampleSize = sampleSize
-                options.inPreferredConfig = Bitmap.Config.RGB_565
-                thumbFile.openInputStream().use { decodeStream ->
-                    return BitmapFactory.decodeStream(decodeStream, null, options)
-                }
+            }
+
+            options.inJustDecodeBounds = false
+            options.inSampleSize = sampleSize
+            options.inPreferredConfig = Bitmap.Config.RGB_565
+            return thumbFile.openInputStream().use { decodeStream ->
+                BitmapFactory.decodeStream(decodeStream, null, options)
             }
         } catch (e: Exception) {
             Log.w(TAG, "Failed to decode local album thumbnail for gid=" + info.gid, e)
