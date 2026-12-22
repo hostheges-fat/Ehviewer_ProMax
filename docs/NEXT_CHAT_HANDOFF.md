@@ -144,3 +144,16 @@
 - Top-list holder binding now clears old table children before adding the current period's entries, preventing duplicate rows after RecyclerView reuse. Entry corner radii now scale with density, and entries plus period headings have 48dp touch targets.
 - Read-back verified all updated layouts and the two adapter code paths. Latest source HEAD before this handoff update: `938b71076d3b4e09e944294cd095d5048985bcae`.
 - CI remains blocked before build start: fork Actions are not enabled. Workflow metadata is active, but this integration offers no Actions-enable or workflow-dispatch write operation. Current run/check/artifact counts remain zero; no APK or device test is verified.
+
+
+## Download, search and top-list continuation — 2026-12-22
+
+- Download RecyclerView correctness: clear the previous row's read-progress label, read the optional spider-info map safely, and show a clamped percentage instead of raw byte/count integers. Transfer speed and percentage now use secondary text colors.
+- Local import rows: local archives and local albums now hide Start/Stop controls because `DownloadManager.startDownload()` explicitly ignores every item with a non-null `archiveUri`. This removes visible no-op actions without changing download-service behavior.
+- Archive thumbnails: set a stable URI key on the image view and reject late background callbacks when the RecyclerView holder has been rebound. Local-album thumbnails already used a similar tag guard.
+- Quick-search rows now share the rounded theme-aware surface and ripple feedback, with English/Simplified Chinese accessibility descriptions for delete/reorder. Download search uses the Petal glass search style and RTL-aware margins.
+- Search polish: action divider now uses `?attr/dividerColor`; category filter card uses `GalleryCard.Petal`; category choices are 48dp tall; gallery tag chips are 32dp tall and gain theme ripple feedback.
+- Top-list correctness: clear recycled table children before adding new rows; scale card radius by display density; list entries and period headings now have 48dp minimum touch height and header ripple.
+- Read-back verified the changed Kotlin/Java/XML resources. Latest source HEAD before this handoff update: `5be8f317888c149ce37527749c40b961b506f9bd`.
+- Public repository audit: `test.key` has a DER header consistent with a PKCS#12 PFX v3 container. It is not referenced by `app/build.gradle`, root `build.gradle`, or the Build workflow. Do not expose its contents or delete/rotate it blindly; confirm whether it is intentionally retained test signing material before removing it.
+- CI truth: workflow metadata is active; repository Actions runs, commit checks and APK artifacts remain zero. This fork still needs GitHub Actions enabled by its owner; the current connector cannot perform that settings/dispatch write action. No APK build, emulator test or HONOR GT Pro test is verified.
