@@ -103,3 +103,6 @@
 - Gallery detail scrolling fix: `gallery_detail_info.xml` and `gallery_detail_actions.xml` now wrap content height rather than requesting the full parent height. This prevents the info/action sections from reserving a screen-sized blank region inside the vertically scrolling detail page. All existing view IDs, click listeners and rating/favorite controls remain unchanged.
 - Download-label accessibility: delete and reorder icons now expose localized content descriptions in English and Simplified Chinese.
 - Latest verified detail layout commits: `3952ee3e3ea60ae8287eac3a47159a01845efcef` and `505cec2435099782f18893f1eb0bd200950aefeb`. Read-back confirms both roots use `wrap_content`.
+
+- Gallery detail action targets: introduced `GalleryDetailAction` with a 56dp minimum width/height, centered labels/icons and balanced padding. Applied it to favorite, rate, share, torrent, archiver, H@H, similar-gallery and cover-search actions; all original IDs, ripple setup and click handlers remain intact.
+- Read-back verified all nine action text views use the new style. Android build remains unverified.
