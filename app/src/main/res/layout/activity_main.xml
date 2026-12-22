@@ -57,6 +57,10 @@
                         android:scrollbars="vertical"
                         app:headerLayout="@layout/nav_header_main"
                         app:insetForeground="@android:color/transparent"
+                        app:itemBackground="@drawable/nav_item_background"
+                        app:itemIconTint="@color/nav_item_tint"
+                        app:itemTextColor="@color/nav_item_tint"
+                        app:itemHorizontalPadding="24dp"
                         app:menu="@menu/nav_drawer_main" />
                 </FrameLayout>
 
