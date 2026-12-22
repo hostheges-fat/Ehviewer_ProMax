@@ -202,6 +202,10 @@ class DownloadBatchActions(private val mHost: Host) {
     fun setDragEnable(fab: FloatingActionButton) {
         DownloadAdapter.DRAG_ENABLE = !DownloadAdapter.DRAG_ENABLE
         Settings.setDragDownloadGallery(DownloadAdapter.DRAG_ENABLE)
+        fab.contentDescription = mHost.getString(
+            if (DownloadAdapter.DRAG_ENABLE) R.string.download_fab_drag_disable
+            else R.string.download_fab_drag_enable
+        )
         val context: Context = mHost.eHContext ?: return
         if (DownloadAdapter.DRAG_ENABLE) {
             fab.setImageDrawable(
