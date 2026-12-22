@@ -293,3 +293,16 @@
 - The tracked root `test.key` is a PKCS#12 container in this public repository. Do not use this publicly accessible file as the production signing key. Discover and use the user's private GitHub Actions signing secrets only after the workflow is approved.
 - Current Release result: not built, not signed, not accepted. The old `appReleaseDebug` artifact is not a Release deliverable.
 - Next action after approval: inspect the secret names reported by the run, wire the existing private signing values into Gradle/Actions without logging them, then build and verify the signed Release APK.
+
+
+## Release build result and signing blocker — 2026-12-22
+
+- Actual Release Gradle task `:app:assembleAppReleaseRelease` **succeeded** on commit `7f46323de8f1e4d84a1732aa791b6f2d570da136` in 3m23s.
+- GitHub Actions artifact `17545670626` contains `app-appRelease-release-unsigned.apk`; APK SHA-256: `afe3444c46be53e4e2af7a9820665e83bae8ca48a4b7fdf538ea6154e81deda2`. This is an unsigned Release candidate, not an accepted deliverable.
+- The first verification script failed before invoking `apksigner`: Android Build Tools selection accidentally passed literal backslash-n separators to `find -printf`, producing an invalid path. This was corrected in workflow commit `91303d491565b86b1a16d19d50afbfa1fcc58441` using `ls | sort -V`.
+- The signing inventory step exposed only the default `github_token`; no Release signing Actions Secrets exist at this repository's workflow scope. Do not treat the token as signing material.
+- Root `test.key` is publicly committed. Its leading DER structure is PKCS#12/PFX; because it is public, do not use it as a production signing secret. Do not copy it into the workflow or disclose its bytes.
+- Gradle now accepts a protected PKCS#12 keystore via environment variables. The workflow requires these GitHub Actions Secrets: `EHVIEWER_RELEASE_KEYSTORE_BASE64`, `EHVIEWER_RELEASE_STORE_PASSWORD`, `EHVIEWER_RELEASE_KEY_ALIAS`, `EHVIEWER_RELEASE_KEY_PASSWORD`. The keystore must be private and must not be the publicly exposed `test.key`.
+- Latest commits: Gradle signing support `1693a4dfe1aa292d3c7f03f4eb7750b7c8820088`; signed-Release workflow and verifier fix `91303d491565b86b1a16d19d50afbfa1fcc58441`.
+- The current signed Release workflow cannot proceed until those four Actions Secrets are available. The latest workflow run for commit `91303d49` is blocked with `action_required`; no signed APK exists. Device testing has not occurred.
+- P0 communication/continuous-execution requirements are in root `AGENTS.md`; every new session must read it first.
