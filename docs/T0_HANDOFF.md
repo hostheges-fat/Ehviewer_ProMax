@@ -258,3 +258,5 @@ At each meaningful session end, update this document with branch/head, changed p
 - Kept the hero's existing theme-driven color and transition target intact; no extra overlay was retained after checking the frame/elevation relationship.
 - No GalleryDetailScene Java behavior, request flow, rating, favorite, comments, preview, or download logic was changed.
 - Next: run the Android debug build through the branch push workflow, then inspect the build result before further UI work.
+
+- Follow-up detail polish: the download/read action card now uses an 18dp raised surface, the title has a clearer medium-weight hierarchy, tag-group labels use a separate high-contrast rose tone in all three themes, and tag groups have a small vertical breathing space. Existing tag click/long-click behavior remains unchanged.
