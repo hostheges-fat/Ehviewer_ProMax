@@ -692,14 +692,22 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
                                 entry.extract(finalPipe.outputStream)
                             } catch (e: Exception) {
                                 Log.w(TAG, "Failed to extract image: $fileName", e)
+                            } finally {
+                                try {
+                                    finalPipe.outputStream.close()
+                                } catch (closeError: Exception) {
+                                    Log.w(TAG, "Failed to close image pipe: $fileName", closeError)
+                                }
                             }
                         })
                         extractThread.start()
 
-                        // Decode the image with size limits
+                        // Decode the image with size limits; close the pipe if decoding exits early.
                         val options = BitmapFactory.Options()
                         options.inJustDecodeBounds = true
-                        BitmapFactory.decodeStream(pipe.inputStream, null, options)
+                        pipe.inputStream.use { input ->
+                            BitmapFactory.decodeStream(input, null, options)
+                        }
 
                         // Calculate sample size for thumbnail (smaller target size for better performance)
                         val thumbnailSize = 150
@@ -724,15 +732,23 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
                                     "Failed to extract image on second attempt: $fileName",
                                     e
                                 )
+                            } finally {
+                                try {
+                                    finalPipe1.outputStream.close()
+                                } catch (closeError: Exception) {
+                                    Log.w(TAG, "Failed to close image pipe: $fileName", closeError)
+                                }
                             }
                         })
                         extractThread.start()
 
-                        // Decode with sample size
+                        // Decode with sample size and release the reader when complete.
                         options.inJustDecodeBounds = false
                         options.inSampleSize = sampleSize
                         options.inPreferredConfig = Bitmap.Config.RGB_565 // Use less memory
-                        val bitmap = BitmapFactory.decodeStream(pipe.inputStream, null, options)
+                        val bitmap = pipe.inputStream.use { input ->
+                            BitmapFactory.decodeStream(input, null, options)
+                        }
 
                         extractThread.join(3000) // Wait max 3 seconds (reduced from 5)
 
