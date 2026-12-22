@@ -173,3 +173,15 @@
 - Reading-progress chips now disappear when there is no page position; previously an empty TextView still reserved horizontal space beside the category badge. Active page positions remain visible, and active download progress continues to hide the chip.
 - Read-back verified the state binder hides empty labels and the indeterminate-progress guard remains intact. Latest source HEAD before this handoff update: `64a8dd3e6c9d2e84c58f0b04e7bdf80af87142b2`.
 - Latest CI check remains unchanged: Build workflow metadata is active; runs=0, checks=0, APK artifacts=0. No real build started.
+
+
+## Active correctness pass — 2026-12-22
+
+- Reader auto-turn now supports a configured zero-second initial delay: the first page turn can run immediately while the repeat period is clamped to at least one second, avoiding the ScheduledExecutorService zero-period exception that previously left the UI showing “pause” without a running task.
+- Gallery detail's delayed preview jobs now load only while their image view is still a child of the currently bound preview grid. This prevents detached/replaced preview views from starting late image loads after gallery rebinding or view recreation.
+- Download-label and quick-search row actions now reject `NO_POSITION`, negative and out-of-range RecyclerView positions before reading their backing lists.
+- Download start/pause controls are aligned, both 48x48dp; empty reading-progress chips are hidden. Existing download/service actions are unchanged.
+- XML repair: `gallery_detail_actions.xml` and `gallery_top_list_item.xml` had malformed TextView attribute boundaries from earlier style insertion. Both have been reconstructed as valid self-closing TextViews; the nine action views still use `GalleryDetailAction`, and top-list item retains its 48dp minimum height.
+- Structural parsing has now passed for all 48 changed XML resource files (layouts, drawables, colors, mipmaps, values and localized strings). This only verifies XML well-formedness and does not replace Gradle/AAPT resource compilation.
+- Latest source HEAD before this handoff update: `a0eaec8fd9d02872e2592ebe3637f48de3b59ac1`. PR #1 remains open, draft, and based on `BiLi_PC_Gamer`.
+- Build blocker remains external: the fork's Build workflow metadata is active, but GitHub reports zero workflow runs, commit checks and APK artifacts. GitHub's fork policy requires Actions to be enabled on the fork before runs execute. The connected GitHub interface has no Actions-enable or workflow-dispatch write operation, so no build has started. No APK, emulator run or HONOR GT Pro runtime test is verified.
