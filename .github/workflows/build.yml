@@ -1,4 +1,4 @@
-name: Build
+name: Release Build Verification
 
 on:
   push:
@@ -7,10 +7,12 @@ on:
     branches: [ BiLi_PC_Gamer ]
   workflow_dispatch:
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
 
+jobs:
+  release:
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,16 +20,63 @@ jobs:
       - name: Setup JDK
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: 21
 
-      - name: Build
+      # Print names only. Secret values remain inside the runner and are never logged.
+      - name: Discover configured signing secret names
+        env:
+          SECRETS_JSON: ${{ toJSON(secrets) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          values = json.loads(os.environ.get("SECRETS_JSON", "{}"))
+          names = sorted(
+              name for name in values
+              if any(token in name.upper() for token in ("SIGN", "KEY", "STORE", "CERT", "P12", "JKS"))
+          )
+          print("Signing-related secret names (values are not read or printed):")
+          print("\\n".join(names) if names else "NONE")
+          PY
+
+      - name: Build actual Release variant
         run: |
           chmod +x ./gradlew
-          ./gradlew app:assembleDebug
-          
-      - name: Upload Artifact
+          ./gradlew --no-daemon --stacktrace :app:assembleAppReleaseRelease
+
+      - name: Verify APK metadata and signature
+        id: verify
+        if: always()
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/outputs/apk/appRelease/release -maxdepth 1 -type f -name '*.apk' -print -quit 2>/dev/null || true)"
+          if [ -z "$APK" ]; then
+            echo "No Release APK was produced."
+            exit 1
+          fi
+          echo "apk_path=$APK" >> "$GITHUB_OUTPUT"
+          TOOLS_VERSION="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d -printf '%f\\n' | sort -V | tail -n1)"
+          AAPT="$ANDROID_HOME/build-tools/$TOOLS_VERSION/aapt"
+          APKSIGNER="$ANDROID_HOME/build-tools/$TOOLS_VERSION/apksigner"
+          "$AAPT" dump badging "$APK" | head -n 1
+          MANIFEST="$("$AAPT" dump xmltree "$APK" AndroidManifest.xml)"
+          if printf '%s' "$MANIFEST" | grep -q 'android:debuggable'; then
+            echo "Release manifest unexpectedly declares debuggable."
+            exit 1
+          fi
+          if "$APKSIGNER" verify --verbose --print-certs "$APK"; then
+            echo "Release APK signature: verified"
+          else
+            echo "Release APK is not signed with a verifiable certificate."
+            exit 1
+          fi
+          sha256sum "$APK"
+
+      - name: Upload Release candidate for inspection
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Build
-          path: ./app/build/outputs/apk/
+          name: Release-candidate-${{ github.sha }}
+          path: app/build/outputs/apk/appRelease/release/*.apk
+          if-no-files-found: warn
+          retention-days: 14
