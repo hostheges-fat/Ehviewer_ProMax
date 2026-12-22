@@ -122,3 +122,9 @@
 - Preview captions use a compact 12sp secondary style with consistent spacing.
 - Download-item start/pause controls are 48x48dp with localized English/Chinese accessibility labels; adapter click handlers and download-service actions are unchanged.
 - Latest source HEAD before this handoff update: `404ccb6e6f2a93b41183654b1d8ee4b6f10b1021`. Read-back verified the affected layouts and the preview code. No Actions run, commit check, APK artifact, compile, emulator, or HONOR GT Pro test exists yet.
+
+- Latest detail refinements after the previous checkpoint: action icons/labels are centered vertically; the “More information” entry has a centered 48dp target; long comment usernames ellipsize before the timestamp.
+- Preview performance correction: validates a nullable `previewSet` before reading `size()`, and caps detail-screen tile creation/image scheduling at 27. The separate `GalleryPreviewsScene` still loads the complete preview collection through its existing paginated helper.
+- Download controls: start and pause image targets are 48x48dp, with localized `download_item_start` / `download_item_pause` accessibility descriptions.
+- Build blocker diagnosis: this repository is a GitHub fork (`fork=true`). GitHub documents that workflows in forks do not run by default until GitHub Actions is enabled on the fork. The Build workflow itself is active and has push/pull_request/workflow_dispatch triggers, but this connection exposes no repository Actions-enable or workflow-dispatch write operation. The only remaining setup action is enabling Actions for this fork from its Actions tab; after that, push a new meaningful commit to trigger the build.
+- Latest source HEAD before this checkpoint: `5096a96b14bd4f9e9b8aa06b127296ea7cf48de7`. Current evidence remains zero Actions runs, zero commit checks, and zero APK artifacts; no compile or device test is verified.
