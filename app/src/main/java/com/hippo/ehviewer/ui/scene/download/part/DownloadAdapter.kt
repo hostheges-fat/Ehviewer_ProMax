@@ -717,6 +717,9 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
                         pipe.inputStream.use { input ->
                             BitmapFactory.decodeStream(input, null, options)
                         }
+                        // The reader is closed now; wait for the writer to leave the archive
+                        // before attempting a second extraction from the same archive instance.
+                        extractThread.join()
 
                         // Calculate sample size for thumbnail (smaller target size for better performance)
                         val thumbnailSize = 150
@@ -759,7 +762,8 @@ class DownloadAdapter(scene: DownloadsScene, callback: DownloadAdapterCallback) 
                             BitmapFactory.decodeStream(input, null, options)
                         }
 
-                        extractThread.join(3000) // Wait max 3 seconds (reduced from 5)
+                        // The closed input wakes a blocked Pipe writer; join before closing the archive.
+                        extractThread.join()
 
                         if (bitmap != null && !bitmap.isRecycled) {
                             Log.d(TAG, "Successfully extracted thumbnail from $fileName")
