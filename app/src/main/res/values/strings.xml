@@ -1136,4 +1136,5 @@
     <string name="download_fab_drag_disable">Disable drag to reorder downloads</string>
     <string name="download_fab_select_mode">Select downloads</string>
     <string name="download_fab_selection_exit">Exit download selection mode</string>
+    <string name="download_fab_drag_toggle">Toggle download drag sorting</string>
 </resources>
