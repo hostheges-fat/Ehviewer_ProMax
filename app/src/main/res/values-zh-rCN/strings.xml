@@ -1024,4 +1024,17 @@
     <string name="import_album_already_imported">相册已导入</string>
     <string name="import_album_success">成功导入 %d 张图片</string>
 
+    <string name="favorites_go_to">跳转到页码或日期</string>
+    <string name="favorites_refresh">刷新收藏</string>
+    <string name="favorites_download_selected">下载所选收藏</string>
+    <string name="favorites_delete_selected">删除所选收藏</string>
+    <string name="favorites_move_selected">移动所选收藏</string>
+    <string name="favorites_random_cloud">随机打开云端收藏</string>
+    <string name="favorites_random_local">随机打开本地收藏</string>
+    <string name="favorites_sort">排序收藏</string>
+    <string name="favorites_select_all">全选收藏</string>
+    <string name="favorites_deselect_all">取消全选收藏</string>
+    <string name="favorites_actions_expand">展开收藏操作</string>
+    <string name="favorites_actions_collapse">收起收藏操作</string>
+    <string name="favorites_selection_exit">退出选择模式</string>
 </resources>
