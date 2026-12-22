@@ -166,3 +166,10 @@
 - Search image/advanced-filter margins and top-list horizontal spacing now use start/end properties for RTL mirroring.
 - Latest source HEAD before this handoff update: `b7bf30efd43f3e559240f9673e62f13f055185d3`. The PR remains open and draft.
 - CI still has zero workflow runs, zero checks and zero APK artifacts. No build was started; the fork Actions enablement remains the external blocker.
+
+
+## Download row follow-through — 2026-12-22
+
+- Reading-progress chips now disappear when there is no page position; previously an empty TextView still reserved horizontal space beside the category badge. Active page positions remain visible, and active download progress continues to hide the chip.
+- Read-back verified the state binder hides empty labels and the indeterminate-progress guard remains intact. Latest source HEAD before this handoff update: `64a8dd3e6c9d2e84c58f0b04e7bdf80af87142b2`.
+- Latest CI check remains unchanged: Build workflow metadata is active; runs=0, checks=0, APK artifacts=0. No real build started.
