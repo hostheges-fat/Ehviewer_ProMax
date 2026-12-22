@@ -19,6 +19,7 @@ import android.view.Gravity
 import com.hippo.drawerlayout.DrawerLayout
 import com.hippo.easyrecyclerview.EasyRecyclerView
 import com.hippo.easyrecyclerview.EasyRecyclerView.CustomChoiceListener
+import com.hippo.ehviewer.R
 import com.hippo.ehviewer.widget.MyEasyRecyclerView
 import com.hippo.widget.FabLayout
 
