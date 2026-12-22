@@ -6,7 +6,7 @@
 
 - Repository: `hostheges-fat/Ehviewer_ProMax`
 - Working branch: `codex/ehviewerpromax-ui-20261222`
-- Verified head before this handoff note: `46746e1bc4cf94483d4afcca4490d032c6cdfe54` (`docs: record gallery detail tag polish`).
+- Verified source HEAD before this checkpoint: `404ccb6e6f2a93b41183654b1d8ee4b6f10b1021`.
 - Draft PR #1: https://github.com/hostheges-fat/Ehviewer_ProMax/pull/1
 - Base branch: `BiLi_PC_Gamer`; the working branch is isolated and has not been merged.
 
@@ -71,7 +71,7 @@
 - User-facing progress updates: Chinese only, at most 20 Chinese characters per update; each sentence carries one point.
 - When a real build starts, immediately report a concrete expected completion clock time in Beijing time (UTC+08:00). Recalculate and report if the run materially changes.
 - Never ask the user to poll GitHub Actions or check the build manually. The assistant/automation owns status checks and reports only meaningful changes or required user actions.
-- The recurring status task `Ehviewer 每日巡检` is enabled in ChatGPT. Hourly scheduling was rejected by the current plan; the confirmed next check is `2026-12-23 15:00 +08:00`.
+- The scheduled ChatGPT check is supplementary only; it must never delay or replace immediate active project work.
 - Current CI truth: workflow `.github/workflows/build.yml` is active, but the branch has zero workflow runs and zero commit checks. Closing/reopening draft PR #1 did not create a run. Do not describe an APK build as started or successful.
 - Local build truth: this runtime has JDK 21 but no Android SDK; outbound GitHub DNS access is unavailable, so a local checkout/build could not be started here.
 - Next action: obtain a real workflow run using an available authorized dispatch/trigger path; then inspect logs/artifact and fix concrete failures. Preserve PR #1 as draft until a verified build is available.
@@ -112,3 +112,13 @@
 
 - Detail navigation targets: comment and preview entry labels now have a centered 48dp minimum touch height, matching the existing clickable parent containers.
 - Latest detail touch/readability commits: `55f686b37806084e7c976d6972470dcd0fe226cc`, `758eeb1586c4a72b197242ee5011578ec1d8ad8a`, `5969e4358ee7c690c91bd2f1efee71ebae915cbb`, `ccab50d04b06ee7286975630938824929f6a1138`, `ea9ffa3dd6af83c12aba314d12664add5b0ba808`, `ecdcb9f4676d8752bbae2d231c95800e4040bdf2`.
+
+
+## Active continuation — 2026-12-22
+
+- Gallery detail action layout: the nine actions now use a 56dp minimum target and centered icon/label content; detail info/actions wrap content instead of reserving parent-height space.
+- Gallery detail comments: usernames are medium 14sp and ellipsized before the timestamp; timestamps are 12sp secondary; comment bodies use available width and 2dp line spacing. Comment and preview entry labels are centered with 48dp minimum height.
+- Detail inline previews: fixed a null dereference by validating `previewSet` before reading its size; the detail screen now creates and schedules at most 27 preview tiles, with the full collection still available in the separately paginated preview scene. The first 12 remain prioritized for immediate loading.
+- Preview captions use a compact 12sp secondary style with consistent spacing.
+- Download-item start/pause controls are 48x48dp with localized English/Chinese accessibility labels; adapter click handlers and download-service actions are unchanged.
+- Latest source HEAD before this handoff update: `404ccb6e6f2a93b41183654b1d8ee4b6f10b1021`. Read-back verified the affected layouts and the preview code. No Actions run, commit check, APK artifact, compile, emulator, or HONOR GT Pro test exists yet.
