@@ -64,3 +64,14 @@
 
 - Download-list polish: `item_download.xml` now reuses `GalleryCard.Petal` (14dp corners and restrained elevation) while retaining its existing reactive theme surface, spacing, progress widgets, controls, adapter and drag behavior.
 - Build status remains unverified: the checkpoint commit did not produce a visible GitHub Actions run, and the local environment still has no Android SDK. Do not describe this as a successful build.
+
+
+## Seamless continuation contract — 2026-12-22
+
+- User-facing progress updates: Chinese only, at most 20 Chinese characters per update; each sentence carries one point.
+- When a real build starts, immediately report a concrete expected completion clock time in Beijing time (UTC+08:00). Recalculate and report if the run materially changes.
+- Never ask the user to poll GitHub Actions or check the build manually. The assistant/automation owns status checks and reports only meaningful changes or required user actions.
+- The recurring status task `Ehviewer 每日巡检` is enabled in ChatGPT. Hourly scheduling was rejected by the current plan; the confirmed next check is `2026-12-23 15:00 +08:00`.
+- Current CI truth: workflow `.github/workflows/build.yml` is active, but the branch has zero workflow runs and zero commit checks. Closing/reopening draft PR #1 did not create a run. Do not describe an APK build as started or successful.
+- Local build truth: this runtime has JDK 21 but no Android SDK; outbound GitHub DNS access is unavailable, so a local checkout/build could not be started here.
+- Next action: obtain a real workflow run using an available authorized dispatch/trigger path; then inspect logs/artifact and fix concrete failures. Preserve PR #1 as draft until a verified build is available.
