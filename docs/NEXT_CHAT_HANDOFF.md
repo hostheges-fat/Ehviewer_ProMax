@@ -197,3 +197,15 @@
 - The 48 previously changed XML resources and four new login/cookie/favorites/history layouts passed structural XML parsing. This is not Android Gradle/AAPT compilation.
 - Latest source HEAD before this handoff update: `d7bfe9132de95cae1076fa73a7f50b89666ae7ca`. PR #1 remains open/draft on `BiLi_PC_Gamer`.
 - Build is still blocked before start: Build workflow metadata is active, but Actions runs/checks/APK artifacts are all zero. The fork owner must enable Actions; the current connector cannot change this setting or dispatch runs. No APK/emulator/HONOR GT Pro test is verified.
+
+
+## Active continuation — archive, previews and favorites accessibility
+
+- Archive thumbnail extraction now closes both Pipe output streams in worker `finally` blocks and closes both decoder input streams with `use`. It waits for the first extraction thread to exit before reusing the same archive object for the second decode, then waits for the second worker before archive cleanup. This avoids concurrent access to one 7z archive and prevents writers being left blocked on a closed pipe.
+- Local album thumbnail decoding now closes the bounds stream before opening a second stream for bitmap decode.
+- Download thumbnail workers check the ImageView's current URI/GID key before beginning expensive archive/local decoding, and still check again before applying the result. The shared access-ordered memory cache remains capped at 24 entries.
+- Full preview-list rows now unload the old Conaco image, reset clipping and clear the caption when recycled into a position whose page data is not loaded. This avoids showing a previous page's thumbnail in a loading row.
+- Favorites shortcut FABs expose localized labels for go-to, refresh, download/delete/move selected, random whole-collection/current-page, sort and select-all. The primary FAB announces expand/collapse/exit-selection state; the select-all FAB switches between select-all and deselect-all descriptions as selection changes. Action indices and handlers are unchanged.
+- Read-back verified the 9 favorites FAB descriptions, all 13 English/Simplified Chinese labels, dynamic selection/primary-state callbacks, archive pipe closure/serialization, and preview row cleanup.
+- Latest source HEAD before this checkpoint: `a50bcb2647bacf8fa5296e2cac3e50405f9698dd`. PR #1 remains open and draft on `BiLi_PC_Gamer`.
+- Build evidence remains zero runs, zero check-runs and zero APK artifacts. The workflow is active, but Actions has not been enabled on this fork. No build has started; no APK, emulator or HONOR GT Pro runtime test is verified.
