@@ -1113,4 +1113,17 @@
     <string name="import_album_success">Imported %d images successfully</string>
     <!-- TagSelectActivity -->
     <string name="tag_search_entrance">Tag Selector</string>
+    <string name="favorites_go_to">Jump to a page or date</string>
+    <string name="favorites_refresh">Refresh favorites</string>
+    <string name="favorites_download_selected">Download selected favorites</string>
+    <string name="favorites_delete_selected">Delete selected favorites</string>
+    <string name="favorites_move_selected">Move selected favorites</string>
+    <string name="favorites_random_cloud">Open a random cloud favorite</string>
+    <string name="favorites_random_local">Open a random local favorite</string>
+    <string name="favorites_sort">Sort favorites</string>
+    <string name="favorites_select_all">Select all favorites</string>
+    <string name="favorites_deselect_all">Deselect all favorites</string>
+    <string name="favorites_actions_expand">Show favorite actions</string>
+    <string name="favorites_actions_collapse">Hide favorite actions</string>
+    <string name="favorites_selection_exit">Exit selection mode</string>
 </resources>
