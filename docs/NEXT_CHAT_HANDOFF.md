@@ -306,3 +306,16 @@
 - Latest commits: Gradle signing support `1693a4dfe1aa292d3c7f03f4eb7750b7c8820088`; signed-Release workflow and verifier fix `91303d491565b86b1a16d19d50afbfa1fcc58441`.
 - The current signed Release workflow cannot proceed until those four Actions Secrets are available. The latest workflow run for commit `91303d49` is blocked with `action_required`; no signed APK exists. Device testing has not occurred.
 - P0 communication/continuous-execution requirements are in root `AGENTS.md`; every new session must read it first.
+
+
+## Final checkpoint for this session — 2026-12-22
+
+- Latest branch HEAD: `5ae479cdb1fc2d3e9480199a8b6b7cb7d991a720`; PR #1 remains open/Draft against `BiLi_PC_Gamer`.
+- The actual Release task succeeded on `7f46323de8f1e4d84a1732aa791b6f2d570da136`; it produced only `app-appRelease-release-unsigned.apk`. SHA-256: `afe3444c46be53e4e2af7a9820665e83bae8ca48a4b7fdf538ea6154e81deda2`. Not accepted.
+- Failure of the first verifier was traced to an incorrectly escaped build-tools version separator; workflow now picks the newest Build Tools directory with `ls | sort -V`.
+- `app/build.gradle` now uses environment-supplied PKCS#12 signing configuration. Workflow `91303d491565b86b1a16d19d50afbfa1fcc58441` requires four named Actions Secrets and uploads only after metadata and apksigner checks pass.
+- A safe setup guide is at `docs/RELEASE_SIGNING.md`. The Actions secret inventory from the completed run contained only `github_token`; no signing secrets were configured. Do not use public `test.key`.
+- Latest signed-release workflow run for commit `91303d49` is blocked with `action_required`; no signed APK exists. Add the four secrets described in `docs/RELEASE_SIGNING.md`, then approve/trigger a Release run.
+- Two earlier Release runs on commit `1693a4dfe1aa292d3c7f03f4eb7750b7c8820088` were still running when this checkpoint was written. They use the earlier workflow revision and are not valid final acceptance.
+- No HONOR GT Pro / Android 17 install test has been run.
+- Root `AGENTS.md` now includes the user's P0 rule: continue all available work in one turn until the real build result or one external blocker; keep every user-facing status update under 50 Chinese characters and provide a Beijing-time ETA or the exact blocker.
