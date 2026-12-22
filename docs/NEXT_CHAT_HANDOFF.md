@@ -265,3 +265,12 @@
 - Use the user's existing GitHub-managed signing material through Actions Secrets. Never expose secret values or use the unverified tracked `test.key` as the production signing key.
 - Latest agent-rules commit: `7974b5f645f3fe9d026e1814aa32e352c55b2e5e`. PR #1 remains Draft; no merge.
 - Next action: inspect available signing-secret names securely, wire the existing secret-backed signing into the Release workflow, then build and verify the actual release variant. If the secret cannot be accessed, report that exact blocker without asking the user to paste credentials.
+
+
+## Communication and execution rules update — 2026-12-22
+
+- Root `AGENTS.md` now contains the current work method and plain-Chinese reporting rules. It is the first file every new session must read.
+- The rules are based on a synthesis of obra/superpowers (small tasks with explicit verification), Microsoft's VS Code GPT-5.4 concise agent prompt (pragmatic, factual, no cheerleading, small iterative edits), and the STAR repository's AGENTS.md (minimal scope, evidence-based completion, one concrete next action).
+- Latest AGENTS.md commit: `20079e57d80df45b2f51550ecfa901447b10b264`.
+- Reporting rule: answer the user's question first; state only verified results, the real blocker, and the immediate concrete action. No ceremonial acknowledgements, motivational slogans, rephrasing the user's request, repeated plans, or claims based on source inspection alone.
+- Engineering rule: inspect current state, make the smallest useful change, verify it, and continue until complete or genuinely blocked. Current user acceptance remains signed Release APK only.
