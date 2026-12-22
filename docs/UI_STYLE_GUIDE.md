@@ -1,4 +1,4 @@
-# Ehviewer1222 — Visual Style Guide
+# Ehviewer Pro Max — Porcelain Petal Design Guide
 
 > This is a single visual system for the personal HONOR GT Pro build. The launcher icon, home, gallery/search, detail, downloads, settings and reader must look like parts of one app—not separate screens with unrelated pink accents.
 
@@ -116,3 +116,13 @@ Every screen must share the same tokens and components. Do not finish one pink h
 ## 10. Acceptance rule
 
 The first visual pass is accepted only when Home, Gallery/Search, Detail, Downloads, Settings, Sign-in and Reader visibly belong to the same Porcelain Petal system. A matching icon alone is not a visual redesign. Preserve original features and network behavior while changing presentation only.
+
+
+## 11. Frosted glass — restrained use
+
+- Use glass as a small foreground accent: the gallery search dock, compact filter panels, and short-lived floating controls. Do not turn every card into glass.
+- The first Android implementation uses a theme-aware translucent surface, a fine edge highlight, rounded geometry, and a soft shadow. This is a glass-inspired material, not true real-time backdrop blur.
+- Keep the surface sufficiently opaque for legible Chinese text and icons. Never put low-contrast text over moving gallery covers or rely on blur to make text readable.
+- Light glass should blend with porcelain; Dark glass with warm plum-charcoal; AMOLED glass with near-black. The same edge treatment must remain subtle in all three modes.
+- Do not add continuous GPU blur, shader animation, or bitmap snapshot blur to scrolling gallery content. Consider real backdrop blur only for a small, stationary surface, with a non-blurred fallback and a measured HONOR GT Pro performance check.
+- The reader canvas, gallery thumbnails, and long content surfaces stay clear and opaque. Content and touch response take priority over decorative effects.
