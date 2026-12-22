@@ -238,3 +238,14 @@ At each meaningful session end, update this document with branch/head, changed p
 - No gallery list adapter, site request, pagination, login, download, reader, database, or networking behavior was changed.
 - Source-level read-back checks confirmed the navigation tint/background references, header overlay/wordmark, theme-switch surface colors, and SearchBar style application. Android compilation and HONOR GT Pro runtime verification remain outstanding.
 - Next: review gallery list row cards and search/filter expanded states, then proceed to gallery detail. Do not mark this slice complete until a successful build and target-device check are available.
+
+
+## 18. Session log — 2026-12-22, design reference library and first glass treatment
+
+- Reviewed the five supplied design references and translated their useful lessons into Android-specific rules. Added root `DESIGN.md` as the concise, agent-readable design contract and extended `docs/UI_STYLE_GUIDE.md` with glass-material guardrails.
+- Added theme-aware glass surface and edge colors for Light, Dark, and AMOLED. The first search-bar treatment uses a translucent tint, a fine highlight stroke, and restrained elevation; it is glass-inspired styling, not true real-time backdrop blur.
+- Unified the corner/elevation treatment for both existing gallery adapter variants in List and Grid mode. Only the four existing item layouts changed; adapter selection, cover loading, pagination, sorting, filtering, search, favorites, and download state logic were not edited.
+- Added `app/src/main/res/drawable/search_bar_glass_foreground.xml` and applied it only to the existing gallery SearchBar. The original SearchBar view, suggestion behavior, keyboard actions, and listeners remain intact.
+- Resource and layout files were committed to `codex/ehviewerpromax-ui-20261222`. Read-back/resource consistency checks are still required. No Android compile, APK, emulator run, or HONOR GT Pro runtime test is claimed at this point.
+- True live backdrop blur is intentionally deferred until a small-surface implementation with a non-blur fallback can be measured on the target device; the reader and moving gallery covers will not be blurred.
+- Next: read back every changed resource, check whether GitHub Actions actually starts for the new head, then fix any resource/build errors before expanding into detail-page work.
