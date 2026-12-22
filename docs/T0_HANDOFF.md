@@ -249,3 +249,12 @@ At each meaningful session end, update this document with branch/head, changed p
 - Resource and layout files were committed to `codex/ehviewerpromax-ui-20261222`. Read-back/resource consistency checks are still required. No Android compile, APK, emulator run, or HONOR GT Pro runtime test is claimed at this point.
 - True live backdrop blur is intentionally deferred until a small-surface implementation with a non-blur fallback can be measured on the target device; the reader and moving gallery covers will not be blurred.
 - Next: read back every changed resource, check whether GitHub Actions actually starts for the new head, then fix any resource/build errors before expanding into detail-page work.
+
+
+## 19. Session log — 2026-12-22, gallery detail surface polish
+
+- Refined the existing gallery detail hero title typography with a medium-weight system face and slightly more comfortable line spacing.
+- Replaced the detail page's small-corner download/read action card with the shared petal action-card treatment: 18dp corners, low elevation, and a little more breathing room. Existing view IDs, click listeners, download/read handlers, and layout hierarchy remain unchanged.
+- Kept the hero's existing theme-driven color and transition target intact; no extra overlay was retained after checking the frame/elevation relationship.
+- No GalleryDetailScene Java behavior, request flow, rating, favorite, comments, preview, or download logic was changed.
+- Next: run the Android debug build through the branch push workflow, then inspect the build result before further UI work.
