@@ -284,13 +284,17 @@ public class GalleryPreviewsScene extends ToolbarScene implements EasyRecyclerVi
         @Override
         @SuppressLint("SetTextI18n")
         public void onBindViewHolder(GalleryPreviewHolder holder, int position) {
-            if (null != mHelper) {
-                GalleryPreview preview = mHelper.getDataAtEx(position);
-                if (preview != null) {
-                    preview.load(holder.image);
-                    holder.text.setText(Integer.toString(preview.getPosition() + 1));
-                }
+            GalleryPreview preview = mHelper != null ? mHelper.getDataAtEx(position) : null;
+            if (preview == null) {
+                // Clear the previous page image when this recycled row has no loaded preview yet.
+                holder.image.unload();
+                holder.image.resetClip();
+                holder.text.setText(null);
+                return;
             }
+
+            preview.load(holder.image);
+            holder.text.setText(Integer.toString(preview.getPosition() + 1));
         }
 
         @Override
