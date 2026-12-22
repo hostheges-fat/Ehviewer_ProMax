@@ -1,6 +1,6 @@
 # Ehviewer Pro Max — next chat handoff
 
-> Read this first, then continue the actual project work on the existing branch. Do not restart planning or ask the user to repeat known details.
+> Every new session must read the repository-root `AGENTS.md` first, then this handoff, then verify live GitHub state. Do not restart planning or ask the user to repeat known details.
 
 ## Current repository state
 
@@ -254,3 +254,14 @@
 - CI trigger cleanup: `.github/workflows/build.yml` now runs push builds only on `BiLi_PC_Gamer`; feature branches build through the PR trigger, avoiding duplicate push+pull_request builds on each feature commit. Manual `workflow_dispatch` remains enabled.
 - Current branch head after CI trigger cleanup: `5c7bafbcfc2bb67a3b72e796b537ded9ad81ee12`. PR #1 remains open and draft against `BiLi_PC_Gamer`; it has not been merged.
 - The successful APK was built from source head `f0b8306cb0bee5667f15cc530407daeb1d57c6e4`; the subsequent `5c7bafbc` commit only changes workflow triggers. No emulator install or HONOR GT Pro runtime test has been performed yet.
+
+
+## Agent rules and current acceptance checkpoint — 2026-12-22
+
+- Canonical communication, scope and Release acceptance rules are now in the repository-root `AGENTS.md`. Read it before continuing work in every new session.
+- The user only accepts a signed **Release** APK. Current state is **not accepted**: the known successful build is `appReleaseDebug`; `.github/workflows/build.yml` still runs `./gradlew app:assembleDebug`.
+- Current implementation is primarily Java/XML visual refinement plus targeted stability fixes. It is not a completed Kotlin-first UI rewrite. Do not claim otherwise.
+- This milestone is to finish and verify the current version as a real signed Release. Do not expand into a broad rewrite before this version is ready.
+- Use the user's existing GitHub-managed signing material through Actions Secrets. Never expose secret values or use the unverified tracked `test.key` as the production signing key.
+- Latest agent-rules commit: `7974b5f645f3fe9d026e1814aa32e352c55b2e5e`. PR #1 remains Draft; no merge.
+- Next action: inspect available signing-secret names securely, wire the existing secret-backed signing into the Release workflow, then build and verify the actual release variant. If the secret cannot be accessed, report that exact blocker without asking the user to paste credentials.
