@@ -61,3 +61,6 @@
 - This checkpoint commit is intended to trigger the configured GitHub Actions `Build` workflow on push.
 - Build and APK artifact status are pending; do not infer success from the push.
 - Continue from the actual workflow result and logs, then resume detail/download/reader polish without changing protected networking behavior.
+
+- Download-list polish: `item_download.xml` now reuses `GalleryCard.Petal` (14dp corners and restrained elevation) while retaining its existing reactive theme surface, spacing, progress widgets, controls, adapter and drag behavior.
+- Build status remains unverified: the checkpoint commit did not produce a visible GitHub Actions run, and the local environment still has no Android SDK. Do not describe this as a successful build.
