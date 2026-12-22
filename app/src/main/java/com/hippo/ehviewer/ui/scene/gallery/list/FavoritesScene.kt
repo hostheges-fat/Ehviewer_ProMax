@@ -715,9 +715,21 @@ class FavoritesScene : BaseScene(), EasyRecyclerView.OnItemClickListener,
     override fun onExpand(expanded: Boolean) {
         if (expanded) {
             mActionFabDrawable!!.setDelete(ANIMATE_TIME)
+            mFabLayout?.getPrimaryFab()?.contentDescription =
+                getString(R.string.favorites_actions_collapse)
         } else {
             mActionFabDrawable!!.setAdd(ANIMATE_TIME)
+            mFabLayout?.getPrimaryFab()?.contentDescription =
+                getString(R.string.favorites_actions_expand)
         }
+    }
+
+    private fun updateSelectAllFabAccessibility() {
+        val fab = mFabLayout?.get(8) as? FloatingActionButton ?: return
+        fab.contentDescription = getString(
+            if (checkedAll()) R.string.favorites_deselect_all
+            else R.string.favorites_select_all
+        )
     }
 
     @Implemented(OnClickFabListener::class)
@@ -982,6 +994,7 @@ class FavoritesScene : BaseScene(), EasyRecyclerView.OnItemClickListener,
             fab?.setImageResource(R.drawable.v_check_all_dark_x24)
             mRecyclerView!!.checkAll()
         }
+        updateSelectAllFabAccessibility()
     }
 
     private fun checkedAll(): Boolean {
@@ -997,7 +1010,11 @@ class FavoritesScene : BaseScene(), EasyRecyclerView.OnItemClickListener,
             showSelectionFabs()
             mFabLayout!!.setAutoCancel(false)
             // Delay expanding action to make layout work fine
-            SimpleHandler.getInstance().post(Runnable { mFabLayout!!.setExpanded(true) })
+            SimpleHandler.getInstance().post(Runnable {
+                mFabLayout!!.setExpanded(true)
+                mFabLayout!!.getPrimaryFab().contentDescription =
+                    getString(R.string.favorites_selection_exit)
+            })
         }
         if (mHelper != null) {
             mHelper!!.setRefreshLayoutEnable(false)
@@ -1015,6 +1032,7 @@ class FavoritesScene : BaseScene(), EasyRecyclerView.OnItemClickListener,
             mFabLayout!!.setExpanded(false)
             val fabB = mFabLayout!!.get(8) as FloatingActionButton
             fabB.setImageResource(R.drawable.v_check_dark_x24)
+            updateSelectAllFabAccessibility()
         }
         if (mHelper != null) {
             mHelper!!.setRefreshLayoutEnable(true)
@@ -1042,6 +1060,7 @@ class FavoritesScene : BaseScene(), EasyRecyclerView.OnItemClickListener,
                 val fabB = mFabLayout!!.get(8) as FloatingActionButton
                 fabB.setImageResource(R.drawable.v_check_all_dark_x24)
             }
+            updateSelectAllFabAccessibility()
         }
     }
 
