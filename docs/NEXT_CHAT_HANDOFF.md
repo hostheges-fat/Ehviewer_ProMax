@@ -234,3 +234,13 @@
 - Horizontal alignment, margins and padding across all 39 changed layout XML files now use logical RTL-aware attributes. Structural parsing passed for all 39 changed layouts and 7 values resource XML files. All `@string` references in the changed layouts resolve in default English resources; new strings are paired in Simplified Chinese.
 - Latest source HEAD before this handoff update: `5cdb7db10b0f5f3f3b76c20ec9d9ef194fcda237`. PR #1 remains open/draft on `BiLi_PC_Gamer`.
 - Build has not started: the Build workflow is active but no Actions run, check-run or APK artifact exists. This fork still requires Actions enablement by its owner; the connected GitHub interface cannot change that setting or dispatch the workflow. No APK/emulator/HONOR GT Pro test is verified.
+
+
+## Build activation and lifecycle fixes — 2026-12-22
+
+- GitHub Actions is now running for the fork. The latest source commit `599db6aec5c3a51589dd3a8b642aa28ef5fd42d0` has both push and pull_request Build jobs running; the independent Fastlane metadata validation check has completed successfully. The build step itself was still in progress at the last read-back, with no APK artifact published yet.
+- Archive thumbnail extraction was refactored into `decodeArchiveEntry`. Both decode passes now use the same cleanup path: decoder input always closes, worker output always closes, and the caller always joins the extractor even when BitmapFactory throws or returns early. Interrupted joins interrupt the blocked writer, wait for it to exit, then restore the caller's interrupt flag. This prevents a failed first pass from leaving a worker using an archive that is already reused or closed.
+- Reader auto-page-turn now stops when the activity enters `onPause`, and also on destroy. Pending main-thread page-turn callbacks are removed and callbacks check the active flag before advancing. This prevents unseen page jumps and background battery use when the reader leaves the foreground. Starting manually while the reader is visible recreates the scheduler as needed.
+- Reader shutdown is now null-safe and centralized; the executor is stopped once, cleared on destroy, and the dedicated handler queue is drained.
+- Static source read-back verified both changes. Runtime testing and Android compile outcome are pending the active Build workflow.
+- Latest source HEAD: `599db6aec5c3a51589dd3a8b642aa28ef5fd42d0`. PR #1 remains open/draft on `BiLi_PC_Gamer`; no merge was performed.
