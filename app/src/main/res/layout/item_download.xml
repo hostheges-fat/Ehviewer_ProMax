@@ -107,17 +107,19 @@
 
                 <ImageView
                     android:id="@+id/start"
-                    android:layout_width="40dp"
+                    android:layout_width="48dp"
                     android:layout_height="40dp"
-                    android:padding="8dp"
+                    android:padding="12dp"
                     android:layout_marginRight="8dp"
+                    android:contentDescription="@string/download_item_start"
                     app:srcCompat="@drawable/v_play_x24"/>
 
                 <ImageView
                     android:id="@+id/stop"
-                    android:layout_width="40dp"
+                    android:layout_width="48dp"
                     android:layout_height="40dp"
-                    android:padding="8dp"
+                    android:padding="12dp"
+                    android:contentDescription="@string/download_item_pause"
                     app:srcCompat="@drawable/v_pause_x24"/>
 
             </FrameLayout>
