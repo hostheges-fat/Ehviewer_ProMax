@@ -75,7 +75,7 @@
                 android:id="@+id/fast_scroller"
                 android:layout_width="30dp"
                 android:layout_height="match_parent"
-                android:layout_gravity="right"
+                android:layout_gravity="end"
                 android:paddingStart="20dp"
                 android:paddingTop="8dp"
                 android:paddingEnd="4dp"
@@ -97,7 +97,7 @@
             android:id="@+id/fab_layout"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:paddingRight="@dimen/corner_fab_margin_download_right"
+            android:paddingEnd="@dimen/corner_fab_margin_download_right"
             android:paddingBottom="@dimen/corner_fab_margin_download_bottom">
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
