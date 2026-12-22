@@ -96,3 +96,6 @@
 - Settings landing page: `BasePreference` now explicitly binds the existing `item_preference_header.xml` row layout. The row uses a density-independent 72dp target, theme-aware selected background, touch ripple, consistent 16sp title/13sp summary hierarchy, and keeps the six existing header destinations and preference IDs intact.
 - Read-back verification: all four `BasePreference` constructors call the layout initializer; all six settings header entries still use `BasePreference`; the custom row exposes the required Android icon/title/summary IDs.
 - Latest settings UI commits: `8539a4170c2b8d907b7e8dc5fbdb3c37d6f883a2` and `e8de250efb7e136d6952a35a8d9d419620201cdb`.
+
+- Settings selected-state color polish: Light uses the existing porcelain blush token, Dark uses the warm raised-plum surface, and AMOLED uses a near-black petal-tinted token. All three selector files were read back and point at the intended theme-specific colors.
+- Latest preference styling commits: `8539a4170c2b8d907b7e8dc5fbdb3c37d6f883a2`, `e8de250efb7e136d6952a35a8d9d419620201cdb`, `8f07ebc1a3d47eaac17adf4dc5ad9cc2aed3e744`, `47fc2673195af4e5a09e4db417d419987b4a3aa9`, `bc05eb8a542c55b6f4a626bb075f17453481bbef`, `0030b5e95b06be6fbd430843226dfdd612e3c82d`.
