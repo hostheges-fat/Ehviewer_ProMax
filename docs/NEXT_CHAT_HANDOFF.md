@@ -87,3 +87,8 @@
 - Download-label polish: added `bg_download_label_card.xml` with a 14dp theme-aware surface and hairline divider-color stroke; label rows now have 8dp separation and touch feedback on rename/delete/reorder controls. IDs, text binding, drag handling, rename/delete callbacks and persistence are unchanged.
 - Latest code commits: `bab7563bb60effedf4fb779fbfcc306c25872f48` (detail header) and `744f632aa6183ab1b34b2d46873685e15e29bdb5` (download labels).
 - Latest XML read-back confirms the new background and row styles are present. No build or APK is verified.
+
+- Settings header rows: `BasePreference` now uses a 72dp minimum height converted with display density instead of a fixed 200px. This keeps header tap targets consistent across device density while leaving preference navigation and persistence unchanged.
+- Resource hygiene: the plain-text splash heading inside `SplashTheme` was converted to an XML comment; all three splash theme items remain unchanged.
+- Latest code commits: `4b785432e7883ecbb7376b44459b304592a194d6` (splash resource cleanup) and `067e4fb80575d2e4d805dda0b3ebbc20e0fa0087` (settings row height).
+- CI check at the latest branch head: workflow metadata is active, but the repository has zero Actions runs across all branches, zero commit statuses, and zero APK artifacts. No workflow-dispatch write action is exposed in this GitHub connection; no build has started and no completion estimate should be announced until an actual run exists.
