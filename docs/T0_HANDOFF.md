@@ -225,3 +225,16 @@ At each meaningful session end, update this document with branch/head, changed p
 - GitHub Actions returned no workflow run for the latest head commit for either `push` or `pull_request`; no local Android SDK build was available. No APK, successful compile, or device test is claimed.
 - Existing applicationId `ehviewer.pro.max`, versionCode `112`, versionName `2026.12.22.3.00`, source namespace, navigation, sign-in, gallery, reader, download, database, and network stack were not changed in this visual pass.
 - Next smallest action: obtain one successful Android build on CI or the target handset, then check the home/navigation surface on HONOR GT Pro before advancing to gallery/search.
+
+
+## 17. Session log — 2026-12-22, main drawer and gallery entry polish
+
+- Kept the existing `MainActivity`, `EhDrawerLayout`, `NavigationView`, and `GalleryListScene` navigation path. No replacement navigation framework or placeholder screens were introduced.
+- Drawer menu now uses a theme-aware petal tint selector and a rounded blush selected-item surface; all existing menu item IDs and click handlers remain intact.
+- Drawer header keeps the user's avatar, editable background image, and display name. Added a subtle plum overlay and the app-name wordmark without removing the existing image customization callbacks.
+- Theme-cycle control now uses porcelain in Light and warm plum surface in Dark; AMOLED stays black.
+- Gallery search entry now uses a softer 18dp rounded card and slightly higher elevation. Existing SearchBar class, search suggestions, filtering, query submission, and list data behavior are unchanged.
+- Files changed in this pass: `activity_main.xml`, `nav_header_main.xml`, `nav_item_tint.xml`, `nav_item_background.xml`, `nav_header_overlay.xml`, `MainActivity.java`, `styles.xml`, and `scene_gallery_list.xml`.
+- No gallery list adapter, site request, pagination, login, download, reader, database, or networking behavior was changed.
+- Source-level read-back checks confirmed the navigation tint/background references, header overlay/wordmark, theme-switch surface colors, and SearchBar style application. Android compilation and HONOR GT Pro runtime verification remain outstanding.
+- Next: review gallery list row cards and search/filter expanded states, then proceed to gallery detail. Do not mark this slice complete until a successful build and target-device check are available.
