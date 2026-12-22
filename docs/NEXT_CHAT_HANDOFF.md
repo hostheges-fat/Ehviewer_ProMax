@@ -282,3 +282,14 @@
 - 工作未完成必须给合理的北京时间预计完成/回报时刻；无法估时则说明唯一阻塞和解除条件，不得编造。
 - 禁止空话、口号、复述需求、礼貌铺垫和没有实质信息的进度播报。
 - 规则详见仓库根目录 `AGENTS.md` 的“P0：用户汇报（强制）”。
+
+## P0 continuous-work checkpoint — 2026-12-22
+
+- Root `AGENTS.md` now requires the assistant to keep working within one conversation turn until a real Release result is obtained or a genuine external blocker is exhausted. Status reports are limited to 50 Chinese characters and must include a Beijing-time ETA when a runner has actually started.
+- Current branch before this handoff update: `3f255efbd4da88878c9f20137bb73f6426afd749`; PR #1 is still Draft.
+- `.github/workflows/build.yml` now targets the actual `:app:assembleAppReleaseRelease` task, reports only configured signing-secret names (never their values), checks APK metadata and signature, and uploads the Release candidate.
+- Latest run for that head: https://github.com/hostheges-fat/Ehviewer_ProMax/actions/runs/51044668652. Status is `action_required` and GitHub reports zero jobs; the runner has not started. The repository owner must click **Approve and run workflow** for the run before the build and secret-name check can execute.
+- Local build is not available in this runtime: JDK 21 exists, but Android SDK/adb/apksigner are absent and `git clone` cannot resolve github.com.
+- The tracked root `test.key` is a PKCS#12 container in this public repository. Do not use this publicly accessible file as the production signing key. Discover and use the user's private GitHub Actions signing secrets only after the workflow is approved.
+- Current Release result: not built, not signed, not accepted. The old `appReleaseDebug` artifact is not a Release deliverable.
+- Next action after approval: inspect the secret names reported by the run, wire the existing private signing values into Gradle/Actions without logging them, then build and verify the signed Release APK.
