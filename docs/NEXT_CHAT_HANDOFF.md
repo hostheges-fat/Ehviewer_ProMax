@@ -34,6 +34,14 @@
 - 本次仅修复构建环境包名，不降低 app 的 `compileSdk 37`，也未改业务代码或正式签名材料。
 - 重跑前 source SHA 会因本 handoff 记录而更新；version 114、包名及 Release 签名校验要求保持不变。
 
+## Release 编译诊断修复 — 2026-12-23
+
+- Forge Release run `51275626970` 已实际执行到 Kotlin 编译阶段，失败根因是 `PetalDrawerState` 的 Kotlin 属性 setter 与同名显式方法生成相同 JVM 签名（`setSelectedItem(I)V`、`setDrawerOpen(Z)V`）。
+- 已将显式方法改名为 `updateSelectedItem` / `updateDrawerOpen`，并同步修改 `MainActivity.java` 的全部调用点；这是编译层修复，不改变抽屉状态与导航行为。
+- 修复提交：`678758afad3aa27315d7981d0a05c7e42c656922`（PetalDrawer）与 `85660afbaecd3177c882522bd1f92698a894a45d`（MainActivity；当前分支 HEAD）。
+- 当前需将 Forge 的 `.ehviewer-release-revision` 指向本记录更新后的最新源码 HEAD，重新执行完整签名 Release。此前失败的 `51275626970` 未产出 APK。
+- `PetalHomeHeaderView.kt` 的动画 import 修正已包含在此前源提交；当前这轮失败日志未报告该文件错误，新的构建需再次确认全量 Kotlin 编译通过。
+
 ## 当前续接记录 — 2026-12-23（侧栏选中动效对齐）
 
 - 最新源码提交：`4434947255b1905bc6080b5a7649867b73ea2805`。
