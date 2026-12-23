@@ -422,3 +422,11 @@
 
 - List gallery cards now have 8dp horizontal content gutters, 8dp row spacing, 8dp internal padding, a minimum 138dp cover height (width follows the existing 2:3 image ratio), a 20dp outer radius with the custom asymmetric outline, and a 4dp elevation/6dp max.
 - The list's existing measured thumbnail-height calculation is preserved as the minimum when it is larger; the 138dp value is only a lower bound for visual consistency and does not change gallery identity or adapter ordering.
+
+
+## Recycled-row correctness checkpoint — 2026-12-23
+
+- Guarded the asynchronous reading-progress callback with the holder's current gallery ID. A delayed database lookup can no longer paint one gallery's page progress onto a recycled row belonging to another gallery.
+- Removed an unintended display-name Toast from the profile refresh path; refreshing the account/drawer profile now updates the real text and avatar without a popup.
+- No authentication, cookie, network, persistence, download or database schema behavior changed.
+- This patch is source-only until the exact Release runner has completed; no build or device result is claimed.

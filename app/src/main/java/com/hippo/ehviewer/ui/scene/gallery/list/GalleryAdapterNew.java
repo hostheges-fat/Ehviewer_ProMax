@@ -266,14 +266,16 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
                         executor.submit(()->{
                             int startPage = SpiderQueen.findStartPage(mInflater.getContext(), gi);
                             handler.post(()->{
+                                // RecyclerView holders are reused while this database lookup runs.
+                                // Never let a result for an old gallery overwrite the newly bound row.
+                                if (holder.boundGid != gi.gid) return;
                                 String text;
                                 if (startPage > 0) {
                                     text = startPage + 1 + "/" + gi.pages + "P";
-                                    holder.pages.setText(text);
                                 } else {
                                     text = "0/" + gi.pages + "P";
-                                    holder.pages.setText(text);
                                 }
+                                holder.pages.setText(text);
                             });
                         });
                     }
