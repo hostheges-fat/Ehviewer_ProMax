@@ -160,7 +160,7 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
     private void bindListThumbBounds(GalleryHolder holder, GalleryInfo gallery) {
         int width = mListThumbWidth;
         int height = mListThumbHeight;
-        if (gallery.thumbWidth > 0 && gallery.thumbHeight > 0) {
+        if (gallery != null && gallery.thumbWidth > 0 && gallery.thumbHeight > 0) {
             float aspect = gallery.thumbWidth / (float) gallery.thumbHeight;
             int maxSide = Math.max(mListThumbWidth, mListThumbHeight);
             if (aspect >= 1f) {
