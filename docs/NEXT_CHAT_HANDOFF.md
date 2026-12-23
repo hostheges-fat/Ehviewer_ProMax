@@ -6,12 +6,22 @@
 
 - 源码仓库：`hostheges-fat/Ehviewer_ProMax`
 - 工作分支：`codex/ehviewerpromax-ui-20261222`
-- 本轮开始整理协议前，最新 UI 实现提交：`b50231e50cc43257c6fdc4496f619a69c183fb88`
+- 本轮续接前的 UI 基线提交：`b50231e50cc43257c6fdc4496f619a69c183fb88`；之后最新动效微调提交：`4434947255b1905bc6080b5a7649867b73ea2805`。
 - 本轮新增深度工作协议：`docs/DEEP_WORK_PROTOCOL.md`，提交 `3441acae8e02a09a320f6c196c04c63f1342ca56`
 - 根目录 `AGENTS.md` 已新增每轮强制遵循该协议的规则，提交 `fd4c933d7dcc4114b5864c6d6f3d11246fe3a1d0`
 - PR #1：open / Draft / unmerged；未经用户明确授权不得合并。
 - 目标设备：HONOR GT Pro / Android 17；简体中文。
 - 目标版本：包名 `ehviewer.pro.max`，版本名 `2026.12.23.13.00`，versionCode `114`。
+
+## 当前续接记录 — 2026-12-23（侧栏选中动效对齐）
+
+- 最新源码提交：`4434947255b1905bc6080b5a7649867b73ea2805`。
+- 对照 `ehviewer-motion-demo.html` 注释与 CSS：选中条要求 400ms 的 `pop=cubic-bezier(.2,1.35,.4,1)`；此前 Android 版本误用了 260ms 的非回弹 `PetalEase`。
+- `PetalDrawer.kt` 已改为 `tween(400, easing = PetalSpring)`，匹配样板回弹曲线与时长；仅改变选中条位置动画。
+- `MainActivity.onSelect`、`onNavigationItemSelected`、原 Scene 路由及分类数据加载保持不变；没有把 UI 动效引入业务层。
+- 已从 GitHub 读回新文件并核验改动只命中选中指示器参数。此改动尚未 Android 编译、APK、帧率或 HONOR GT Pro 实机验证。
+- Forge Release pin 仍为 `c45df7dcd075623737ebea4fc335657bd74e4919`；不为未验收视觉候选启动正式签名 Release。
+- PR #1 仍 open / Draft / unmerged。
 
 ## 新增的 UI 实现（仅源码读回，尚未编译验证）
 
