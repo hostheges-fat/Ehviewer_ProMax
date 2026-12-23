@@ -1,7 +1,6 @@
 package com.hippo.ehviewer.ui.scene.topList
 
 import android.content.Context
-import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,6 +11,7 @@ import android.widget.Spinner
 import androidx.annotation.IntDef
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.hippo.android.resource.AttrResources
 import com.hippo.ehviewer.EhApplication
 import com.hippo.ehviewer.R
 import com.hippo.ehviewer.Settings
@@ -33,7 +33,6 @@ import com.hippo.ehviewer.util.ClipboardUtil.createAnnouncerFromClipboardUrl
 import com.hippo.scene.Announcer
 import com.hippo.scene.SceneFragment
 import com.hippo.view.ViewTransition
-import java.util.Random
 
 private const val STATE_INIT = -1
 private const val STATE_NORMAL = 0
@@ -41,7 +40,6 @@ private const val STATE_REFRESH = 1
 private const val STATE_REFRESH_HEADER = 2
 private const val STATE_FAILED = 3
 private const val BACK_PRESSED_INTERVAL = 2000
-private const val TRANSITION_ANIMATION_DISABLED = true
 
 private var mPosition = 0
 
@@ -203,7 +201,7 @@ class EhTopListScene : BaseScene() {
     private fun adjustViewVisibility(@State newState: Int, animation: Boolean) {
         val transition = viewTransition ?: return
         state = newState
-        val shouldAnimate = !TRANSITION_ANIMATION_DISABLED && animation
+        val shouldAnimate = animation
 
         when (newState) {
             STATE_INIT, STATE_REFRESH -> transition.showView(0, shouldAnimate)
@@ -237,8 +235,6 @@ class EhTopListScene : BaseScene() {
         searchType: Int,
     ) : EhTopListAdapter(context, topListInfo, searchType) {
 
-        private val hashMap = HashMap<Int, Int>()
-
         override fun clickTitle(urlFollow: String) {
             val urlBuilder = ListUrlBuilder()
             urlBuilder.mode = ListUrlBuilder.MODE_TOP_LIST
@@ -247,11 +243,8 @@ class EhTopListScene : BaseScene() {
         }
 
         override fun getRandomColor(position: Int): Int {
-            hashMap[position]?.let { return it }
-            val random = Random()
-            val color = Color.argb(160, random.nextInt(256), random.nextInt(256), random.nextInt(256))
-            hashMap[position] = color
-            return color
+            val context = ehContext ?: return 0
+            return AttrResources.getAttrColor(context, R.attr.contentColorReactive)
         }
 
         override fun onItemClick(topListItem: TopListItem, searchType: Int) {
