@@ -125,3 +125,29 @@
 - Package ID and owner-pinned signing certificate verification passed. The APK was downloaded and its SHA-256 independently matched the build provenance.
 - The user confirmed the prior version passed HONOR GT Pro / Android 17 device acceptance. The new version's in-place update over that installation has not been tested in this session; preserve this distinction.
 - PR #1 remains Draft and unmerged. Detailed artifact, runner and verification references are in docs/NEXT_CHAT_HANDOFF.md.
+
+
+## 7. 深度思考与验证协议（每轮强制）
+
+每轮任务必须复用 `docs/DEEP_WORK_PROTOCOL.md` 的完整方法，并根据任务复杂度自适应投入分析深度。新话题开始时先读取本节、协议文件和最新 handoff，再核验实时仓库状态。
+
+执行闭环：
+
+1. **理解**：明确用户真正要的结果，结合已有上下文恢复信息，不让用户重复已知内容。
+2. **建模**：拆分子目标、成功标准、不可改变的约束、依赖、风险和回滚方式。
+3. **多方案**：存在歧义或多种实现路径时，比较至少两个合理方案，按正确性、改动范围、兼容性、验证成本和失败后果选择。
+4. **取证**：区分事实、推断和未知；优先查当前代码、实时构建/测试结果、官方文档和真实设备结果；重要结论交叉核对。
+5. **执行**：优先最小、可回退改动；追根因；不顺手扩大范围；新证据出现时及时修正假设。
+6. **验证**：按风险运行构建、测试、边界检查和回归；失败后读日志、修复并重跑；未执行就标记未执行。
+7. **综合**：同时检查宏观目标和微观实现，审查反例、竞态、生命周期、资源泄漏、数据安全及相邻功能影响。
+8. **交付**：说明实际成果、可核查证据、未验证项、置信度、风险和唯一接力点。
+
+**透明度边界：** 深入分析必须体现在更好的判断、证据核对、方案取舍和验证中；对用户展示可审查的结论摘要和关键依据，不输出私有逐字思维独白或内部草稿，不用长篇自言自语代替证据。
+
+**置信度标准：**
+- 高：关键结论有直接证据并完成重要交叉核对。
+- 中：主要判断有依据，但仍有编译、构建、设备或外部环节未验证。
+- 低：关键输入不足、来源冲突或结论主要依赖推断。
+置信度应针对具体结论标注，不能用源码检查推断真机表现。
+
+来源：`richards199999/Thinking-Claude` 的自适应分析、多假设、验证、错误修正、综合、模式识别、进度追踪和递归检查方法，经本项目工程约束适配。上游 README 已声明项目退役；仅借鉴协议，不依赖其浏览器扩展。
