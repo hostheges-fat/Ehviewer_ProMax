@@ -207,6 +207,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
     private PetalDetailEffectsView mPetalDetailEffects;
     private boolean mPetalDetailMotionStarted;
     private ValueAnimator mPetalTitleAnimator;
+    @Nullable private CharSequence mPetalTitleOriginalText;
     @Nullable
     private TextView mTitle;
     @Nullable
@@ -2090,6 +2091,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         if (TextUtils.isEmpty(value)) return;
 
         stopPetalTitleEntrance();
+        mPetalTitleOriginalText = original;
         SpannableString animated = new SpannableString(value);
         java.util.ArrayList<PetalTitleCharacterSpan> spans = new java.util.ArrayList<>();
         float density = getResources().getDisplayMetrics().density;
@@ -2125,7 +2127,9 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
             public void onAnimationEnd(android.animation.Animator animation) {
                 if (mPetalTitleAnimator == animation) {
                     mPetalTitleAnimator = null;
-                    if (mTitle == title) title.setText(value);
+                    if (mTitle == title) title.setText(mPetalTitleOriginalText != null
+                            ? mPetalTitleOriginalText : value);
+                    mPetalTitleOriginalText = null;
                 }
             }
         });
@@ -2136,7 +2140,11 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         ValueAnimator animator = mPetalTitleAnimator;
         mPetalTitleAnimator = null;
         if (animator != null) animator.cancel();
-        if (mTitle != null && mTitle.getText() instanceof Spanned) {
+        CharSequence original = mPetalTitleOriginalText;
+        mPetalTitleOriginalText = null;
+        if (original != null && mTitle != null) {
+            mTitle.setText(original);
+        } else if (mTitle != null && mTitle.getText() instanceof Spanned) {
             mTitle.setText(mTitle.getText().toString());
         }
     }
@@ -2159,14 +2167,15 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         public int getSize(Paint paint, CharSequence text, int start, int end,
                 Paint.FontMetricsInt fontMetrics) {
             if (fontMetrics != null) paint.getFontMetricsInt(fontMetrics);
-            return Math.round(paint.measureText(text, start, end));
+            return Math.round(paint.measureText(text.subSequence(start, end).toString()));
         }
 
         @Override
         public void draw(Canvas canvas, CharSequence text, int start, int end, float x,
                 int top, int baseline, int bottom, Paint paint) {
             float eased = POP.getInterpolation(progress);
-            float width = paint.measureText(text, start, end);
+            String character = text.subSequence(start, end).toString();
+            float width = paint.measureText(character);
             float pivotX = x + width * 0.5f;
             int oldAlpha = paint.getAlpha();
             int save = canvas.save();
@@ -2176,7 +2185,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
             float scale = 2f - eased;
             canvas.scale(scale, scale, pivotX, baseline);
             paint.setAlpha(Math.round(oldAlpha * Math.max(0f, Math.min(1f, eased))));
-            canvas.drawText(text, start, end, x, baseline, paint);
+            canvas.drawText(character, x, baseline, paint);
             paint.setAlpha(oldAlpha);
             canvas.restoreToCount(save);
         }
