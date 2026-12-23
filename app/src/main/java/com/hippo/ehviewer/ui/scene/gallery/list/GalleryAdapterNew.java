@@ -85,6 +85,10 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
     private MarginItemDecoration mGirdDecoration;
     private final int mListThumbWidth;
     private final int mListThumbHeight;
+    private int mListBasePaddingTop;
+    private int mGridBasePaddingTop;
+    private boolean mHasListBasePadding;
+    private boolean mHasGridBasePadding;
     private final boolean showReadProgress;
     private int mType = TYPE_INVALID;
     private boolean mShowFavourite;
@@ -127,12 +131,52 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
     }
 
     private void adjustPadding() {
-        RecyclerView rv=mRecyclerView;
-        rv.setPadding(rv.getPaddingLeft(),rv.getPaddingTop()+mPaddingTopSB+mHeroInset,rv.getPaddingRight(),rv.getPaddingBottom());
+        RecyclerView rv = mRecyclerView;
+        int decorationTop = mType == TYPE_GRID
+                ? mGridBasePaddingTop : mListBasePaddingTop;
+        rv.setPadding(rv.getPaddingLeft(), decorationTop + mPaddingTopSB + mHeroInset,
+                rv.getPaddingRight(), rv.getPaddingBottom());
     }
-    public void setExtraTopInset(int px){
-        int next=Math.max(0,px),delta=next-mHeroInset;mHeroInset=next;
-        if(delta!=0)mRecyclerView.setPadding(mRecyclerView.getPaddingLeft(),Math.max(0,mRecyclerView.getPaddingTop()+delta),mRecyclerView.getPaddingRight(),mRecyclerView.getPaddingBottom());
+
+    private void captureDecorationPadding() {
+        if (mType == TYPE_GRID) {
+            if (!mHasGridBasePadding) {
+                mGridBasePaddingTop = mRecyclerView.getPaddingTop();
+                mHasGridBasePadding = true;
+            }
+        } else if (!mHasListBasePadding) {
+            mListBasePaddingTop = mRecyclerView.getPaddingTop();
+            mHasListBasePadding = true;
+        }
+    }
+
+    public void setExtraTopInset(int px) {
+        int next = Math.max(0, px);
+        if (next == mHeroInset) return;
+        mHeroInset = next;
+        adjustPadding();
+    }
+
+    private void bindListThumbBounds(GalleryHolder holder, GalleryInfo gallery) {
+        int width = mListThumbWidth;
+        int height = mListThumbHeight;
+        if (gallery.thumbWidth > 0 && gallery.thumbHeight > 0) {
+            float aspect = gallery.thumbWidth / (float) gallery.thumbHeight;
+            int maxSide = Math.max(mListThumbWidth, mListThumbHeight);
+            if (aspect >= 1f) {
+                width = maxSide;
+                height = Math.max(1, Math.round(maxSide / aspect));
+            } else {
+                height = maxSide;
+                width = Math.max(1, Math.round(maxSide * aspect));
+            }
+        }
+        ViewGroup.LayoutParams params = holder.thumb.getLayoutParams();
+        if (params.width != width || params.height != height) {
+            params.width = width;
+            params.height = height;
+            holder.thumb.setLayoutParams(params);
+        }
     }
     public interface OnCoverAccentListener{void onCoverAccent(long gid,int color);}
     public void setCoverAccentListener(@Nullable OnCoverAccentListener listener){mAccentListener=listener;}
@@ -172,6 +216,7 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
                 }
                 recyclerView.addItemDecoration(mListDecoration);
                 mListDecoration.applyPaddings(recyclerView);
+                captureDecorationPadding();
                 adjustPadding();
                 notifyDataSetChanged();
                 break;
@@ -191,6 +236,7 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
                 }
                 recyclerView.addItemDecoration(mGirdDecoration);
                 mGirdDecoration.applyPaddings(recyclerView);
+                captureDecorationPadding();
                 adjustPadding();
                 notifyDataSetChanged();
                 break;
@@ -215,10 +261,7 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
         PetalClipper.apply(holder.itemView,20f,6f,20f,6f);
         PetalClipper.apply(holder.thumb,14f,4f,14f,4f);
         if (viewType == TYPE_LIST) {
-            ViewGroup.LayoutParams lp = holder.thumb.getLayoutParams();
-            lp.width = mListThumbWidth;
-            lp.height = mListThumbHeight;
-            holder.thumb.setLayoutParams(lp);
+            bindListThumbBounds(holder, null);
         }
 
         return holder;
@@ -243,6 +286,7 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
         switch (mType) {
             default:
             case TYPE_LIST: {
+                bindListThumbBounds(holder, gi);
                 holder.thumb.load(EhCacheKeyFactory.getThumbKey(gi.gid), gi.thumb);
                 holder.title.setText(EhUtils.getSuitableTitle(gi));
                 holder.uploader.setText(gi.uploader);
