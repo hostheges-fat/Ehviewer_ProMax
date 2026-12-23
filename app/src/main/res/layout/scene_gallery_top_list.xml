@@ -17,12 +17,17 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <com.hippo.ehviewer.ui.petal.PetalHomeHeaderView
+            android:id="@+id/petal_top_list_hero"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/petal_hero_height" />
+
         <Spinner
             android:id="@+id/top_list_spinner"
             android:layout_width="match_parent"
             android:layout_height="@dimen/top_list_spinner_height"
             android:layout_marginStart="@dimen/top_list_spinner_margin"
-            android:layout_marginTop="@dimen/top_list_spinner_margin"
+            android:layout_marginTop="282dp"
             android:layout_marginEnd="@dimen/top_list_spinner_margin"
             android:background="?attr/toolbarColor"
             android:elevation="@dimen/top_list_spinner_elevation"
@@ -33,7 +38,7 @@
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginTop="@dimen/top_list_scrollview_margin_top">
+            android:layout_marginTop="344dp">
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/top_list_recycler_view"
