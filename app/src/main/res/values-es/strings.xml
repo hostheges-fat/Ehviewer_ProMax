@@ -965,7 +965,7 @@
     <string name="wifi_server_send_fail">Error al enviar mensaje: %s</string>
     <string name="wifi_server_receive_message">Mensaje recibido: %s</string>
     <string name="wifi_server_receive_message_unknown">tipo de datos desconocido</string>
-    <string name="wifi_server_opened">Punto de acceso abierto SSID: %1s \n%2s</string>
+    <string name="wifi_server_opened">Punto de acceso abierto SSID: %1$s \n%2$s</string>
     <string name="wifi_server_closed">Punto de acceso cerrado</string>
     <string name="wifi_server_password">Contraseña: %s</string>
     <string name="wifi_server_no_permission">Permisos insuficientes, por favor otorgue permisos</string>
