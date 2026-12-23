@@ -771,7 +771,7 @@ public final class MainActivity extends StageActivity
         mPetalDrawerState.updateProfile(name,mAvatar!=null?mAvatar.getDrawable():null,
             mHeaderBackground!=null?mHeaderBackground.getDrawable():null,
             Settings.getTheme()!=Settings.THEME_LIGHT,Settings.getTheme()==Settings.THEME_BLACK);
-        mPetalDrawerState.setSelectedItem(mNavCheckedItem);
+        mPetalDrawerState.updateSelectedItem(mNavCheckedItem);
     }
     @Override public void onSelect(int id){
         if(mNavView==null)return;
@@ -902,7 +902,7 @@ public final class MainActivity extends StageActivity
 
     public void setNavCheckedItem(@IdRes int resId) {
         mNavCheckedItem = resId;
-        if(mPetalDrawerState!=null)mPetalDrawerState.setSelectedItem(resId);
+        if(mPetalDrawerState!=null)mPetalDrawerState.updateSelectedItem(resId);
         if (mNavView != null) {
             if (resId == 0) {
                 mNavView.setCheckedItem(R.id.nav_stub);
@@ -1021,7 +1021,7 @@ public final class MainActivity extends StageActivity
 
     @Override
     public void onDrawerSlide(View drawerView, float percent) {
-        if(mPetalDrawerState!=null&&drawerView!=mRightDrawer)mPetalDrawerState.setDrawerOpen(percent>0.001f);
+        if(mPetalDrawerState!=null&&drawerView!=mRightDrawer)mPetalDrawerState.updateDrawerOpen(percent>0.001f);
     }
 
     /**
@@ -1034,7 +1034,7 @@ public final class MainActivity extends StageActivity
 
     @Override
     public void onDrawerOpened(View drawerView) {
-        if(mPetalDrawerState!=null&&drawerView!=mRightDrawer){mPetalDrawerState.setDrawerOpen(true);syncPetalDrawerState();}
+        if(mPetalDrawerState!=null&&drawerView!=mRightDrawer){mPetalDrawerState.updateDrawerOpen(true);syncPetalDrawerState();}
         if (limitsCountView != null) {
             limitsCountView.onLoadData(drawerView, true);
         }
@@ -1042,7 +1042,7 @@ public final class MainActivity extends StageActivity
 
     @Override
     public void onDrawerClosed(View drawerView) {
-        if(mPetalDrawerState!=null&&drawerView!=mRightDrawer)mPetalDrawerState.setDrawerOpen(false);
+        if(mPetalDrawerState!=null&&drawerView!=mRightDrawer)mPetalDrawerState.updateDrawerOpen(false);
         if (limitsCountView != null) {
             limitsCountView.hide();
         }
