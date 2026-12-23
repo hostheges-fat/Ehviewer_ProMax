@@ -86,7 +86,7 @@ private val destinations=listOf(
         DrawerHeader(state,actions)
         val index=destinations.indexOfFirst { it.id==state.selectedItem }
         // Match the reference: a 400ms overshooting pop glide for the selected category.
-        val offset by animateDpAsState(index.coerceAtLeast(0) * 48.dp, tween(400, easing = PetalSpring), label = "selected")
+        val offset by animateDpAsState((index.coerceAtLeast(0) * 48).dp, tween(400, easing = PetalSpring), label = "selected")
         Box(Modifier.fillMaxWidth().weight(1f)) {
             if(index>=0) Box(Modifier.fillMaxWidth().padding(horizontal=10.dp).offset(y=offset+10.dp).height(48.dp)
                 .background(Brush.linearGradient(listOf(PetalPalette.Deep,PetalPalette.Primary,PetalPalette.Highlight)),RoundedCornerShape(16.dp)))
