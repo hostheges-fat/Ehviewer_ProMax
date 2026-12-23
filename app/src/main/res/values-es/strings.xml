@@ -359,7 +359,7 @@
     <string name="tag_selector_other_group">Otras</string>
 
     <!-- Download -->
-    <string name="scene_download_title">%s Galerías - %s</string>
+    <string name="scene_download_title">%1$s Galerías - %2$s</string>
     <string name="no_download_info">Las galerías descargadas se mostrarán acá</string>
     <string name="download_state_wait">Esperando</string>
     <string name="download_state_downloading">Descargando</string>
