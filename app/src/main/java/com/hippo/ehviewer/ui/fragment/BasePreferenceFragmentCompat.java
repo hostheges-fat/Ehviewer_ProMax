@@ -10,11 +10,7 @@ import androidx.preference.PreferenceScreen;
 import com.hippo.ehviewer.R;
 import com.hippo.ehviewer.ui.SettingsActivity;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class BasePreferenceFragmentCompat extends PreferenceFragmentCompat {
-    private SettingsActivity settingsActivity;
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
         // Prefer grouped surfaces and whitespace over the stock full-width preference rules.
@@ -40,15 +36,10 @@ public class BasePreferenceFragmentCompat extends PreferenceFragmentCompat {
 
     @Override
     public void onDestroyView() {
-        if (null==getActivity()){
-            return;
+        if (getActivity() instanceof SettingsActivity activity) {
+            activity.setSettingsTitle(R.string.settings);
         }
-        SettingsActivity settingsActivity = (SettingsActivity) getActivity();
-        settingsActivity.setSettingsTitle(R.string.settings);
         super.onDestroyView();
-
     }
-
-
 
 }
