@@ -1,5 +1,13 @@
 # 最新接力检查点 — 2026-12-23（深度工作协议已纳入仓库）
 
+# 当前续接记录 — 2026-12-23（Biometric minSdk 23 兼容版）
+
+- 上次 Forge run `51279047058` 已通过 Kotlin/Java 编译与资源合并，Manifest merger 最终失败，根因是 AndroidX Biometric `1.4.0` 的 AAR 声明 `minSdkVersion 24)，与本项目要求保留的 `minSdk 23` 不兼容。
+- 不提高应用 minSdk，不用 `tools:overrideLibrary` 强行绕过检查，以免破坏 Android 6.0 / API 23 的安装兼容性。
+- 已切换为 `androidx.biometric:biometric:1.4.0-rc01`：官方 1.4.0 发布说明确认 RC 包含 `compileSdk 37` 且 API 28 以下的 FingerprintManager 回调 R8 修复；1.4.0-alpha05 起官方将该库默认 minSdk 调整为 API 23，RC 未记录提高 minSdk 的变更。新版本实际 Manifest 仍待 Forge 验证。
+- 继续保留 `BiometricPrompt` / `BIOMETRIC_STRONG` 及 app lock 图案逻辑。发布构建必须再次验证 minSdk 23 能与 RC AAR 合并。
+- 当前最新产品提交：`9825d38e351807415f7f90dc6a376f1d2e3238db`；尚未生成新 APK。
+
 # 当前续接记录 — 2026-12-23（资源格式兼容修复）
 
 - 最新产品源码提交：`f8f0e4a72b8ca7772d7797325b96c116bd74f121`。
