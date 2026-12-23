@@ -1139,4 +1139,20 @@
     <string name="download_fab_selection_exit">Exit download selection mode</string>
     <string name="download_fab_drag_toggle">Toggle download drag sorting</string>
     <string name="gallery_preview_page_description">Page %1$s preview</string>
+    <string name="settings_header_group_browse">Browse</string>
+
+    <string name="settings_header_group_app">Application</string>
+
+    <string name="settings_header_eh_summary">Site, account and image quota</string>
+
+    <string name="settings_header_read_summary">Page direction, scaling and screen on</string>
+
+    <string name="settings_header_download_summary">Download location and concurrency</string>
+
+    <string name="settings_header_privacy_summary">App lock and recent-screen privacy</string>
+
+    <string name="settings_header_advanced_summary">Network, cache and backup</string>
+
+    <string name="settings_header_about_summary">Version information and support</string>
+
 </resources>
