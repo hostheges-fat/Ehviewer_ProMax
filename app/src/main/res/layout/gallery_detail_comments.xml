@@ -25,7 +25,19 @@
     android:paddingEnd="0dp"
     android:paddingBottom="8dp">
 
-        <TextView
+    <TextView
+        android:id="@+id/comments_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="6dp"
+        android:text="@string/gallery_comments"
+        android:textStyle="bold"
+        android:textSize="14sp"
+        android:textColor="?attr/textColorThemePrimary" />
+
+    <TextView
         android:id="@+id/comments_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
