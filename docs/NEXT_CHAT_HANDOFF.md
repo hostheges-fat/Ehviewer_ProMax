@@ -13,6 +13,14 @@
 - 目标设备：HONOR GT Pro / Android 17；简体中文。
 - 目标版本：包名 `ehviewer.pro.max`，版本名 `2026.12.23.13.00`，versionCode `114`。
 
+## 构建修复记录 — Android 17 API 37.0 SDK 包名
+
+- 首次 Forge Release run `51273521363` 在安装 Android SDK 时停止，尚未执行 Gradle 编译；日志明确显示 `platforms;android-37` 不存在。
+- 核实 Android 17 的实际 SDK 平台包名是 `platforms;android-37.0`，Build Tools 包名仍为 `build-tools;37.0.0`。
+- Forge 的 `.github/workflows/ehviewer-release.yml` 已修正为安装 `android-37.0` 并检查 `android.jar`、`aapt`、`apksigner`；尚待下一次正式签名构建验证。
+- 本次仅修复构建环境包名，不降低 app 的 `compileSdk 37`，也未改业务代码或正式签名材料。
+- 重跑前 source SHA 会因本 handoff 记录而更新；version 114、包名及 Release 签名校验要求保持不变。
+
 ## 当前续接记录 — 2026-12-23（侧栏选中动效对齐）
 
 - 最新源码提交：`4434947255b1905bc6080b5a7649867b73ea2805`。
