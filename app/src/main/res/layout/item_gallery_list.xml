@@ -18,11 +18,12 @@
     style="@style/GalleryCard.Petal"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="2dp">
+    android:layout_margin="6dp">
 
     <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:padding="8dp">
 
         <com.hippo.ehviewer.widget.FixedThumb
             android:id="@+id/thumb"

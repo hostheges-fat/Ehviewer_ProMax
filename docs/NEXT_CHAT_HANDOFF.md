@@ -1,3 +1,23 @@
+# Kotlin first UI milestone — authoritative status (2026-12-23)
+
+> Treat this section as the current handoff. Sections below are historical notes unless their values are re-verified against the live repositories.
+
+- Source repository: `hostheges-fat/Ehviewer_ProMax`
+- Branch: `codex/ehviewerpromax-ui-20261222`
+- Source HEAD at this checkpoint: `4e0a8cefce5bc9bf1c6ff3c396a272c2175115bc` (this handoff-only update will advance it once more; verify live HEAD next session).
+- PR #1: Draft, unmerged. Do not merge without explicit user authorization.
+- Target: `ehviewer.pro.max`, `2026.12.23.13.00`, versionCode `114`; previous accepted APK is 2026.12.23.10.00 / code113 with SHA-256 `d70e9418963494623ef04e459ffc0371d08e3aa4cec121b858cbfdb6c15fc3ad`.
+- Implemented: Compose Porcelain Petal theme, 344dp drawer with real existing navigation handlers, live-data Hero, parallel category sweep, 9s Hero drift, native gallery card refinements, real thumbnail-keyed background accent extraction, detail cover overlay (shimmer/rays/16 stars/rings), 620ms enter and 300ms return shared transitions, and staggered real detail sections.
+- Also restyled shared download/history card geometry and settings category cards; the original native preference controls and business logic remain intact.
+- Current build gate: source push workflow returned `action_required` before any job was created (latest known run 51262475558 was also action_required; verify latest branch run). This is a GitHub owner-approval gate, not a compiler failure.
+- Local runner has JDK 21 and kotlinc, but no Gradle executable, Android SDK, sdkmanager, `ANDROID_HOME` or `ANDROID_SDK_ROOT`; therefore no local Android build is possible.
+- No Kotlin APK, new APK hash, signing verification, new screenshot, physical HONOR GT Pro / Android 17 overwrite installation, or account/data-preservation test has been produced in this milestone. Mark all as **not verified**.
+- Builder repository workflow is aligned to version114 / 13.00 and Android API37. Its pinned source revision remains `c45df7dcd075623737ebea4fc335657bd74e4919` intentionally; do not change the pin before source build, UI/functional acceptance and signing checks.
+- Latest builder workflow verifier was corrected in commit `895357659d64252636852b64160881db14a20376` to expect code114/name13.00.
+- Next actionable step: the repository owner must approve the pending Actions workflow run; once a job actually starts, report Beijing-time ETA, read build logs, repair build errors and rerun. Do not publish a Release before both acceptance red lines pass.
+
+---
+
 # Ehviewer Pro Max — next chat handoff
 
 > Every new session must read the repository-root `AGENTS.md` first, then this handoff, then verify live GitHub state. Do not restart planning or ask the user to repeat known details.
