@@ -24,7 +24,7 @@
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="8dp">
+        android:padding="10dp">
 
 
         <com.hippo.ehviewer.widget.FixedThumbNew
@@ -41,7 +41,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentTop="true"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="14dp"
             android:layout_marginTop="4dp"
             android:layout_marginEnd="8dp"
             android:layout_toEndOf="@id/thumb_new" />
@@ -63,9 +63,9 @@
             android:layout_alignStart="@id/title"
             android:layout_alignBottom="@id/thumb_new"
             android:layout_marginBottom="8dp"
-            android:paddingStart="8dp"
+            android:paddingStart="10dp"
             android:paddingTop="2dp"
-            android:paddingEnd="8dp"
+            android:paddingEnd="10dp"
             android:paddingBottom="2dp"
             android:textAllCaps="true"
             android:textColor="@android:color/white" />
