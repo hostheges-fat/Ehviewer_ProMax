@@ -106,7 +106,9 @@ public class SecurityScene extends SolidScene implements
 
                             @Override
                             public void onAuthenticationFailed() {
-                                fingerprintError(false);
+                                if (mFingerprintIcon != null) {
+                                    fingerprintError(false);
+                                }
                             }
 
                             @Override
@@ -145,6 +147,8 @@ public class SecurityScene extends SolidScene implements
         mSensorManager = null;
         mAccelerometer = null;
         mShakeDetector = null;
+        mBiometricPrompt = null;
+        mBiometricPromptInfo = null;
     }
 
     @Override
@@ -201,6 +205,7 @@ public class SecurityScene extends SolidScene implements
         super.onDestroyView();
 
         mPatternView = null;
+        mFingerprintIcon = null;
     }
 
     @Override
