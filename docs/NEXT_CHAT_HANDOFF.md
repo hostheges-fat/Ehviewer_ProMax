@@ -1,5 +1,13 @@
 # 最新接力检查点 — 2026-12-23（深度工作协议已纳入仓库）
 
+# 当前续接记录 — 2026-12-23（Biometric 1.4.0-alpha05）
+
+- Forge run `51279565525` 已确认 `1.4.0-rc01` AAR 同样声明 minSdk 24，不能用于保留本项目 minSdk 23 的正式包。
+- AndroidX 官方 1.4.0-alpha05 发布记录明确将库默认 minSdk 调整为 API 23；本项目现切换至 `androidx.biometric:biometric:1.4.0-alpha05` 以保留 API 23 安装门槛。
+- 当前 app release `minifyEnabled false`，因此 RC01 专门针对 R8 在 API 28 以下剥除回调的问题不在此变体生效路径；仍须依实际 Forge 构建确认 API 37 编译、Manifest 合并和 APK 安装元数据。
+- 不修改 app 的 minSdk，不使用 `tools:overrideLibrary`。
+- 最新产品源码提交：`fc864abe321d00f0303f147acbfdde161686769c`；还未有该 SHA 的构建结果。
+
 # 当前续接记录 — 2026-12-23（Biometric minSdk 23 兼容版）
 
 - 上次 Forge run `51279047058` 已通过 Kotlin/Java 编译与资源合并，Manifest merger 最终失败，根因是 AndroidX Biometric `1.4.0` 的 AAR 声明 `minSdkVersion 24)，与本项目要求保留的 `minSdk 23` 不兼容。
