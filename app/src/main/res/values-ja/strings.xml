@@ -340,7 +340,7 @@
     <string name="tag_selector_empty_selected">タグが選択されていません</string>
     <string name="tag_selector_other_group">その他</string>
     <!-- Download -->
-    <string name="scene_download_title">%sギャラリー - %s</string>
+    <string name="scene_download_title">%1$sギャラリー - %2$s</string>
     <string name="no_download_info">ダウンロードタスクはここに表示されます</string>
     <string name="download_state_none">一時停止中</string>
     <string name="download_state_wait">待機中</string>
