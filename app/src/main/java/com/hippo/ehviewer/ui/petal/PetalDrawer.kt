@@ -89,8 +89,9 @@ private val destinations=listOf(
         // Match the reference: a 400ms overshooting pop glide for the selected category.
         val offset by animateDpAsState((index.coerceAtLeast(0) * 48).dp, tween(400, easing = PetalSpring), label = "selected")
         val drawerScroll = rememberScrollState()
-        val scrolled by remember {
-            derivedStateOf { with(LocalDensity.current) { drawerScroll.value.toDp() } }
+        val density = LocalDensity.current
+        val scrolled by remember(density, drawerScroll) {
+            derivedStateOf { with(density) { drawerScroll.value.toDp() } }
         }
         Box(Modifier.fillMaxWidth().weight(1f)) {
             if(index>=0) Box(Modifier.fillMaxWidth().padding(horizontal=10.dp).offset(y=offset - scrolled + 10.dp).height(48.dp)
