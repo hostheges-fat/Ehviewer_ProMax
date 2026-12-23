@@ -31,12 +31,12 @@ class PetalDetailEffectsView @JvmOverloads constructor(
     private var centerX = 0f
     private var centerY = 0f
     private var radius = 0f
+    private val density = resources.displayMetrics.density
     private val coverBounds = RectF()
     private val coverPath = Path()
     private val coverCornerRadii = FloatArray(8) {
         if (it == 0 || it == 1 || it == 4 || it == 5) 14f * density else 4f * density
     }
-    private val density = resources.displayMetrics.density
 
     fun playForCover(cover: View) {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
@@ -66,7 +66,10 @@ class PetalDetailEffectsView @JvmOverloads constructor(
         centerY = coverBounds.centerY()
         radius = maxOf(cover.width, cover.height) * 0.72f
         progress = 0f
+        ambientProgress = 0f
+        twinkleProgress = 0f
         visibility = VISIBLE
+        startAmbientEffects()
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 1150L
             interpolator = LinearInterpolator()
