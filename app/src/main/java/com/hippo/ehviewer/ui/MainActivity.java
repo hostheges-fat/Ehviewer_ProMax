@@ -58,6 +58,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
+import androidx.compose.ui.platform.ComposeView;
 
 import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.snackbar.Snackbar;
@@ -74,6 +75,9 @@ import com.hippo.ehviewer.client.EhUrlOpener;
 import com.hippo.ehviewer.client.EhUtils;
 import com.hippo.ehviewer.client.data.ListUrlBuilder;
 import com.hippo.ehviewer.ui.main.UserImageChange;
+import com.hippo.ehviewer.ui.petal.PetalDrawerActions;
+import com.hippo.ehviewer.ui.petal.PetalDrawerHost;
+import com.hippo.ehviewer.ui.petal.PetalDrawerState;
 import com.hippo.ehviewer.ui.scene.AnalyticsScene;
 import com.hippo.ehviewer.ui.scene.BaseScene;
 import com.hippo.ehviewer.ui.scene.sign.CookieSignInScene;
@@ -127,7 +131,8 @@ import okhttp3.Cookie;
 import okhttp3.HttpUrl;
 
 public final class MainActivity extends StageActivity
-        implements NavigationView.OnNavigationItemSelectedListener, ImageChangeCallBack, DrawerLayout.DrawerListener {
+        implements NavigationView.OnNavigationItemSelectedListener, ImageChangeCallBack,
+        DrawerLayout.DrawerListener, PetalDrawerActions {
 
     private static final int PERMISSION_REQUEST_WRITE_EXTERNAL_STORAGE = 0;
 
@@ -157,6 +162,8 @@ public final class MainActivity extends StageActivity
     UserImageChange userImageChange;
 
     private int mNavCheckedItem = 0;
+    @Nullable private PetalDrawerState mPetalDrawerState;
+    @Nullable private PetalDrawerHost mPetalDrawerHost;
 
     GifHandler gifHandler;
 
@@ -168,6 +175,7 @@ public final class MainActivity extends StageActivity
             int mNextFrame = gifHandler.updateFrame(backgroundBit);
             handlerB.sendEmptyMessageDelayed(1, mNextFrame);
             mHeaderBackground.setImageBitmap(backgroundBit);
+            if(mPetalDrawerState!=null&&mPetalDrawerState.getDrawerOpen())syncPetalDrawerState();
         }
     };
 
@@ -402,6 +410,11 @@ public final class MainActivity extends StageActivity
         initUserImage();
         updateProfile();
         mDisplayName = (TextView) ViewUtils.$$(headerLayout, R.id.display_name);
+        ComposeView compose = (ComposeView) ViewUtils.$$(this,R.id.petal_drawer_compose);
+        mPetalDrawerState = new PetalDrawerState();
+        mPetalDrawerHost = new PetalDrawerHost(compose,mPetalDrawerState,this);
+        mNavView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        syncPetalDrawerState();
         TextView mChangeTheme = (TextView) ViewUtils.$$(this, R.id.change_theme);
 
         limitsCountView = (LimitsCountView) ViewUtils.$$(this, R.id.limits_count_view);
@@ -481,6 +494,7 @@ public final class MainActivity extends StageActivity
     @Override
     public void backgroundSourceChange(File file) {
         initBackgroundImageData(file);
+        syncPetalDrawerState();
     }
 
     private String getThemeText() {
@@ -644,6 +658,8 @@ public final class MainActivity extends StageActivity
         mRightDrawer = null;
         mAvatar = null;
         mDisplayName = null;
+        mPetalDrawerHost = null;
+        mPetalDrawerState = null;
     }
 
     @Override
@@ -748,6 +764,22 @@ public final class MainActivity extends StageActivity
         }
     }
 
+    private void syncPetalDrawerState(){
+        if(mPetalDrawerState==null)return;
+        String name=Settings.getDisplayName();
+        if(TextUtils.isEmpty(name))name=getString(R.string.default_display_name);
+        mPetalDrawerState.updateProfile(name,mAvatar!=null?mAvatar.getDrawable():null,
+            mHeaderBackground!=null?mHeaderBackground.getDrawable():null,Settings.getTheme()!=Settings.THEME_LIGHT);
+        mPetalDrawerState.setSelectedItem(mNavCheckedItem);
+    }
+    @Override public void onSelect(int id){
+        if(mNavView==null)return;
+        MenuItem item=mNavView.getMenu().findItem(id);
+        if(item!=null&&!item.isChecked()&&onNavigationItemSelected(item))setNavCheckedItem(id);
+    }
+    @Override public void onAvatarClick(){onAvatarChange();}
+    @Override public void onBackgroundClick(){onBackgroundChange();}
+
     public void updateProfile() {
         if (null != mAvatar) {
             String avatarUrl = Settings.getAvatar();
@@ -773,7 +805,7 @@ public final class MainActivity extends StageActivity
             Toast.makeText(this, displayName, Toast.LENGTH_LONG).show();
             mDisplayName.setText(displayName);
         }
-
+        syncPetalDrawerState();
     }
 
     public void addAboveSnackView(View view) {
@@ -865,6 +897,7 @@ public final class MainActivity extends StageActivity
 
     public void setNavCheckedItem(@IdRes int resId) {
         mNavCheckedItem = resId;
+        if(mPetalDrawerState!=null)mPetalDrawerState.setSelectedItem(resId);
         if (mNavView != null) {
             if (resId == 0) {
                 mNavView.setCheckedItem(R.id.nav_stub);
@@ -975,6 +1008,7 @@ public final class MainActivity extends StageActivity
         if (resultCode == RESULT_OK)
             if ((requestCode == UserImageChange.TAKE_CAMERA || requestCode == UserImageChange.PICK_PHOTO) && userImageChange != null) {
                 userImageChange.saveImageForResult(requestCode, resultCode, data, mAvatar);
+                syncPetalDrawerState();
                 return;
             }
         super.onActivityResult(requestCode, resultCode, data);
@@ -982,7 +1016,7 @@ public final class MainActivity extends StageActivity
 
     @Override
     public void onDrawerSlide(View drawerView, float percent) {
-
+        if(mPetalDrawerState!=null&&drawerView!=mRightDrawer)mPetalDrawerState.setDrawerOpen(percent>0.001f);
     }
 
     /**
@@ -995,6 +1029,7 @@ public final class MainActivity extends StageActivity
 
     @Override
     public void onDrawerOpened(View drawerView) {
+        if(mPetalDrawerState!=null&&drawerView!=mRightDrawer){mPetalDrawerState.setDrawerOpen(true);syncPetalDrawerState();}
         if (limitsCountView != null) {
             limitsCountView.onLoadData(drawerView, true);
         }
@@ -1002,6 +1037,7 @@ public final class MainActivity extends StageActivity
 
     @Override
     public void onDrawerClosed(View drawerView) {
+        if(mPetalDrawerState!=null&&drawerView!=mRightDrawer)mPetalDrawerState.setDrawerOpen(false);
         if (limitsCountView != null) {
             limitsCountView.hide();
         }

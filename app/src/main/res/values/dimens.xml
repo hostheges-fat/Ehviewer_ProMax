@@ -21,6 +21,8 @@
     <dimen name="progress_padding">18dp</dimen>
     <dimen name="single_max_width">260dp</dimen>
     <dimen name="drawer_max_width">280dp</dimen>
+    <dimen name="petal_drawer_max_width">344dp</dimen>
+    <dimen name="petal_hero_height">270dp</dimen>
 
     <!--  Padding  -->
     <dimen name="dialog_padding_top_material">18dp</dimen>

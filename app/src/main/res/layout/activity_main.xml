@@ -35,7 +35,7 @@
             android:layout_height="match_parent"
             android:layout_gravity="left"
             android:background="?android:attr/windowBackground"
-            android:maxWidth="@dimen/drawer_max_width"
+            android:maxWidth="@dimen/petal_drawer_max_width"
             android:orientation="vertical"
             app:insetForeground="@android:color/transparent">
 
@@ -63,6 +63,12 @@
                         app:itemHorizontalPadding="24dp"
                         app:menu="@menu/nav_drawer_main" />
                 </FrameLayout>
+
+                <androidx.compose.ui.platform.ComposeView
+                    android:id="@+id/petal_drawer_compose"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:elevation="2dp" />
 
                 <FrameLayout
                     android:layout_width="match_parent"

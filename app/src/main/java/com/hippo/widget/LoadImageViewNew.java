@@ -66,6 +66,8 @@ public class LoadImageViewNew extends FixedAspectImageView implements Unikery<Im
     private int mRetryType;
     public boolean mFailed;
     private boolean mLoadFromDrawable;
+    public interface OnImageReadyListener { void onImageReady(@NonNull String key, @NonNull Drawable drawable); }
+    @Nullable private OnImageReadyListener mOnImageReadyListener;
 
 
     public LoadImageViewNew(Context context) {
@@ -204,6 +206,7 @@ public class LoadImageViewNew extends FixedAspectImageView implements Unikery<Im
         mClipHeight = Integer.MIN_VALUE;
     }
 
+    public void setOnImageReadyListener(@Nullable OnImageReadyListener listener) { mOnImageReadyListener=listener; }
     public void load() {
         load(mKey, mUrl, true);
     }
@@ -303,6 +306,9 @@ public class LoadImageViewNew extends FixedAspectImageView implements Unikery<Im
         } else {
             setImageDrawable(drawable);
         }
+        OnImageReadyListener listener=mOnImageReadyListener;
+        String key=mKey;
+        if(listener!=null&&key!=null)listener.onImageReady(key,drawable);
         return true;
     }
 

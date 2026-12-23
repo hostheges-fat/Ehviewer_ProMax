@@ -27,6 +27,11 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"/>
 
+    <com.hippo.ehviewer.ui.petal.PetalHomeHeaderView
+        android:id="@+id/petal_hero"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/petal_hero_height" />
+
     <com.hippo.ehviewer.widget.SearchLayout
         android:id="@+id/search_layout"
         android:layout_width="match_parent"

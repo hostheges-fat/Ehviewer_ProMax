@@ -96,6 +96,7 @@ import com.hippo.ehviewer.dao.QuickSearch;
 import com.hippo.ehviewer.download.DownloadManager;
 import com.hippo.ehviewer.event.SomethingNeedRefresh;
 import com.hippo.ehviewer.ui.CommonOperations;
+import com.hippo.ehviewer.ui.petal.PetalHomeHeaderView;
 import com.hippo.ehviewer.ui.GalleryActivity;
 import com.hippo.ehviewer.ui.MainActivity;
 import com.hippo.ehviewer.ui.TagSelectorActivity;
@@ -193,6 +194,10 @@ public final class GalleryListScene extends BaseScene
      ---------------*/
     @Nullable
     private EasyRecyclerView mRecyclerView;
+    @Nullable private PetalHomeHeaderView mPetalHero;
+    @Nullable private RecyclerView.OnScrollListener mHeroScrollListener;
+    private int mHeroHeightPx;
+    private int mHeroOffsetPx;
     @Nullable
     private SearchLayout mSearchLayout;
     @Nullable
@@ -331,6 +336,7 @@ public final class GalleryListScene extends BaseScene
     public void onNewArguments(@NonNull Bundle args) {
         handleArgs(args);
         onUpdateUrlBuilder();
+        resetPetalHero();
         if (null != mHelper) {
             mHelper.refresh();
         }
@@ -624,7 +630,19 @@ public final class GalleryListScene extends BaseScene
         }
         setNavCheckedItem(checkedItemId);
         mNavCheckedId = checkedItemId;
+        updatePetalHero(true);
     }
+
+    private void updatePetalHero(boolean clearSubtitle){
+        if(mPetalHero==null||mUrlBuilder==null)return;
+        Resources resources=getResources2();if(resources==null)return;
+        String title=getSuitableTitleForUrlBuilder(resources,mUrlBuilder,false);
+        if(TextUtils.isEmpty(title))title=resources.getString(R.string.search);
+        GalleryInfo featured=clearSubtitle||mHelper==null?null:mHelper.getDataAtEx(0);
+        mPetalHero.updateHeader(title,featured==null?"":EhUtils.getSuitableTitle(featured),
+                Settings.getTheme()!=Settings.THEME_LIGHT,clearSubtitle);
+    }
+    private void resetPetalHero(){mHeroOffsetPx=0;if(mPetalHero!=null)mPetalHero.setTranslationY(0f);}
 
     @NonNull
     @Override
@@ -641,6 +659,7 @@ public final class GalleryListScene extends BaseScene
         mShowActionFab = true;
 
         View mainLayout = ViewUtils.$$(view, R.id.main_layout);
+        mPetalHero=(PetalHomeHeaderView)ViewUtils.$$(mainLayout,R.id.petal_hero);
         ContentLayout contentLayout = (ContentLayout) ViewUtils.$$(mainLayout, R.id.content_layout);
         mRecyclerView = contentLayout.getRecyclerView();
         FastScroller fastScroller = contentLayout.getFastScroller();
@@ -664,9 +683,14 @@ public final class GalleryListScene extends BaseScene
         contentLayout.setHelper(mHelper);
         contentLayout.getFastScroller().setOnDragHandlerListener(this);
 
-        mAdapter = new GalleryListAdapter(inflater, resources,
-                mRecyclerView, Settings.getListMode());
-
+        mAdapter = new GalleryListAdapter(inflater, resources,mRecyclerView,Settings.getListMode());
+        mHeroHeightPx=resources.getDimensionPixelOffset(R.dimen.petal_hero_height);
+        mAdapter.setExtraTopInset(Math.max(0,mHeroHeightPx-paddingTopSB));
+        mAdapter.setCoverAccentListener((gid,color)->{
+            if(mPetalHero==null||mHelper==null)return;
+            GalleryInfo first=mHelper.getDataAtEx(0);
+            if(first!=null&&first.gid==gid)mPetalHero.setAccentColor(color);
+        });
         mAdapter.setThumbItemClickListener(this::onThumbItemClick);
         mRecyclerView.setSelector(Ripple.generateRippleDrawable(context, !AttrResources.getAttrBoolean(context, androidx.appcompat.R.attr.isLightTheme), new ColorDrawable(Color.TRANSPARENT)));
         mRecyclerView.setDrawSelectorOnTop(true);
@@ -675,9 +699,17 @@ public final class GalleryListScene extends BaseScene
         mRecyclerView.setOnItemLongClickListener(this);
         assert mOnScrollListener != null;
         mRecyclerView.addOnScrollListener(mOnScrollListener);
-//        mRecyclerView.setOnGenericMotionListener(this::onGenericMotion);
-        fastScroller.setPadding(fastScroller.getPaddingLeft(), fastScroller.getPaddingTop() + paddingTopSB,
-                fastScroller.getPaddingRight(), fastScroller.getPaddingBottom());
+        mHeroScrollListener=new RecyclerView.OnScrollListener(){
+            @Override public void onScrolled(@NonNull RecyclerView rv,int dx,int dy){
+                if(mPetalHero==null||mHeroHeightPx<=0)return;
+                mHeroOffsetPx=Math.max(0,Math.min(mHeroHeightPx,mHeroOffsetPx+dy));
+                mPetalHero.setTranslationY(-mHeroOffsetPx);
+            }
+        };
+        mRecyclerView.addOnScrollListener(mHeroScrollListener);
+        int heroInset=Math.max(0,mHeroHeightPx-paddingTopSB);
+        fastScroller.setPadding(fastScroller.getPaddingLeft(),fastScroller.getPaddingTop()+paddingTopSB+heroInset,
+                fastScroller.getPaddingRight(),fastScroller.getPaddingBottom());
 
         refreshLayout.setHeaderTranslationY(paddingTopSB);
 
@@ -710,6 +742,8 @@ public final class GalleryListScene extends BaseScene
 
         // Update list url builder
         onUpdateUrlBuilder();
+        updatePetalHero(false);
+        resetPetalHero();
 
         // Restore state
         int newState = mState;
@@ -932,9 +966,12 @@ public final class GalleryListScene extends BaseScene
             }
         }
         if (null != mRecyclerView) {
+            if(mHeroScrollListener!=null)mRecyclerView.removeOnScrollListener(mHeroScrollListener);
             mRecyclerView.stopScroll();
             mRecyclerView = null;
         }
+        if(mAdapter!=null)mAdapter.setCoverAccentListener(null);
+        mPetalHero=null;mHeroScrollListener=null;mHeroHeightPx=0;mHeroOffsetPx=0;
         if (null != mFabLayout) {
             removeAboveSnackView(mFabLayout);
             mFabLayout = null;
@@ -2147,23 +2184,20 @@ public final class GalleryListScene extends BaseScene
         @SuppressLint("NotifyDataSetChanged")
         @Override
         protected void notifyDataSetChanged() {
-            if (null != mAdapter) {
-                mAdapter.notifyDataSetChanged();
-            }
+            if(mAdapter!=null)mAdapter.notifyDataSetChanged();
+            updatePetalHero(false);
         }
 
         @Override
         protected void notifyItemRangeRemoved(int positionStart, int itemCount) {
-            if (null != mAdapter) {
-                mAdapter.notifyItemRangeRemoved(positionStart, itemCount);
-            }
+            if(mAdapter!=null)mAdapter.notifyItemRangeRemoved(positionStart,itemCount);
+            if(positionStart==0)updatePetalHero(false);
         }
 
         @Override
         protected void notifyItemRangeInserted(int positionStart, int itemCount) {
-            if (null != mAdapter) {
-                mAdapter.notifyItemRangeInserted(positionStart, itemCount);
-            }
+            if(mAdapter!=null)mAdapter.notifyItemRangeInserted(positionStart,itemCount);
+            if(positionStart==0)updatePetalHero(false);
         }
 
         @Override

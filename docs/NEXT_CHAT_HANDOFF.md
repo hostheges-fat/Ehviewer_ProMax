@@ -2,6 +2,14 @@
 
 > Every new session must read the repository-root `AGENTS.md` first, then this handoff, then verify live GitHub state. Do not restart planning or ask the user to repeat known details.
 
+## Current Kotlin milestone
+
+- Intended versionName: `2026.12.23.13.00`; versionCode: `114`; applicationId remains `ehviewer.pro.max`.
+- Compose is the new presentation layer only. Native scenes, adapters, cache, requests, sign-in, cookies, database and reader remain the data/behavior source of truth.
+- Do not merge PR #1: it remains Draft until visual, functional and device acceptance.
+- Fixed release signing identity and previous signed APK baseline must remain unchanged.
+- This Kotlin milestone is partial: detail shared-element animation, settings/download/other scene restyling, full regressions and on-device overwrite acceptance remain open.
+
 ## Current repository state
 
 - Repository: `hostheges-fat/Ehviewer_ProMax`
@@ -14,8 +22,8 @@
 
 - Personal-use app for HONOR GT Pro, Android 17, Simplified Chinese.
 - `applicationId`: `ehviewer.pro.max`
-- `versionName`: `2026.12.22.3.00`
-- `versionCode`: `112`
+- Current intended versionName: `2026.12.23.13.00`
+- Current intended versionCode: `114`
 - Source namespace stays `com.hippo.ehviewer`.
 - Preserve the existing real login/cookie, EH/EX source, gallery/search, detail, reader, downloads, favorites, history, database, settings, DNS/Hosts/DoH/proxy/TLS and file/permission flows.
 
@@ -369,3 +377,12 @@
 - The new build preserves applicationId and the owner's fixed signing identity and increases versionCode from 112 to 113. This makes it an in-place update candidate; no login, cookie, database, networking or account-state implementation was changed. The new APK has not been installed over the existing HONOR GT Pro installation in this session, so actual post-update account-state retention remains untested here.
 - User confirmed the prior version was accepted on HONOR GT Pro / Android 17. Do not claim that the new version's post-update device acceptance has occurred.
 - PR #1 remains open/Draft and unmerged.
+
+
+## Implementation notes — Kotlin UI migration
+
+- Compose Hero is fed by the live ListUrlBuilder and GalleryInfo helper; list data, pagination, sorting, filters and image loading remain on the original adapter.
+- Compose drawer uses the existing menu IDs and invokes the original MainActivity menu callback. Native limits/quota and theme footer are retained.
+- Cover accent sampling is performed on an executor from the existing thumbnail image callback and cached by image key. Only the decorative Hero highlight changes.
+- Kotlin, AGP and Gradle versions remain pinned; compileSdk is moved to API 37. targetSdk remains 30 to avoid changing permission/runtime behavior in this visual milestone.
+- No claim of final build, device install or business regression until a matching CI artifact and physical HONOR GT Pro test are verified.

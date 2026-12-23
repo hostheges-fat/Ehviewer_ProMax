@@ -23,6 +23,14 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Install Android SDK 37
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" "platforms;android-37" "build-tools;37.0.0"
+
       # Reveal names only. Never print or export any secret values.
       - name: Inspect configured signing entry names
         env:
@@ -83,8 +91,8 @@ jobs:
           BADGING="$("$AAPT" dump badging "$APK")"
           printf '%s\n' "$BADGING" | head -n 1
           printf '%s\n' "$BADGING" | grep -F "package: name='ehviewer.pro.max'"
-          printf '%s\n' "$BADGING" | grep -F "versionCode='112'"
-          printf '%s\n' "$BADGING" | grep -F "versionName='2026.12.22.3.00'"
+          printf '%s\n' "$BADGING" | grep -F "versionCode='114'"
+          printf '%s\n' "$BADGING" | grep -F "versionName='2026.12.23.13.00'"
           if printf '%s\n' "$BADGING" | grep -q '^application-debuggable$'; then
             echo "Release APK is marked debuggable."
             exit 1

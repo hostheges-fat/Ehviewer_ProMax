@@ -16,7 +16,11 @@
 
 package com.hippo.ehviewer.ui.scene.gallery.list;
 
+import android.animation.ValueAnimator;
 import android.content.res.Resources;
+import android.graphics.drawable.BitmapDrawable;
+import android.os.Build;
+import android.view.animation.PathInterpolator;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -52,7 +56,11 @@ import com.hippo.lib.yorozuya.ViewUtils;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
+import com.hippo.ehviewer.ui.petal.PetalClipper;
+import com.hippo.ehviewer.ui.petal.PetalCoverAccentExtractor;
 
 import com.hippo.ehviewer.spider.SpiderQueen;
 
@@ -80,6 +88,10 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
     private int mType = TYPE_INVALID;
     private boolean mShowFavourite;
     private OnThumbItemClickListener myOnThumbItemClickListener;
+    private OnCoverAccentListener mAccentListener;
+    private int mHeroInset;
+    private final Set<Long> mAnimatedGids=new HashSet<>();
+    private static final PathInterpolator ENTRY=new PathInterpolator(.2f,1.35f,.4f,1f);
 
     private DownloadManager mDownloadManager;
 
@@ -112,9 +124,21 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
     }
 
     private void adjustPadding() {
-        RecyclerView recyclerView = mRecyclerView;
-        recyclerView.setPadding(recyclerView.getPaddingLeft(), recyclerView.getPaddingTop() + mPaddingTopSB,
-                recyclerView.getPaddingRight(), recyclerView.getPaddingBottom());
+        RecyclerView rv=mRecyclerView;
+        rv.setPadding(rv.getPaddingLeft(),rv.getPaddingTop()+mPaddingTopSB+mHeroInset,rv.getPaddingRight(),rv.getPaddingBottom());
+    }
+    public void setExtraTopInset(int px){
+        int next=Math.max(0,px),delta=next-mHeroInset;mHeroInset=next;
+        if(delta!=0)mRecyclerView.setPadding(mRecyclerView.getPaddingLeft(),Math.max(0,mRecyclerView.getPaddingTop()+delta),mRecyclerView.getPaddingRight(),mRecyclerView.getPaddingBottom());
+    }
+    public interface OnCoverAccentListener{void onCoverAccent(long gid,int color);}
+    public void setCoverAccentListener(@Nullable OnCoverAccentListener listener){mAccentListener=listener;}
+    private void animateEntry(View v,long gid,int position){
+        boolean enabled=Build.VERSION.SDK_INT<26||ValueAnimator.areAnimatorsEnabled();v.animate().cancel();
+        if(!enabled||!mAnimatedGids.add(gid)){v.setAlpha(1f);v.setTranslationY(0f);return;}
+        if(mAnimatedGids.size()>4096){mAnimatedGids.clear();mAnimatedGids.add(gid);}
+        v.setAlpha(0f);v.setTranslationY(28f*mResources.getDisplayMetrics().density);
+        v.animate().alpha(1f).translationY(0f).setStartDelay(Math.min(position,6)*55L).setDuration(450L).setInterpolator(ENTRY).start();
     }
 
     public int getType() {
@@ -184,8 +208,9 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
                 break;
         }
 
-        GalleryAdapterNew.GalleryHolder holder = new GalleryAdapterNew.GalleryHolder(mInflater.inflate(layoutId, parent, false), myOnThumbItemClickListener, viewType);
-
+        GalleryAdapterNew.GalleryHolder holder = new GalleryAdapterNew.GalleryHolder(mInflater.inflate(layoutId,parent,false),myOnThumbItemClickListener,viewType);
+        PetalClipper.apply(holder.itemView,20f,6f,20f,6f);
+        PetalClipper.apply(holder.thumb,14f,4f,14f,4f);
         if (viewType == TYPE_LIST) {
             ViewGroup.LayoutParams lp = holder.thumb.getLayoutParams();
             lp.width = mListThumbWidth;
@@ -209,10 +234,9 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
     @Override
     public void onBindViewHolder(GalleryAdapterNew.GalleryHolder holder, int position) {
         GalleryInfo gi = getDataAt(position);
-        if (null == gi) {
-            return;
-        }
-
+        if(gi==null)return;
+        holder.boundGid=gi.gid;
+        animateEntry(holder.itemView,gi.gid,position);
         switch (mType) {
             default:
             case TYPE_LIST: {
@@ -304,6 +328,7 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
         public final TextView simpleLanguage;
         public final ImageView favourite;
         public final ImageView downloaded;
+        private long boundGid;
 
         public GalleryHolder(View itemView, final OnThumbItemClickListener onThumbItemClickListener, int mType) {
             super(itemView);
@@ -317,6 +342,15 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
             simpleLanguage = itemView.findViewById(R.id.simple_language);
             favourite = itemView.findViewById(R.id.favourited);
             downloaded = itemView.findViewById(R.id.downloaded);
+            thumb.setOnImageReadyListener((key,drawable)->{
+                long gid=boundGid;
+                if(gid<=0||!EhCacheKeyFactory.getThumbKey(gid).equals(key)||!(drawable instanceof BitmapDrawable))return;
+                PetalCoverAccentExtractor.request(key,((BitmapDrawable)drawable).getBitmap(),executor,handler,(imageKey,color)->{
+                    if(boundGid!=gid||!EhCacheKeyFactory.getThumbKey(gid).equals(imageKey))return;
+                    OnCoverAccentListener listener=mAccentListener;
+                    if(listener!=null)listener.onCoverAccent(gid,color);
+                });
+            });
             if (mType == 0) {
                 thumb.setOnClickListener(v -> {
                     if (onThumbItemClickListener != null) {

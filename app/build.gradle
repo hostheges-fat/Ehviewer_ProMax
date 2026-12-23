@@ -1,5 +1,6 @@
 apply plugin: 'com.android.application'
 apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "org.jetbrains.kotlin.plugin.compose"
 apply plugin: "org.jetbrains.kotlin.plugin.parcelize"
 apply plugin: "org.jetbrains.kotlin.kapt"
 apply plugin: "com.jaredsburrows.license"
@@ -24,7 +25,7 @@ if (file('google-services.json').exists()) {
 android {
     namespace 'com.hippo.ehviewer'
     testNamespace 'com.hippo.ehviewer.debug'
-    compileSdk 35
+    compileSdk 37
 //    buildToolsVersion "30.0.3"
 //    ndkVersion '26.1.10909125'
 
@@ -55,8 +56,8 @@ android {
         minSdkVersion 23
         //noinspection ExpiredTargetSdkVersion
         targetSdkVersion 30
-        versionCode 113
-        versionName "2026.12.23.10.00"
+        versionCode 114
+        versionName "2026.12.23.13.00"
         vectorDrawables.useSupportLibrary = true
         resourceConfigurations += ['zh', 'zh-rCN', 'zh-rHK', 'zh-rTW', 'es', 'ja', 'ko', 'fr', 'de', 'th']
         testOptions.unitTests.includeAndroidResources = true
@@ -117,6 +118,7 @@ android {
     buildFeatures {
         viewBinding true
         buildConfig = true
+        compose true
     }
 
 }
@@ -126,6 +128,15 @@ android {
 //}
 
 dependencies {
+    // Compose is a presentation-only layer; existing Java/XML scenes remain authoritative.
+    implementation platform('androidx.compose:compose-bom:2026.09.00')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.animation:animation'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+
 //    测试工具
 //    debugCompileOnly 'com.gu.android:toolargetool:0.3.0'
 
