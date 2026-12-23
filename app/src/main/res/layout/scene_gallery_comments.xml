@@ -30,12 +30,20 @@
 
     <TextView
         android:id="@+id/tip"
-        android:layout_width="228dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:gravity="center_horizontal"
-        android:drawablePadding="8dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:padding="24dp"
+        android:background="@drawable/bg_comment_empty"
+        android:gravity="center"
+        android:drawablePadding="12dp"
+        android:drawableTint="?attr/colorAccent"
         android:text="@string/no_one_comments_gallery"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="15sp"
+        android:lineSpacingExtra="3dp"
         style="@style/TextAppearance.AppCompat.Medium"/>
 
     <com.hippo.reveal.RevealLinearLayout
