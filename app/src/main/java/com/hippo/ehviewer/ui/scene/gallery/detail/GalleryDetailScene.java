@@ -586,7 +586,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         mUploader = (TextView) ViewUtils.$$(mHeader, R.id.uploader);
         mCategory = (TextView) ViewUtils.$$(mHeader, R.id.category);
         mOtherActions = (ImageView) ViewUtils.$$(mHeader, R.id.other_actions);
-        mActionGroup = (ViewGroup) ViewUtils.$$(mHeader, R.id.action_card);
+        mActionGroup = (ViewGroup) ViewUtils.$(belowHeader, R.id.action_card);
         mDownload = (TextView) ViewUtils.$$(mActionGroup, R.id.download);
         mHaveNewVersion = (TextView) ViewUtils.$$(mHeader, R.id.new_version);
         mArchiverDownloadProgress = (ArchiverDownloadProgress) ViewUtils.$$(mHeader, R.id.archiver_download_progress);
@@ -2032,7 +2032,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
             if (effects != null) effects.playForCover(mThumb);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ValueAnimator.areAnimatorsEnabled()) return;
 
-            View[] sections = new View[]{mInfo, mActions, mTags, mComments, mPreviews};
+            View[] sections = new View[]{mActionGroup, mInfo, mActions, mTags, mPreviews, mComments};
             float offset = 28f * getResources().getDisplayMetrics().density;
             playPetalTitleEntrance();
             playPetalMetadataEntrance();
