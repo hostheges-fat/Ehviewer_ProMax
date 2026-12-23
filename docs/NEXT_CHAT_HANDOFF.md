@@ -1,5 +1,16 @@
 # 最新接力检查点 — 2026-12-23（深度工作协议已纳入仓库）
 
+# 当前续接记录 — 2026-12-23（Biometric 1.4.0 稳定版与 API 37 兼容）
+
+- 最新源码提交：`66cb5f9c973c772e3030a61e665d70d2a2e182b2`。
+- Android API 37 编译已确认移除了 `android.hardware.fingerprint.FingerprintManager`；原安全页平台 API 已迁移为 AndroidX `BiometricManager` / `BiometricPrompt`，继续保留图案锁、原指纹启用偏好键、解锁成功后的原 Scene 流程。
+- 生物识别检测与提示现在使用相同的 `BIOMETRIC_STRONG` 门槛；认证取消不会误显示不可恢复错误。提示的英文与简体中文副标题已补齐，Scene 暂停/销毁会取消提示并清理引用。
+- Android 官方于 2026-12-15 发布 AndroidX Biometric 1.4.0，并明确经典 BiometricPrompt 实现继续兼容。项目原依赖 `1.2.0-alpha01` 太旧，已更新至稳定 `1.4.0`，以跟进最新系统的安全提示兼容实现。
+- Forge run `51277242241` 使用先前源码 SHA `af819368229015bcbb87347e742872cce609ab73`，此前状态为 queued；该 SHA 尚使用 Biometric 1.2.0-alpha01。最新依赖 1.4.0 已提交在本节 SHA，必须由后续 Forge Release 编译验证。
+- 最新目标仍为 `ehviewer.pro.max` / `2026.12.23.13.00` / versionCode 114；签名密钥、期望证书指纹、Release 变体和旧版 113 APK 均不变。
+- 此 checkpoint 没有 APK 成品或编译通过结论；必须继续 Release 构建、读取 Kotlin/Java/R8/资源错误并修复，直至元数据、签名、哈希与 artifact 全部验证。
+- PR #1 继续保持 open / Draft / unmerged。
+
 # 当前续接记录 — 2026-12-23（瓷白花笺继续开发）
 
 - 当前源码工作分支：`codex/ehviewerpromax-ui-20261222`；本节写入前最新源码提交：`7fad0f3d575fd223de433e2ce0f38946bfe094ed`。
