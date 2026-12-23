@@ -115,7 +115,9 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
 
         View calculator = inflater.inflate(R.layout.item_gallery_list_thumb_height, null);
         ViewUtils.measureView(calculator, 1024, ViewGroup.LayoutParams.WRAP_CONTENT);
-        mListThumbHeight = calculator.getMeasuredHeight();
+        mListThumbHeight = Math.max(
+                calculator.getMeasuredHeight(),
+                resources.getDimensionPixelSize(R.dimen.petal_gallery_thumb_height));
         mListThumbWidth = mListThumbHeight * 2 / 3;
 
         setType(type);

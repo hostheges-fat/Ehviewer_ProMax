@@ -1985,30 +1985,30 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         if (mPetalDetailMotionStarted || mThumb == null) return;
         mPetalDetailMotionStarted = true;
         PetalDetailEffectsView effects = mPetalDetailEffects;
-        if (effects != null) {
-            effects.post(() -> {
-                if (mPetalDetailEffects == effects && mThumb != null) effects.playForCover(mThumb);
-            });
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ValueAnimator.areAnimatorsEnabled()) return;
+        View animationHost = effects != null ? effects : mThumb;
+        animationHost.post(() -> {
+            if (mThumb == null || (effects != null && mPetalDetailEffects != effects)) return;
+            if (effects != null) effects.playForCover(mThumb);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ValueAnimator.areAnimatorsEnabled()) return;
 
-        View[] sections = new View[]{mInfo, mActions, mTags, mComments, mPreviews};
-        float offset = 16f * getResources().getDisplayMetrics().density;
-        long delay = 0L;
-        for (View section : sections) {
-            if (section == null || section.getVisibility() != View.VISIBLE) continue;
-            section.animate().cancel();
-            section.setAlpha(0f);
-            section.setTranslationY(offset);
-            section.animate()
-                    .alpha(1f)
-                    .translationY(0f)
-                    .setStartDelay(delay)
-                    .setDuration(450L)
-                    .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f))
-                    .start();
-            delay += 60L;
-        }
+            View[] sections = new View[]{mInfo, mActions, mTags, mComments, mPreviews};
+            float offset = 16f * getResources().getDisplayMetrics().density;
+            long delay = 0L;
+            for (View section : sections) {
+                if (section == null || section.getVisibility() != View.VISIBLE) continue;
+                section.animate().cancel();
+                section.setAlpha(0f);
+                section.setTranslationY(offset);
+                section.animate()
+                        .alpha(1f)
+                        .translationY(0f)
+                        .setStartDelay(delay)
+                        .setDuration(450L)
+                        .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f))
+                        .start();
+                delay += 60L;
+            }
+        });
     }
 
     private void onModifyFavoritesSuccess(boolean addOrRemove) {

@@ -23,6 +23,7 @@
     <dimen name="drawer_max_width">280dp</dimen>
     <dimen name="petal_drawer_max_width">344dp</dimen>
     <dimen name="petal_hero_height">270dp</dimen>
+    <dimen name="petal_gallery_thumb_height">138dp</dimen>
 
     <!--  Padding  -->
     <dimen name="dialog_padding_top_material">18dp</dimen>
@@ -45,9 +46,9 @@
     <dimen name="gallery_list_thumb_height">120dp</dimen>
     <dimen name="gallery_list_thumb_width">80dp</dimen>
     <!-- 4dp - 4dp, 4dp for card padding -->
-    <dimen name="gallery_list_interval">0dp</dimen>
+    <dimen name="gallery_list_interval">8dp</dimen>
     <!-- 8dp - 4dp, 4dp for card padding -->
-    <dimen name="gallery_list_margin_h">4dp</dimen>
+    <dimen name="gallery_list_margin_h">8dp</dimen>
     <!-- 8dp - 4dp, 4dp for card padding -->
     <dimen name="gallery_list_margin_v">4dp</dimen>
 

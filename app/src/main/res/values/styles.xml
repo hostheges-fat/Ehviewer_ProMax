@@ -227,9 +227,9 @@
     </style>
 
     <style name="GalleryCard.Petal" parent="CardView.Reactive">
-        <item name="cardCornerRadius">14dp</item>
-        <item name="cardElevation">1dp</item>
-        <item name="cardMaxElevation">2dp</item>
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">4dp</item>
+        <item name="cardMaxElevation">6dp</item>
     </style>
 
     <style name="GalleryActionCard.Petal" parent="CardView.Reactive">
