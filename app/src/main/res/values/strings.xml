@@ -1155,4 +1155,6 @@
 
     <string name="settings_header_about_summary">Version information and support</string>
 
+    <string name="detail_comments_title">Comments</string>
+
 </resources>
