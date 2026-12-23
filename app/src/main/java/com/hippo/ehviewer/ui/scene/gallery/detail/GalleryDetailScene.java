@@ -1198,9 +1198,9 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
             return;
         }
 
-        int existingPreviewCount = Math.max(0, mComments.getChildCount() - 1);
+        int existingPreviewCount = Math.max(0, mComments.getChildCount() - 2);
         if (existingPreviewCount > 0) {
-            mComments.removeViews(0, existingPreviewCount);
+            mComments.removeViews(1, existingPreviewCount);
         }
 
         final int maxShowCount = 2;
@@ -1217,13 +1217,12 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         for (int i = 0; i < length; i++) {
             GalleryComment comment = comments[i];
             View v = inflater.inflate(R.layout.item_gallery_comment, mComments, false);
-            mComments.addView(v, i);
+            mComments.addView(v, i + 1);
             TextView user = v.findViewById(R.id.user);
             user.setText(comment.user);
             TextView time = v.findViewById(R.id.time);
             time.setText(ReadableTime.getTimeAgo(comment.time));
             ObservedTextView c = v.findViewById(R.id.comment);
-            c.setMaxLines(5);
             c.setText(Html.fromHtml(comment.comment,
                     new URLImageGetter(c, EhApplication.getConaco(context)), null));
         }
