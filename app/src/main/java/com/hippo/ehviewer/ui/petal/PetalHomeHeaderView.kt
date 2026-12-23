@@ -2,9 +2,11 @@ package com.hippo.ehviewer.ui.petal
 
 import android.content.Context
 import android.util.AttributeSet
+import android.widget.FrameLayout
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -36,15 +38,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-class PetalHomeHeaderView @JvmOverloads constructor(c:Context,a:AttributeSet?=null):ComposeView(c,a) {
+class PetalHomeHeaderView @JvmOverloads constructor(c:Context,a:AttributeSet?=null):FrameLayout(c,a) {
     private val title=mutableStateOf(c.getString(com.hippo.ehviewer.R.string.app_name))
     private val subtitle=mutableStateOf("")
     private val dark=mutableStateOf(false)
     private val accent=mutableIntStateOf(PetalPalette.Highlight.toArgb())
     private val sweepKey=mutableIntStateOf(0)
+    private val composeView=ComposeView(c)
+
     init {
-        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        setContent { PetalTheme(dark.value){ Hero(title.value,subtitle.value,Color(accent.intValue),sweepKey.intValue) } }
+        composeView.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        addView(composeView, FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        composeView.setContent {
+            PetalTheme(dark.value) {
+                Hero(title.value,subtitle.value,Color(accent.intValue),sweepKey.intValue)
+            }
+        }
     }
     fun updateHeader(t:String,sub:String?,isDark:Boolean,resetAccent:Boolean) {
         if(title.value.isNotEmpty()&&title.value!=t) sweepKey.intValue++
