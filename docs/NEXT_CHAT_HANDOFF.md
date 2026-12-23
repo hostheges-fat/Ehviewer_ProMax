@@ -356,3 +356,16 @@
 - The runner workflow is active and accepts workflow_dispatch with a required full source SHA. The connector can read GitHub Actions state but has no workflow-dispatch write action. A push made through the connected GitHub file API updated the pin but did not create a runner workflow run. Do not report that a Release build has started.
 - The source PR check for commit 8d4c0be4d7d0e19f432cb7fc2e1a78194d1ce5ba is action_required with zero jobs; this is not a Release build. PR #1 remains Draft and unmerged.
 - The one remaining external action is to manually dispatch the active runner workflow for source SHA c45df7dcd075623737ebea4fc335657bd74e4919 in GitHub Actions. Once a run exists, inspect the actual Gradle task, signing verification, artifact, and new APK metadata before proceeding.
+
+## Signed Release 2026.12.23.10.00 — 2026-12-23
+
+- Final app code/source SHA: c45df7dcd075623737ebea4fc335657bd74e4919. The later source-branch commits only update handoff documentation; runner pin remains intentionally fixed to this exact app source SHA.
+- Runner verifier fix commit: 38e2a36a3fa187be7aeb4e50f5a6ed4df6447408. The verifier now checks package ehviewer.pro.max, versionCode 113 and versionName 2026.12.23.10.00, and writes matching provenance.
+- Runner pin commit: 3621c5933c8c8202b54cbcde3ca21ddc8a2b7341; it points to app source SHA c45df7dcd075623737ebea4fc335657bd74e4919.
+- Successful signed Release run: https://github.com/hostheges-fat/Ginnungagap-Forge/actions/runs/51240147074. Run conclusion success; actual task :app:assembleAppReleaseRelease succeeded; metadata checks, debuggable=false check, apksigner verification against the owner's pinned certificate, provenance generation and artifact upload all succeeded.
+- Verified APK: app-appRelease-release.apk; package ehviewer.pro.max; versionName 2026.12.23.10.00; versionCode 113; stable signing identity verified. APK SHA-256: d70e9418963494623ef04e459ffc0371d08e3aa4cec121b858cbfdb6c15fc3ad.
+- Artifact: 17623772955, Ehviewer-Pro-Max-Release-c45df7dcd075623737ebea4fc335657bd74e4919, 17,349,402 bytes, expires 2026-12-26 03:48:49Z. Artifact ZIP digest: 0311c99d189c65600d3a5b2954deb527ffd6cb938224986dd28734ca34eb7cc0. It was downloaded and the extracted APK SHA-256 was independently recomputed; it matches provenance and Actions output.
+- Earlier runs 51239471330 and 51239642942 also compiled the Release successfully but failed only because their workflow revisions still expected the previous version 112 / 2026.12.22.3.00. The verifier and provenance checks were corrected before the final successful run; do not treat either earlier run as a deliverable.
+- The new build preserves applicationId and the owner's fixed signing identity and increases versionCode from 112 to 113. This makes it an in-place update candidate; no login, cookie, database, networking or account-state implementation was changed. The new APK has not been installed over the existing HONOR GT Pro installation in this session, so actual post-update account-state retention remains untested here.
+- User confirmed the prior version was accepted on HONOR GT Pro / Android 17. Do not claim that the new version's post-update device acceptance has occurred.
+- PR #1 remains open/Draft and unmerged.
