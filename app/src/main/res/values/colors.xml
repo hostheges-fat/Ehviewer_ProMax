@@ -102,16 +102,16 @@
     <color name="icon_color_black">@color/grey_100</color>
 
     <color name="red_500">#fff44336</color>
-    <color name="teal_500">#ff009688</color>
-    <color name="teal_700">#ff00796b</color>
+    <color name="teal_500">@color/petal_primary</color>
+    <color name="teal_700">@color/petal_deep</color>
     <color name="purple_500">#ff9c27b0</color>
     <color name="purple_a200">#ffe040fb</color>
     <color name="purple_a400">#ffd500f9</color>
     <color name="purple_a700">#ffaa00ff</color>
     <color name="cyan_600">#ff00acc1</color>
     <color name="blue_FA">#ff58ACFA</color>
-    <color name="light_green_600">#ff7cb342</color>
-    <color name="deep_green_600">#ff31B404</color>
+    <color name="light_green_600">@color/petal_on_dark</color>
+    <color name="deep_green_600">@color/petal_deep</color>
     <color name="yellow_800">#fff9a825</color>
     <color name="deep_orange_400">#ffff7043</color>
     <color name="black">#ff000000</color>
@@ -178,9 +178,9 @@
     <color name="artist_cg">#ffFbc02d</color>
     <color name="new_version_bg_color">#E6FFEB3B</color>
     <!-- Green -->
-    <color name="game_cg">#ff4caf50</color>
+    <color name="game_cg">@color/petal_on_dark</color>
     <!-- Light Green -->
-    <color name="western">#ff8bc34a</color>
+    <color name="western">@color/mist_lilac</color>
     <!-- Blue -->
     <color name="non_h">#ff2196f3</color>
     <!-- Indigo -->
@@ -208,7 +208,7 @@
 
     <color name="big_icon">#1f000000</color>
 
-    <color name="guide_bg">#e5009688</color>
+    <color name="guide_bg">#E6B44978</color>
 
     <!-- Lock pattern view -->
     <color name="lock_pattern_view_regular_color_light">#8a000000</color>
@@ -230,9 +230,9 @@
     <color name="socket1">#91580f</color>
     <color name="socket2">#f8a700</color>
     <color name="socket3">#f78b00</color>
-    <color name="socket4">#58dc00</color>
-    <color name="socket5">#287b00</color>
-    <color name="socket6">#a8f07a</color>
+    <color name="socket4">@color/petal_primary</color>
+    <color name="socket5">@color/petal_deep</color>
+    <color name="socket6">@color/mist_lilac</color>
     <color name="socket7">#4ae8c4</color>
     <color name="socket8">#3b88eb</color>
     <color name="socket9">#3824aa</color>
@@ -240,10 +240,10 @@
     <color name="socket11">#d300e7</color>
 
     <!--  账号配额相关  -->
-    <color name="colorLimitCountBg">#ff009688</color>
-    <color name="colorLimitCountBgDark">#ff009688</color>
-    <color name="colorLimitCountBgBlack">#ff009688</color>
-    <color name="shape_color_limits">@color/teal_500</color>
+    <color name="colorLimitCountBg">@color/petal_primary</color>
+    <color name="colorLimitCountBgDark">@color/petal_on_dark</color>
+    <color name="colorLimitCountBgBlack">@color/petal_on_dark</color>
+    <color name="shape_color_limits">@color/petal_primary</color>
     <color name="shape_color_limits_dart">@color/grey_675</color>
     <color name="shape_color_limits_black">@color/grey_675</color>
     <color name="home_shadow_color">@color/grey_350</color>
