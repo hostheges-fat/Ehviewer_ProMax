@@ -26,7 +26,6 @@
     <com.hippo.ehviewer.ui.fragment.BasePreference
         android:icon="@drawable/v_book_open_primary_x24"
         android:title="@string/settings_read"
-        app:allowDividerAbove="true"
         app:fragment="com.hippo.ehviewer.ui.fragment.ReadFragment" />
 
     <com.hippo.ehviewer.ui.fragment.BasePreference
