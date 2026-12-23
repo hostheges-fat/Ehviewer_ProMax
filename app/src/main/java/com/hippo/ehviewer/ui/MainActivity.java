@@ -769,7 +769,8 @@ public final class MainActivity extends StageActivity
         String name=Settings.getDisplayName();
         if(TextUtils.isEmpty(name))name=getString(R.string.default_display_name);
         mPetalDrawerState.updateProfile(name,mAvatar!=null?mAvatar.getDrawable():null,
-            mHeaderBackground!=null?mHeaderBackground.getDrawable():null,Settings.getTheme()!=Settings.THEME_LIGHT);
+            mHeaderBackground!=null?mHeaderBackground.getDrawable():null,
+            Settings.getTheme()!=Settings.THEME_LIGHT,Settings.getTheme()==Settings.THEME_BLACK);
         mPetalDrawerState.setSelectedItem(mNavCheckedItem);
     }
     @Override public void onSelect(int id){
