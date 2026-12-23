@@ -560,3 +560,14 @@
 - Removed an unintended display-name Toast from the profile refresh path; refreshing the account/drawer profile now updates the real text and avatar without a popup.
 - No authentication, cookie, network, persistence, download or database schema behavior changed.
 - This patch is source-only until the exact Release runner has completed; no build or device result is claimed.
+
+
+## Automation continuation — 2026-12-23 15:13 Beijing
+
+- Live PR #1: open / Draft / unmerged; base `BiLi_PC_Gamer`; head before this handoff update `0cfc625fa41259cb891998955db791179eda56e3`.
+- Source branch `app/build.gradle` currently declares `ehviewer.pro.max`, versionName `2026.12.23.13.00`, versionCode `114`. This supersedes the older 112 target in historical PR text; do not downgrade the package version to 112 because the signed installed baseline is already version 113.
+- The source branch's PR and push Actions checks for this head both ended `action_required`; the PR run had zero jobs and zero artifacts. These are not Android build results and the source fork is not the approved build lane.
+- Forge main pin is `0cfc625fa41259cb891998955db791179eda56e3`. Correct Forge Release run `51273521363` started 2026-12-23 15:12:34 Beijing and failed before Gradle or signing: Android SDK Manager stable channel could not find `platforms;android-37`; Build Tools installation step exited 1, signing and build steps were skipped, and no artifact exists.
+- Minimal Forge workflow fix committed as `cc1dba85274da615bc302814538bf83f57f5c522`: install Android 17 API 37 and Build Tools using SDK Manager channel 3 (preview/canary), rather than stable. The pin file was touched in follow-up commit `c288d3df7b79d6bb4d832448ee8ccebf1bf4a341` without changing the source SHA; no new workflow run was visible through Actions run queries at the time of this checkpoint.
+- The GitHub connector exposes no workflow-dispatch action. A manual dispatch with source SHA `0cfc625fa41259cb891998955db791179eda56e3` is the remaining external trigger if the push event does not start. Do not rerun the old failed run because it would use its original workflow revision.
+- No Release APK, signature/hash check, or HONOR GT Pro / Android 17 test was produced. Preserve the Forge source pin and signing identity; do not claim success.
