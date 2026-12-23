@@ -961,6 +961,33 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         }
     }
 
+    private void updateDetailThumbBounds(@Nullable GalleryInfo gallery) {
+        if (mThumb == null) return;
+        Resources resources = getResources2();
+        if (resources == null) return;
+
+        int maxSide = resources.getDimensionPixelSize(R.dimen.gallery_detail_thumb_height);
+        int width = resources.getDimensionPixelSize(R.dimen.gallery_detail_thumb_width);
+        int height = maxSide;
+        if (gallery != null && gallery.thumbWidth > 0 && gallery.thumbHeight > 0) {
+            float aspect = gallery.thumbWidth / (float) gallery.thumbHeight;
+            if (aspect >= 1f) {
+                width = maxSide;
+                height = Math.max(1, Math.round(maxSide / aspect));
+            } else {
+                height = maxSide;
+                width = Math.max(1, Math.round(maxSide * aspect));
+            }
+        }
+
+        ViewGroup.LayoutParams params = mThumb.getLayoutParams();
+        if (params.width != width || params.height != height) {
+            params.width = width;
+            params.height = height;
+            mThumb.setLayoutParams(params);
+        }
+    }
+
     private void bindViewFirst() {
         if (mGalleryDetail != null) {
             return;
@@ -971,6 +998,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
 
         if ((ACTION_GALLERY_INFO.equals(mAction) || ACTION_DOWNLOAD_GALLERY_INFO.equals(mAction)) && mGalleryInfo != null) {
             GalleryInfo gi = mGalleryInfo;
+            updateDetailThumbBounds(gi);
             mThumb.load(EhCacheKeyFactory.getThumbKey(gi.gid), gi.thumb);
             mTitle.setText(EhUtils.getSuitableTitle(gi));
             mUploader.setText(gi.uploader);
@@ -1022,6 +1050,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
                 mHaveNewVersion.setVisibility(View.GONE);
             }
         }
+        updateDetailThumbBounds(gd);
         if (null == mGalleryInfo) {
             mThumb.load(EhCacheKeyFactory.getThumbKey(gd.gid), gd.thumb);
         } else {
@@ -1061,7 +1090,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         updateFavoriteDrawable();
         bindArchiverProgress(gd);
         bindTags(gd.tags);
-        bindComments(gd.comments.comments);
+        bindComments(gd.comments == null ? null : gd.comments.comments);
         bindPreviews(gd);
     }
 
@@ -1169,7 +1198,10 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
             return;
         }
 
-        mComments.removeViews(0, mComments.getChildCount() - 1);
+        int existingPreviewCount = Math.max(0, mComments.getChildCount() - 1);
+        if (existingPreviewCount > 0) {
+            mComments.removeViews(0, existingPreviewCount);
+        }
 
         final int maxShowCount = 2;
         if (comments == null || comments.length == 0) {
