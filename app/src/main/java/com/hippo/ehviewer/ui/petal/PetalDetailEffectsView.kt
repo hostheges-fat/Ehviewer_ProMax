@@ -47,7 +47,7 @@ class PetalDetailEffectsView @JvmOverloads constructor(
         progress = 0f
         visibility = VISIBLE
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 1000L
+            duration = 1150L
             interpolator = LinearInterpolator()
             addUpdateListener {
                 progress = it.animatedValue as Float
@@ -86,7 +86,7 @@ class PetalDetailEffectsView @JvmOverloads constructor(
     }
 
     private fun drawShimmer(canvas: Canvas) {
-        val phase = segment(progress, 0f, 0.55f)
+        val phase = segment(progress, 0f, 550f / 1150f)
         if (phase <= 0f || phase >= 1f) return
         val halfWidth = radius * 0.30f
         val x = centerX - radius * 2f + phase * radius * 4f
@@ -106,7 +106,7 @@ class PetalDetailEffectsView @JvmOverloads constructor(
     }
 
     private fun drawRays(canvas: Canvas) {
-        val phase = segment(progress, 0.22f, 0.92f)
+        val phase = segment(progress, 220f / 1150f, 920f / 1150f)
         if (phase <= 0f) return
         paint.style = Paint.Style.STROKE
         paint.strokeCap = Paint.Cap.ROUND
@@ -116,7 +116,7 @@ class PetalDetailEffectsView @JvmOverloads constructor(
             val stagger = (phase * 1.24f - i * 0.012f).coerceIn(0f, 1f)
             val inner = radius * (0.72f + stagger * 0.08f)
             val outer = radius * (0.92f + stagger * 0.72f)
-            val alpha = (115f * (1f - ((stagger - 0.82f).coerceAtLeast(0f) / 0.18f)))
+            val alpha = (102f * (1f - ((stagger - 0.82f).coerceAtLeast(0f) / 0.18f)))
                 .toInt().coerceIn(0, 115)
             paint.color = Color.argb(alpha, 255, 244, 248)
             canvas.drawLine(
@@ -131,11 +131,11 @@ class PetalDetailEffectsView @JvmOverloads constructor(
     }
 
     private fun drawParticles(canvas: Canvas) {
-        val phase = segment(progress, 0.30f, 1f)
+        val phase = segment(progress, 300f / 1150f, 1f)
         if (phase <= 0f || phase >= 1f) return
         for (i in 0 until 16) {
             val angle = 2.0 * PI * i / 16.0 - PI / 2.0 + (i % 3) * 0.045
-            val distance = radius * (0.78f + phase * 0.86f)
+            val distance = (90f + (i % 4) * 45f) * density * phase
             val x = centerX + cos(angle).toFloat() * distance
             val y = centerY + sin(angle).toFloat() * distance
             val alpha = (220f * (1f - phase) * (0.72f + (i % 4) * 0.07f))
@@ -149,16 +149,16 @@ class PetalDetailEffectsView @JvmOverloads constructor(
     }
 
     private fun drawRing(canvas: Canvas) {
-        val phase = segment(progress, 0.32f, 0.97f)
+        val phase = segment(progress, 320f / 1150f, 970f / 1150f)
         if (phase <= 0f || phase >= 1f) return
         val opacity = (sin(PI * phase).toFloat() * 170f).toInt().coerceIn(0, 170)
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 1.4f * density
         paint.color = Color.argb(opacity, 255, 255, 255)
-        canvas.drawCircle(centerX, centerY, radius * (0.48f + phase * 1.38f), paint)
+        canvas.drawCircle(centerX, centerY, radius * (0.30f + phase * 2.30f), paint)
         paint.strokeWidth = 0.6f * density
         paint.color = Color.argb((opacity * 0.46f).toInt(), 240, 133, 155)
-        canvas.drawCircle(centerX, centerY, radius * (0.55f + phase * 1.22f), paint)
+        canvas.drawCircle(centerX, centerY, radius * (0.35f + phase * 2.00f), paint)
         paint.style = Paint.Style.FILL
     }
 
