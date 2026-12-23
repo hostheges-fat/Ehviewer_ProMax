@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.hippo.ehviewer.EhApplication
 import com.hippo.ehviewer.R
+import com.hippo.ehviewer.Settings
 import com.hippo.ehviewer.client.EhClient
 import com.hippo.ehviewer.client.EhRequest
 import com.hippo.ehviewer.client.EhUrl
@@ -22,6 +23,7 @@ import com.hippo.ehviewer.client.data.ListUrlBuilder
 import com.hippo.ehviewer.client.data.topList.TopListInfo
 import com.hippo.ehviewer.client.data.topList.TopListItem
 import com.hippo.ehviewer.client.exception.EhException
+import com.hippo.ehviewer.ui.petal.PetalHomeHeaderView
 import com.hippo.ehviewer.ui.scene.BaseScene
 import com.hippo.ehviewer.ui.scene.EhCallback
 import com.hippo.ehviewer.ui.scene.ProgressScene
@@ -57,6 +59,7 @@ class EhTopListScene : BaseScene() {
     private var ehTopListDetail: EhTopListDetail? = null
     private var viewTransition: ViewTransition? = null
     private var recyclerView: RecyclerView? = null
+    private var petalHero: PetalHomeHeaderView? = null
     private var client: EhClient? = null
     private var request: EhRequest? = null
     private var hasFirstRefresh = false
@@ -81,6 +84,8 @@ class EhTopListScene : BaseScene() {
         val frameLayout = view.findViewById<FrameLayout>(R.id.page_detail_view)
         val transitionView = view.findViewById<View>(R.id.data_loading_view)
         viewTransition = ViewTransition(transitionView, frameLayout)
+        petalHero = view.findViewById(R.id.petal_top_list_hero)
+        updatePetalTopListHero(mPosition)
 
         recyclerView = view.findViewById(R.id.top_list_recycler_view)
         recyclerView?.layoutManager = LinearLayoutManager(ehContext)
@@ -103,6 +108,8 @@ class EhTopListScene : BaseScene() {
     override fun onDestroyView() {
         super.onDestroyView()
         viewTransition = null
+        petalHero = null
+        recyclerView = null
     }
 
     override fun onBackPressed() {
@@ -165,8 +172,32 @@ class EhTopListScene : BaseScene() {
         val detail = ehTopListDetail ?: return
         val rv = recyclerView ?: return
         val context = ehContext ?: return
-        val adapter = EhTopListAdapterView(context, rv, detail[index], this, index)
+        val info = detail[index]
+        updatePetalTopListHero(index)
+        val adapter = EhTopListAdapterView(context, rv, info, this, index)
         rv.adapter = adapter
+    }
+
+    private fun updatePetalTopListHero(index: Int) {
+        val header = petalHero ?: return
+        val context = ehContext ?: return
+        val info = ehTopListDetail?.get(index.coerceIn(0, 6))
+        val latestGalleryTitle = if (info?.type == EhTopListDetail.ListType.GALLERY) {
+            val newest = info.get(0)
+            if (newest != null && newest.length() > 0) {
+                newest.get(0)?.value.orEmpty()
+            } else {
+                ""
+            }
+        } else {
+            ""
+        }
+        header.updateHeader(
+            context.getString(R.string.top_lists),
+            latestGalleryTitle,
+            Settings.getTheme() != Settings.THEME_LIGHT,
+            true,
+        )
     }
 
     private fun adjustViewVisibility(@State newState: Int, animation: Boolean) {
