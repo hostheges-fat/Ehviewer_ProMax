@@ -25,12 +25,17 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.res.Resources;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.ReplacementSpan;
 import android.util.Pair;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -201,6 +206,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
     @Nullable
     private PetalDetailEffectsView mPetalDetailEffects;
     private boolean mPetalDetailMotionStarted;
+    private ValueAnimator mPetalTitleAnimator;
     @Nullable
     private TextView mTitle;
     @Nullable
@@ -722,6 +728,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         mTip = null;
         mViewTransition = null;
 
+        stopPetalTitleEntrance();
         if (mPetalDetailEffects != null) mPetalDetailEffects.stop();
         mPetalDetailEffects = null;
         mPetalDetailMotionStarted = false;
@@ -2026,20 +2033,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
 
             View[] sections = new View[]{mInfo, mActions, mTags, mComments, mPreviews};
             float offset = 28f * getResources().getDisplayMetrics().density;
-            if (mTitle != null && mTitle.getVisibility() == View.VISIBLE) {
-                mTitle.animate().cancel();
-                mTitle.setAlpha(0f);
-                mTitle.setScaleX(2f);
-                mTitle.setScaleY(2f);
-                mTitle.setTranslationX(14f * getResources().getDisplayMetrics().density);
-                mTitle.setTranslationY(-18f * getResources().getDisplayMetrics().density);
-                mTitle.setRotation(12f);
-                mTitle.animate().alpha(1f).scaleX(1f).scaleY(1f)
-                        .translationX(0f).translationY(0f).rotation(0f)
-                        .setStartDelay(300L).setDuration(450L)
-                        .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 1.35f, 0.4f, 1f))
-                        .start();
-            }
+            playPetalTitleEntrance();
             long delay = 420L;
             for (View section : sections) {
                 if (section == null || section.getVisibility() != View.VISIBLE) continue;
@@ -2056,6 +2050,106 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
                 delay += 60L;
             }
         });
+    }
+
+    private void playPetalTitleEntrance() {
+        TextView title = mTitle;
+        if (title == null || title.getVisibility() != View.VISIBLE) return;
+        CharSequence original = title.getText();
+        String value = original == null ? "" : original.toString();
+        if (TextUtils.isEmpty(value)) return;
+
+        stopPetalTitleEntrance();
+        SpannableString animated = new SpannableString(value);
+        java.util.ArrayList<PetalTitleCharacterSpan> spans = new java.util.ArrayList<>();
+        float density = getResources().getDisplayMetrics().density;
+        for (int start = 0; start < value.length();) {
+            int codePoint = value.codePointAt(start);
+            int end = start + Character.charCount(codePoint);
+            if (codePoint != '\\n' && codePoint != '\\r') {
+                PetalTitleCharacterSpan span = new PetalTitleCharacterSpan(density);
+                animated.setSpan(span, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                spans.add(span);
+            }
+            start = end;
+        }
+        if (spans.isEmpty()) return;
+
+        title.setText(animated, TextView.BufferType.SPANNABLE);
+        long duration = 450L + (spans.size() - 1L) * 35L;
+        ValueAnimator animator = ValueAnimator.ofInt(0, (int) duration);
+        mPetalTitleAnimator = animator;
+        animator.setStartDelay(300L);
+        animator.setDuration(duration);
+        animator.setInterpolator(new android.view.animation.LinearInterpolator());
+        animator.addUpdateListener(animation -> {
+            int elapsed = (Integer) animation.getAnimatedValue();
+            for (int i = 0; i < spans.size(); i++) {
+                float progress = ((elapsed - i * 35L) / 450f);
+                spans.get(i).setProgress(Math.max(0f, Math.min(1f, progress)));
+            }
+            title.invalidate();
+        });
+        animator.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                if (mPetalTitleAnimator == animation) {
+                    mPetalTitleAnimator = null;
+                    if (mTitle == title) title.setText(value);
+                }
+            }
+        });
+        animator.start();
+    }
+
+    private void stopPetalTitleEntrance() {
+        ValueAnimator animator = mPetalTitleAnimator;
+        mPetalTitleAnimator = null;
+        if (animator != null) animator.cancel();
+        if (mTitle != null && mTitle.getText() instanceof Spanned) {
+            mTitle.setText(mTitle.getText().toString());
+        }
+    }
+
+    private static final class PetalTitleCharacterSpan extends ReplacementSpan {
+        private static final android.view.animation.PathInterpolator POP =
+                new android.view.animation.PathInterpolator(0.2f, 1.35f, 0.4f, 1f);
+        private final float density;
+        private float progress;
+
+        PetalTitleCharacterSpan(float density) {
+            this.density = density;
+        }
+
+        void setProgress(float progress) {
+            this.progress = progress;
+        }
+
+        @Override
+        public int getSize(Paint paint, CharSequence text, int start, int end,
+                Paint.FontMetricsInt fontMetrics) {
+            if (fontMetrics != null) paint.getFontMetricsInt(fontMetrics);
+            return Math.round(paint.measureText(text, start, end));
+        }
+
+        @Override
+        public void draw(Canvas canvas, CharSequence text, int start, int end, float x,
+                int top, int baseline, int bottom, Paint paint) {
+            float eased = POP.getInterpolation(progress);
+            float width = paint.measureText(text, start, end);
+            float pivotX = x + width * 0.5f;
+            int oldAlpha = paint.getAlpha();
+            int save = canvas.save();
+            canvas.rotate((1f - eased) * 12f, pivotX, baseline);
+            canvas.translate((1f - eased) * 14f * density,
+                    -(1f - eased) * 18f * density);
+            float scale = 2f - eased;
+            canvas.scale(scale, scale, pivotX, baseline);
+            paint.setAlpha(Math.round(oldAlpha * Math.max(0f, Math.min(1f, eased))));
+            canvas.drawText(text, start, end, x, baseline, paint);
+            paint.setAlpha(oldAlpha);
+            canvas.restoreToCount(save);
+        }
     }
 
     private void onModifyFavoritesSuccess(boolean addOrRemove) {
