@@ -96,7 +96,7 @@ private val destinations=listOf(
         Box(Modifier.fillMaxWidth().weight(1f)) {
             if(index>=0) Box(Modifier.fillMaxWidth().padding(horizontal=10.dp).offset(y=offset - scrolled + 10.dp).height(48.dp)
                 .background(Brush.linearGradient(listOf(PetalPalette.Deep,PetalPalette.Primary,PetalPalette.Highlight)),RoundedCornerShape(16.dp)))
-            Column(Modifier.fillMaxSize().verticalScroll(drawerScroll).padding(10.dp).padding(bottom = 180.dp)) {
+            Column(Modifier.fillMaxSize().verticalScroll(drawerScroll).padding(10.dp).padding(bottom = 228.dp)) {
                 destinations.forEachIndexed { i,d ->
                     val selected=d.id==state.selectedItem
                     val enter by animateFloatAsState(if(state.drawerOpen) 1f else 0f,tween(400,delayMillis=i*35,easing=PetalEase),label="item-$i")
