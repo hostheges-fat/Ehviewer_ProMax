@@ -41,6 +41,9 @@
                 layout="@layout/gallery_detail_header"/>
 
             <include
+                layout="@layout/gallery_detail_primary_actions"/>
+
+            <include
                 layout="@layout/gallery_detail_info"/>
 
             <include
@@ -50,10 +53,10 @@
                 layout="@layout/gallery_detail_tags"/>
 
             <include
-                layout="@layout/gallery_detail_comments"/>
+                layout="@layout/gallery_detail_previews"/>
 
             <include
-                layout="@layout/gallery_detail_previews"/>
+                layout="@layout/gallery_detail_comments"/>
 <!--            <include-->
 <!--                layout="@layout/gallery_detail_progress"/>-->
 
