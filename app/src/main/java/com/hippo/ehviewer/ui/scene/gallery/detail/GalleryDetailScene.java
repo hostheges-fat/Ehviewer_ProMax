@@ -19,6 +19,7 @@ package com.hippo.ehviewer.ui.scene.gallery.detail;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.animation.ValueAnimator;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -92,6 +93,7 @@ import com.hippo.ehviewer.spider.SpiderQueen;
 import com.hippo.ehviewer.ui.CommonOperations;
 import com.hippo.ehviewer.ui.GalleryActivity;
 import com.hippo.ehviewer.ui.MainActivity;
+import com.hippo.ehviewer.ui.petal.PetalDetailEffectsView;
 import com.hippo.ehviewer.ui.annotation.WholeLifeCircle;
 import com.hippo.ehviewer.ui.dialog.ArchiverDownloadDialog;
 import com.hippo.ehviewer.ui.scene.BaseScene;
@@ -194,6 +196,9 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
     private View mColorBg;
     @Nullable
     private LoadImageView mThumb;
+    @Nullable
+    private PetalDetailEffectsView mPetalDetailEffects;
+    private boolean mPetalDetailMotionStarted;
     @Nullable
     private TextView mTitle;
     @Nullable
@@ -521,6 +526,8 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         View mainView = ViewUtils.$$(main, R.id.scroll_view);
         View progressView = ViewUtils.$$(main, R.id.progress_view);
         mTip = (TextView) ViewUtils.$$(main, R.id.tip);
+        mPetalDetailEffects = (PetalDetailEffectsView) ViewUtils.$$(main, R.id.petal_detail_effects);
+        mPetalDetailMotionStarted = false;
         mViewTransition = new ViewTransition(mainView, progressView, mTip);
 
         assert context != null;
@@ -665,6 +672,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
                 bindViewSecond();
                 setTransitionName();
                 adjustViewVisibility(STATE_NORMAL, false);
+                playPetalDetailEntrance();
             } else if (mGalleryInfo != null) {
                 bindViewFirst();
                 setTransitionName();
@@ -711,6 +719,9 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         mTip = null;
         mViewTransition = null;
 
+        if (mPetalDetailEffects != null) mPetalDetailEffects.stop();
+        mPetalDetailEffects = null;
+        mPetalDetailMotionStarted = false;
         mHeader = null;
         mColorBg = null;
         mThumb = null;
@@ -1933,6 +1944,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         }
         adjustViewVisibility(STATE_NORMAL, true);
         bindViewSecond();
+        playPetalDetailEntrance();
         if (myUpdateDialog != null && myUpdateDialog.autoDownload) {
             myUpdateDialog.autoDownload = false;
             mDownloadState = DownloadInfo.STATE_INVALID;
@@ -1968,6 +1980,36 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         }
     }
 
+    private void playPetalDetailEntrance() {
+        if (mPetalDetailMotionStarted || mThumb == null) return;
+        mPetalDetailMotionStarted = true;
+        PetalDetailEffectsView effects = mPetalDetailEffects;
+        if (effects != null) {
+            effects.post(() -> {
+                if (mPetalDetailEffects == effects && mThumb != null) effects.playForCover(mThumb);
+            });
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ValueAnimator.areAnimatorsEnabled()) return;
+
+        View[] sections = new View[]{mInfo, mActions, mTags, mComments, mPreviews};
+        float offset = 16f * getResources().getDisplayMetrics().density;
+        long delay = 0L;
+        for (View section : sections) {
+            if (section == null || section.getVisibility() != View.VISIBLE) continue;
+            section.animate().cancel();
+            section.setAlpha(0f);
+            section.setTranslationY(offset);
+            section.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setStartDelay(delay)
+                    .setDuration(450L)
+                    .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f))
+                    .start();
+            delay += 60L;
+        }
+    }
+
     private void onModifyFavoritesSuccess(boolean addOrRemove) {
         mModifingFavorites = false;
         if (mGalleryDetail != null) {
@@ -1997,11 +2039,11 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
                 String transitionName = ViewCompat.getTransitionName(mThumb);
                 if (transitionName != null) {
                     exit.setSharedElementReturnTransition(
-                            TransitionInflater.from(context).inflateTransition(R.transition.trans_move));
+                            TransitionInflater.from(context).inflateTransition(R.transition.trans_move_return));
                     exit.setExitTransition(
                             TransitionInflater.from(context).inflateTransition(R.transition.trans_fade));
                     enter.setSharedElementEnterTransition(
-                            TransitionInflater.from(context).inflateTransition(R.transition.trans_move));
+                            TransitionInflater.from(context).inflateTransition(R.transition.trans_move_return));
                     enter.setEnterTransition(
                             TransitionInflater.from(context).inflateTransition(R.transition.trans_fade));
                     transaction.addSharedElement(mThumb, transitionName);

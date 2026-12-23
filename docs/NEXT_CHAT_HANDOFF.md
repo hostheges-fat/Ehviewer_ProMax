@@ -386,3 +386,13 @@
 - Cover accent sampling is performed on an executor from the existing thumbnail image callback and cached by image key. Only the decorative Hero highlight changes.
 - Kotlin, AGP and Gradle versions remain pinned; compileSdk is moved to API 37. targetSdk remains 30 to avoid changing permission/runtime behavior in this visual milestone.
 - No claim of final build, device install or business regression until a matching CI artifact and physical HONOR GT Pro test are verified.
+
+
+## Kotlin first visual milestone — continuation checkpoint (2026-12-23)
+
+- Latest source branch head at this checkpoint: `aff41417a9e321b8f229f402b1d2c917621b059c`; verify live state before continuing. PR #1 remains Draft and unmerged.
+- Added a decorative detail overlay tied to the actual detail cover: shimmer, radial rays, sixteen star glints and expanding white rings. It is non-clickable and skips when Android animations are disabled.
+- Native shared cover transition has separate timings: 620ms into the detail scene and 300ms on return. Existing shared-element names and real detail actions/data are retained.
+- Visible information/actions/tags/comments/previews enter sequentially at 60ms intervals after real GalleryDetail data is bound. No sample gallery or dummy action is inserted.
+- No local Android build is possible in this environment because Android SDK/Gradle are not installed. GitHub Actions for source commits returned `action_required` before creating a job; owner approval is required before a CI build can actually start. No APK or new device screenshots exist.
+- The release runner's version metadata is prepared for `2026.12.23.13.00` / code `114`, but its source revision pin must remain on the previous accepted release until visual + functional acceptance and the new signed APK are verified.

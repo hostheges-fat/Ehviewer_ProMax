@@ -44,11 +44,11 @@ public class EnterGalleryDetailTransaction implements TransitionHelper {
         String transitionName = ViewCompat.getTransitionName(mThumb);
         if (transitionName != null) {
             exit.setSharedElementReturnTransition(
-                    TransitionInflater.from(context).inflateTransition(R.transition.trans_move));
+                    TransitionInflater.from(context).inflateTransition(R.transition.trans_move_return));
             exit.setExitTransition(
                     TransitionInflater.from(context).inflateTransition(R.transition.trans_fade));
             enter.setSharedElementEnterTransition(
-                    TransitionInflater.from(context).inflateTransition(R.transition.trans_move));
+                    TransitionInflater.from(context).inflateTransition(R.transition.trans_move_enter));
             enter.setEnterTransition(
                     TransitionInflater.from(context).inflateTransition(R.transition.trans_fade));
             transaction.addSharedElement(mThumb, transitionName);

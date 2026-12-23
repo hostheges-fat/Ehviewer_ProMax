@@ -48,4 +48,13 @@
         android:drawablePadding="8dp"
         style="@style/TextAppearance.AppCompat.Medium"/>
 
+    <com.hippo.ehviewer.ui.petal.PetalDetailEffectsView
+        android:id="@+id/petal_detail_effects"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="invisible"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no"/>
+
 </FrameLayout>
