@@ -729,6 +729,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         mViewTransition = null;
 
         stopPetalTitleEntrance();
+        stopPetalMetadataEntrance();
         if (mPetalDetailEffects != null) mPetalDetailEffects.stop();
         mPetalDetailEffects = null;
         mPetalDetailMotionStarted = false;
@@ -2034,6 +2035,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
             View[] sections = new View[]{mInfo, mActions, mTags, mComments, mPreviews};
             float offset = 28f * getResources().getDisplayMetrics().density;
             playPetalTitleEntrance();
+            playPetalMetadataEntrance();
             long delay = 420L;
             for (View section : sections) {
                 if (section == null || section.getVisibility() != View.VISIBLE) continue;
@@ -2050,6 +2052,34 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
                 delay += 60L;
             }
         });
+    }
+
+    private void playPetalMetadataEntrance() {
+        float offset = -24f * getResources().getDisplayMetrics().density;
+        View[] metadata = new View[]{mUploader, mCategory};
+        for (View view : metadata) {
+            if (view == null || view.getVisibility() != View.VISIBLE) continue;
+            view.animate().cancel();
+            view.setAlpha(0f);
+            view.setTranslationX(offset);
+            view.animate()
+                    .alpha(1f)
+                    .translationX(0f)
+                    .setStartDelay(600L)
+                    .setDuration(400L)
+                    .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f))
+                    .start();
+        }
+    }
+
+    private void stopPetalMetadataEntrance() {
+        View[] metadata = new View[]{mUploader, mCategory};
+        for (View view : metadata) {
+            if (view == null) continue;
+            view.animate().cancel();
+            view.setAlpha(1f);
+            view.setTranslationX(0f);
+        }
     }
 
     private void playPetalTitleEntrance() {
