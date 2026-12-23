@@ -587,7 +587,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         mUploader = (TextView) ViewUtils.$$(mHeader, R.id.uploader);
         mCategory = (TextView) ViewUtils.$$(mHeader, R.id.category);
         mOtherActions = (ImageView) ViewUtils.$$(mHeader, R.id.other_actions);
-        mActionGroup = (ViewGroup) ViewUtils.$(belowHeader, R.id.action_card);
+        mActionGroup = (ViewGroup) ViewUtils.$$(belowHeader, R.id.action_card);
         mDownload = (TextView) ViewUtils.$$(mActionGroup, R.id.download);
         mHaveNewVersion = (TextView) ViewUtils.$$(mHeader, R.id.new_version);
         mArchiverDownloadProgress = (ArchiverDownloadProgress) ViewUtils.$$(mHeader, R.id.archiver_download_progress);
