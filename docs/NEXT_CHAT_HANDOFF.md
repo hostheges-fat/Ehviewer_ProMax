@@ -654,3 +654,19 @@
 - Minimal Forge workflow fix committed as `cc1dba85274da615bc302814538bf83f57f5c522`: install Android 17 API 37 and Build Tools using SDK Manager channel 3 (preview/canary), rather than stable. The pin file was touched in follow-up commit `c288d3df7b79d6bb4d832448ee8ccebf1bf4a341` without changing the source SHA; no new workflow run was visible through Actions run queries at the time of this checkpoint.
 - The GitHub connector exposes no workflow-dispatch action. A manual dispatch with source SHA `0cfc625fa41259cb891998955db791179eda56e3` is the remaining external trigger if the push event does not start. Do not rerun the old failed run because it would use its original workflow revision.
 - No Release APK, signature/hash check, or HONOR GT Pro / Android 17 test was produced. Preserve the Forge source pin and signing identity; do not claim success.
+
+
+
+## Release candidate checkpoint — 2026-12-23 (authoritative latest)
+
+- Source product commit pinned for release: `6043630d428ed256b8644bffb0ad98c7f863ccd0`.
+- Forge release runner revision: `24261e05273a863c75f373e399e8e6284d6dcd83`.
+- Forge run `51287398594` completed successfully. Actual task `:app:assembleAppReleaseRelease`, package metadata verification, fixed signing certificate verification, provenance generation and artifact upload all passed.
+- Verified package: `ehviewer.pro.max`, versionName `2026.12.23.13.00`, versionCode `114`, non-debuggable Release.
+- Extracted APK: `Ehviewer-Pro-Max-2026.12.23.13.00-v114.apk`, 34,183,751 bytes. SHA-256: `ececee93f50ccaab101cca061c168b431a78577972d4bd4da33ab9f973a94366`. Workflow provenance records `stable_signing=VERIFIED_EXPECTED_CERTIFICATE`.
+- Release run URL: https://github.com/hostheges-fat/Ginnungagap-Forge/actions/runs/51287398594
+- Additional source-side UI safety fixes included: clip all detail-cover effects to the actual visible cover bounds; preserve the original title's styled spans when the staggered title entrance ends or is interrupted; compute the home Hero collapse from the RecyclerView's actual scroll offset; restore sufficient bottom scroll clearance in the Compose drawer; remove an accidental duplicate Hero from the ranking screen; and declare the Android XML namespace for the separated detail primary-actions layout.
+- The release build uncovered and fixed three real compile/resource issues before success: missing `android` namespace on `gallery_detail_primary_actions.xml`; invalid escaped Java newline/carriage-return character literals; and a typo using `ViewUtils.$` instead of `ViewUtils.$$ ` for the detail action-card lookup. Current source has the corrected forms.
+- Current branch head/product SHA and Forge pin were identical at release time. PR #1 is still open, Draft and unmerged. Do not merge without explicit approval.
+- The signed artifact is verified for in-place update identity, but no physical HONOR GT Pro installation or post-update data-retention test was performed in this run. Do not claim device acceptance or a real-device regression pass.
+- Local extracted APK was independently hashed and matches the workflow provenance. This is the release file to deliver; do not substitute an earlier v114 failed-build attempt.
