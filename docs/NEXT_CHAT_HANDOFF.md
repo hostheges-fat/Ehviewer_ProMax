@@ -13,6 +13,19 @@
 - 目标设备：HONOR GT Pro / Android 17；简体中文。
 - 目标版本：包名 `ehviewer.pro.max`，版本名 `2026.12.23.13.00`，versionCode `114`。
 
+## Compile diagnosis and fixes — 2026-12-23
+
+- Exact signed Release run `51274777505` compiled source SHA `9ed85cbd75d57df498c849f9d0a3a545987bacfa`; SDK install and signing-secret preparation passed, Kotlin compilation failed.
+- Compiler diagnostics identified four source issues:
+  - `PetalDrawer.kt`: multiplication of `Int` by `Dp` was invalid. It now multiplies the numeric dp count first and converts the result with `.dp`; the 400ms PetalSpring indicator curve remains unchanged.
+  - `PetalHomeHeaderView.kt`: `ComposeView` is final and cannot be subclassed. The custom XML view now extends `FrameLayout` and owns a full-size `ComposeView`, preserving the public `updateHeader` and `setAccentColor` methods used by Java.
+  - `PetalHomeHeaderView.kt`: animation APIs were imported from the wrong packages. `animateColorAsState` and `animateFloat` imports are corrected.
+  - `GalleryListSceneDialog.kt`: removed an explicit import of the internal `weight` extension; Compose Row/Column scopes provide the intended scope extension at its call sites.
+- Fix commits: `189d5849c2f84240df9f2a9742920dfd650c4eab`, `560b26b23e700d0306bc7def36489e03286d2088`, `aacc5c056adcf18661b2f3748c36b778ec1756db`.
+- Read-back confirms all four fixes are present. These changes have not yet passed a new Android compile; do not describe the candidate as buildable until the next Forge Release run finishes package and signing verification.
+- Forge run `51274777505` used the corrected API 37.0 SDK package and reached Kotlin compilation; the source compile failures are now addressed at the working branch head.
+- Latest source HEAD after these fixes: `aacc5c056adcf18661b2f3748c36b778ec1756db`. PR #1 remains open / Draft / unmerged.
+
 ## 构建修复记录 — Android 17 API 37.0 SDK 包名
 
 - 首次 Forge Release run `51273521363` 在安装 Android SDK 时停止，尚未执行 Gradle 编译；日志明确显示 `platforms;android-37` 不存在。
