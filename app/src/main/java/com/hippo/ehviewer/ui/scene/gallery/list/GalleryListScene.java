@@ -699,10 +699,14 @@ public final class GalleryListScene extends BaseScene
         mRecyclerView.setOnItemLongClickListener(this);
         assert mOnScrollListener != null;
         mRecyclerView.addOnScrollListener(mOnScrollListener);
-        mHeroScrollListener=new RecyclerView.OnScrollListener(){
-            @Override public void onScrolled(@NonNull RecyclerView rv,int dx,int dy){
-                if(mPetalHero==null||mHeroHeightPx<=0)return;
-                mHeroOffsetPx=Math.max(0,Math.min(mHeroHeightPx,mHeroOffsetPx+dy));
+        mHeroScrollListener = new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                if (mPetalHero == null || mHeroHeightPx <= 0) return;
+                // Read the real scroll offset instead of accumulating deltas; data resets,
+                // restored positions and interrupted scrolls must not leave the hero displaced.
+                mHeroOffsetPx = Math.max(0, Math.min(mHeroHeightPx,
+                        rv.computeVerticalScrollOffset()));
                 mPetalHero.setTranslationY(-mHeroOffsetPx);
             }
         };
