@@ -1,3 +1,18 @@
+# Current checkpoint — 2026-12-23 (drawer motion + build lane)
+
+- Source branch: `codex/ehviewerpromax-ui-20261222`; latest product-code commit: `1984713ff301663b85b4a7dbf152af6e411a5209`.
+- PR #1 remains open / Draft / unmerged. Do not merge without explicit user authorization.
+- Fixed the drawer category-selection indicator: removed the overshooting `PetalSpring` easing and shortened the motion from 400ms to 260ms with `PetalEase`. This targets the observed springy bounce when switching drawer categories; navigation IDs and callbacks are unchanged.
+- Read-back verified `PetalDrawer.kt` now uses `tween(260, easing=PetalEase)` for the selected-position animation. Android compilation and HONOR GT Pro runtime verification are not yet performed.
+- Build/test lane is exclusively `hostheges-fat/Ginnungagap-Forge`; never run Android Actions in the fork source repository `Ehviewer_ProMax`.
+- Forge has an active `.github/workflows/ehviewer-release.yml`: push to `main` after changing `.ehviewer-release-revision`, or manual dispatch with an exact 40-character source SHA. It builds `:app:assembleAppReleaseRelease`, checks package/version 114, and verifies the owner-pinned signing certificate using existing Forge secrets.
+- Forge pin currently remains `c45df7dcd075623737ebea4fc335657bd74e4919` (accepted version 113 source). Do not move the Release pin until the current visual/functional candidate is ready for a signed Release build.
+- The source-fork workflow run `51265341293` was `action_required` with zero jobs; this is not a build result and must not be used again.
+- Target remains package `ehviewer.pro.max`, version `2026.12.23.13.00`, versionCode `114`; preserve the same signing identity for in-place update eligibility.
+- No version-114 APK, new signer/hash verification, visual screenshot, or post-update device test has been produced in this pass.
+
+---
+
 # Kotlin first UI milestone — authoritative status (2026-12-23)
 
 > This section is the current checkpoint. Older sections below are historical; verify live GitHub state before relying on them.
