@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.util.AttributeSet
@@ -25,6 +26,8 @@ class PetalDetailEffectsView @JvmOverloads constructor(
     private var animator: ValueAnimator? = null
     private var ambientAnimator: ValueAnimator? = null
     private var twinkleAnimator: ValueAnimator? = null
+    private var coverView: View? = null
+    private var stopping = false
     private var progress = 0f
     private var ambientProgress = 0f
     private var twinkleProgress = 0f
@@ -33,7 +36,11 @@ class PetalDetailEffectsView @JvmOverloads constructor(
     private var radius = 0f
     private val density = resources.displayMetrics.density
     private val coverBounds = RectF()
+    private val visibleCoverBounds = RectF()
     private val coverPath = Path()
+    private val visibleRect = Rect()
+    private val rootLocation = IntArray(2)
+    private val coverLocation = IntArray(2)
     private val coverCornerRadii = FloatArray(8) {
         if (it == 0 || it == 1 || it == 4 || it == 5) 14f * density else 4f * density
     }
@@ -41,33 +48,36 @@ class PetalDetailEffectsView @JvmOverloads constructor(
     fun playForCover(cover: View) {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
             !ValueAnimator.areAnimatorsEnabled()) {
+            stop()
             visibility = GONE
             return
         }
-        if (width <= 0 || height <= 0 || cover.width <= 0 || cover.height <= 0) {
-            post { if (isAttachedToWindow) playForCover(cover) }
+        if (!isAttachedToWindow || !cover.isAttachedToWindow) {
+            stop()
             return
         }
+        coverView = cover
+        if (width <= 0 || height <= 0 || cover.width <= 0 || cover.height <= 0) {
+            post { if (isAttachedToWindow && cover.isAttachedToWindow) playForCover(cover) }
+            return
+        }
+
+        stopping = true
         animator?.cancel()
         ambientAnimator?.cancel()
         twinkleAnimator?.cancel()
+        animator = null
         ambientAnimator = null
         twinkleAnimator = null
-        val rootLocation = IntArray(2)
-        val coverLocation = IntArray(2)
-        getLocationOnScreen(rootLocation)
-        cover.getLocationOnScreen(coverLocation)
-        val coverLeft = (coverLocation[0] - rootLocation[0]).toFloat()
-        val coverTop = (coverLocation[1] - rootLocation[1]).toFloat()
-        coverBounds.set(coverLeft, coverTop, coverLeft + cover.width, coverTop + cover.height)
-        coverPath.reset()
-        coverPath.addRoundRect(coverBounds, coverCornerRadii, Path.Direction.CW)
-        centerX = coverBounds.centerX()
-        centerY = coverBounds.centerY()
-        radius = maxOf(cover.width, cover.height) * 0.72f
+        stopping = false
+
         progress = 0f
         ambientProgress = 0f
         twinkleProgress = 0f
+        if (!updateCoverGeometry()) {
+            visibility = INVISIBLE
+            return
+        }
         visibility = VISIBLE
         startAmbientEffects()
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -79,7 +89,7 @@ class PetalDetailEffectsView @JvmOverloads constructor(
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: android.animation.Animator) {
-                    if (animator === animation) {
+                    if (!stopping && animator === animation) {
                         animator = null
                         startAmbientEffects()
                     }
@@ -87,6 +97,31 @@ class PetalDetailEffectsView @JvmOverloads constructor(
             })
             start()
         }
+    }
+
+    private fun updateCoverGeometry(): Boolean {
+        val cover = coverView ?: return false
+        if (!cover.isAttachedToWindow || cover.width <= 0 || cover.height <= 0 ||
+            !cover.getGlobalVisibleRect(visibleRect)) {
+            return false
+        }
+        getLocationOnScreen(rootLocation)
+        cover.getLocationOnScreen(coverLocation)
+        val left = (coverLocation[0] - rootLocation[0]).toFloat()
+        val top = (coverLocation[1] - rootLocation[1]).toFloat()
+        coverBounds.set(left, top, left + cover.width, top + cover.height)
+        visibleCoverBounds.set(
+            (visibleRect.left - rootLocation[0]).toFloat(),
+            (visibleRect.top - rootLocation[1]).toFloat(),
+            (visibleRect.right - rootLocation[0]).toFloat(),
+            (visibleRect.bottom - rootLocation[1]).toFloat()
+        )
+        coverPath.reset()
+        coverPath.addRoundRect(coverBounds, coverCornerRadii, Path.Direction.CW)
+        centerX = coverBounds.centerX()
+        centerY = coverBounds.centerY()
+        radius = maxOf(cover.width, cover.height) * 0.72f
+        return !visibleCoverBounds.isEmpty
     }
 
     fun stop() {
