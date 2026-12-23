@@ -4,15 +4,15 @@
 
 - Source repository: `hostheges-fat/Ehviewer_ProMax`
 - Branch: `codex/ehviewerpromax-ui-20261222`
-- Latest source HEAD: `1902234fb70fb37f7fb6c40509e9cb3011566305`
+- Latest source HEAD: `a419c967ce1b48d92898a0f59988ec4261e575e3`
 - PR #1: open, Draft, unmerged. Do not merge without explicit user authorization.
 - Target: `ehviewer.pro.max`, `2026.12.23.13.00`, versionCode `114`; previous signed release is `2026.12.23.10.00` / code `113`, SHA-256 `d70e9418963494623ef04e459ffc0371d08e3aa4cec121b858cbfdb6c15fc3ad`.
 - Implemented so far: Compose Porcelain Petal theme/drawer/Hero, real existing navigation callbacks, live-data list adapter, cover accent extraction, list/detail transitions and decorative detail overlay, native card geometry, preference-header surface updates, and detail/download/history surface polish. The application remains hybrid Kotlin + existing Java/XML; it is not yet a full Kotlin/Compose rewrite.
-- Latest source push check: Actions run `51265147221` returned `action_required` with no build job. This is an owner approval gate, not a compiler result.
+- Latest source push check: Actions run `51265341293` returned `action_required`; its jobs endpoint reports `total_count: 0`. This is an owner approval gate, not a compiler result.
 - Local runtime has Java but no Gradle executable, Android SDK, `ANDROID_HOME` or `ANDROID_SDK_ROOT`; local Android build cannot run here.
 - Builder repo `hostheges-fat/Ginnungagap-Forge` is configured for version114 / 13.00, but `.ehviewer-release-revision` remains pinned to the previously accepted source `c45df7dcd075623737ebea4fc335657bd74e4919`. Do not move the release pin before visual/functional acceptance and explicit build readiness.
 - No APK for version114, no new APK hash/signature check, no visual screenshots, and no HONOR GT Pro / Android 17 overwrite test have been produced. These remain unverified.
-- Latest patch fixes recycled-row reading-progress updates and removes the unintended account-name Toast. A further patch is addressing duplicate in-flight cover-accent extraction listeners.
+- Latest patch fixes recycled-row reading-progress updates and removes the unintended account-name Toast. Fixed duplicate in-flight cover-accent extraction by queueing all listeners per image key and delivering the shared sampled color to each still-valid holder.
 - Next required external gate: repository owner approves the pending source Actions run. Once a real runner starts, report a Beijing-time ETA and inspect actual Gradle output; do not claim a Release build until that workflow produces it.
 
 ---
