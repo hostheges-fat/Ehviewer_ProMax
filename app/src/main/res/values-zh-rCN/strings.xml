@@ -1066,4 +1066,6 @@
 
     <string name="settings_header_about_summary">版本与反馈</string>
 
+    <string name="detail_comments_title">评论</string>
+
 </resources>
