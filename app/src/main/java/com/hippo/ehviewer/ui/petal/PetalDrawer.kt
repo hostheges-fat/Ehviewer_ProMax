@@ -53,8 +53,8 @@ class PetalDrawerState {
         private set
     var blackTheme by mutableStateOf(false)
         private set
-    fun setSelectedItem(@IdRes id: Int) { selectedItem=id }
-    fun setDrawerOpen(open: Boolean) { drawerOpen=open }
+    fun updateSelectedItem(@IdRes id: Int) { selectedItem=id }
+    fun updateDrawerOpen(open: Boolean) { drawerOpen=open }
     fun updateProfile(name:String, avatar:Drawable?, background:Drawable?, dark:Boolean, black:Boolean) {
         displayName=name; avatarDrawable=avatar; backgroundDrawable=background; darkTheme=dark; blackTheme=black
     }
