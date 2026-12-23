@@ -1,3 +1,18 @@
+# Current checkpoint — 2026-12-23 (drawer motion + AMOLED palette)
+
+- Source branch: `codex/ehviewerpromax-ui-20261222`; latest product-code commit: `89edc083682a7e4f6282deb0dcd793252716a123`.
+- PR #1 remains open / Draft / unmerged. Do not merge without explicit user authorization.
+- Drawer category switching: the selected-position indicator no longer uses the overshooting `PetalSpring`; it now moves for 260ms with `PetalEase`. Navigation IDs and callbacks are unchanged.
+- AMOLED drawer: `PetalTheme` now distinguishes Dark from Black. Black mode uses `#000000` for the drawer background and `#080808` for its surface; `MainActivity` passes the actual theme mode into the Compose drawer state.
+- Read-back verification passed for `PetalDrawer.kt`, `PetalTheme.kt`, and `MainActivity.java`. No Android compile or HONOR GT Pro runtime screenshot has been produced for these latest changes.
+- Build/test lane is exclusively `hostheges-fat/Ginnungagap-Forge`; never run Android Actions in the fork source repository `Ehviewer_ProMax`.
+- Forge workflow `.github/workflows/ehviewer-release.yml` is active. It triggers on a trusted `main` push that changes `.ehviewer-release-revision`, or manual dispatch with an exact 40-character source SHA. It builds `:app:assembleAppReleaseRelease`, checks package/version 114 and verifies the owner-pinned signing certificate using the existing Forge secrets.
+- Forge pin still points to accepted version-113 source `c45df7dcd075623737ebea4fc335657bd74e4919`. Do not move it until the current visual/functional candidate is ready for a signed Release build.
+- Fork-source Actions run `51265341293` was `action_required` with zero jobs; it is not a build result and must not be used again.
+- Target remains `ehviewer.pro.max`, version `2026.12.23.13.00`, versionCode `114`. No version-114 APK, new signer/hash verification, or post-update device test exists yet.
+
+---
+
 # Current checkpoint — 2026-12-23 (drawer motion + build lane)
 
 - Source branch: `codex/ehviewerpromax-ui-20261222`; latest product-code commit: `1984713ff301663b85b4a7dbf152af6e411a5209`.
