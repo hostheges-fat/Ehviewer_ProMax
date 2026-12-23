@@ -20,6 +20,10 @@
     <!-- ========== -->
     <style name="BaseTheme" parent="Theme.MaterialComponents.Light">
         <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorSecondary">@color/petal_primary</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorControlActivated">@color/petal_primary</item>
+        <item name="android:colorAccent">@color/petal_primary</item>
 
         <item name="popupWindowStyle">@color/popupWindow_background_light</item>
         <item name="android:navigationBarColor">@color/porcelain</item>
@@ -35,7 +39,7 @@
         <item name="dividerColor">@color/divider_light</item>
         <item name="toolbarColor">@color/porcelain</item>
         <item name="textColorThemePrimary">@color/colorPrimary</item>
-        <item name="textColorThemePrimary2">@color/loading_indicator_blue</item>
+        <item name="textColorThemePrimary2">@color/petal_deep</item>
         <item name="textColorThemeAccent">@color/colorAccent</item>
         <item name="drawableColorPrimary">@color/primary_drawable_light</item>
         <item name="drawableColorSecondary">@color/secondary_drawable_light</item>
@@ -90,6 +94,8 @@
     <!-- =============== -->
     <style name="BaseTheme.Dark" parent="Theme.MaterialComponents">
         <item name="colorPrimary">@color/petal_on_dark</item>
+        <item name="colorSecondary">@color/petal_on_dark</item>
+        <item name="colorOnSecondary">@color/dark_background</item>
         <item name="colorPrimaryDark">@color/dark_background</item>
         <item name="colorAccent">@color/petal_on_dark</item>
         <item name="colorControlActivated">@color/petal_on_dark</item>
@@ -255,9 +261,13 @@
 
     <style name="SplashTheme" parent="BaseTheme">
         <!-- 启动页属性 -->
-        <item name="android:windowBackground">@color/trans</item>
+        <item name="android:windowBackground">@color/porcelain</item>
+        <item name="android:navigationBarColor">@color/porcelain</item>
+        <item name="android:statusBarColor">@color/porcelain</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="windowNoTitle">true</item>
-        <item name="android:windowFullscreen">true</item>
     </style>
 
     <!-- ============ -->
