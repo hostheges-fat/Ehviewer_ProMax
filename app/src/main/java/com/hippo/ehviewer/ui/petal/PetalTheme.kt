@@ -23,11 +23,11 @@ internal val PetalSpring = CubicBezierEasing(0.2f, 1.35f, 0.4f, 1f)
 internal val PetalEase = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
 
 @Composable
-fun PetalTheme(dark: Boolean, content: @Composable () -> Unit) {
+fun PetalTheme(dark: Boolean, black: Boolean = false, content: @Composable () -> Unit) {
     val colors = if (dark) darkColorScheme(
         primary=PetalPalette.Highlight, onPrimary=Color.White,
-        background=PetalPalette.DarkBackground, onBackground=PetalPalette.DarkText,
-        surface=PetalPalette.DarkSurface, onSurface=PetalPalette.DarkText
+        background=if (black) Color.Black else PetalPalette.DarkBackground, onBackground=PetalPalette.DarkText,
+        surface=if (black) Color(0xFF080808) else PetalPalette.DarkSurface, onSurface=PetalPalette.DarkText
     ) else lightColorScheme(
         primary=PetalPalette.Primary, onPrimary=Color.White,
         background=PetalPalette.Background, onBackground=PetalPalette.Ink,
