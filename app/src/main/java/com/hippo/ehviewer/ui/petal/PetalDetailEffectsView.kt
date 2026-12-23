@@ -118,7 +118,7 @@ class PetalDetailEffectsView @JvmOverloads constructor(
     }
 
     private fun drawShimmer(canvas: Canvas) {
-        val phase = segment(progress, 0f, 550f / 1150f)
+        val phase = segment(progress, 60f / 1150f, 610f / 1150f)
         if (phase <= 0f || phase >= 1f) return
         val halfWidth = radius * 0.30f
         val x = centerX - radius * 2f + phase * radius * 4f
@@ -149,7 +149,7 @@ class PetalDetailEffectsView @JvmOverloads constructor(
             val inner = radius * (0.72f + stagger * 0.08f)
             val outer = radius * (0.92f + stagger * 0.72f)
             val alpha = (102f * (1f - ((stagger - 0.82f).coerceAtLeast(0f) / 0.18f)))
-                .toInt().coerceIn(0, 115)
+                .toInt().coerceIn(0, 102)
             paint.color = Color.argb(alpha, 255, 244, 248)
             canvas.drawLine(
                 centerX + cos(angle).toFloat() * inner,
