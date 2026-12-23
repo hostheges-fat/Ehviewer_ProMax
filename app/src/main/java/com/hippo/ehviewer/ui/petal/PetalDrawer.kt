@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.painterResource
@@ -87,10 +88,14 @@ private val destinations=listOf(
         val index=destinations.indexOfFirst { it.id==state.selectedItem }
         // Match the reference: a 400ms overshooting pop glide for the selected category.
         val offset by animateDpAsState((index.coerceAtLeast(0) * 48).dp, tween(400, easing = PetalSpring), label = "selected")
+        val drawerScroll = rememberScrollState()
+        val scrolled by remember {
+            derivedStateOf { with(LocalDensity.current) { drawerScroll.value.toDp() } }
+        }
         Box(Modifier.fillMaxWidth().weight(1f)) {
-            if(index>=0) Box(Modifier.fillMaxWidth().padding(horizontal=10.dp).offset(y=offset+10.dp).height(48.dp)
+            if(index>=0) Box(Modifier.fillMaxWidth().padding(horizontal=10.dp).offset(y=offset - scrolled + 10.dp).height(48.dp)
                 .background(Brush.linearGradient(listOf(PetalPalette.Deep,PetalPalette.Primary,PetalPalette.Highlight)),RoundedCornerShape(16.dp)))
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(10.dp)) {
+            Column(Modifier.fillMaxSize().verticalScroll(drawerScroll).padding(10.dp)) {
                 destinations.forEachIndexed { i,d ->
                     val selected=d.id==state.selectedItem
                     val enter by animateFloatAsState(if(state.drawerOpen) 1f else 0f,tween(400,delayMillis=i*35,easing=PetalEase),label="item-$i")
