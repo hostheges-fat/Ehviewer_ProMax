@@ -39,12 +39,18 @@ import com.hippo.ehviewer.R
 
 @Stable
 class PetalDrawerState {
-    var selectedItem by mutableIntStateOf(0); private set
-    var drawerOpen by mutableStateOf(false); private set
-    var displayName by mutableStateOf(""); private set
-    var avatarDrawable by mutableStateOf<Drawable?>(null); private set
-    var backgroundDrawable by mutableStateOf<Drawable?>(null); private set
-    var darkTheme by mutableStateOf(false); private set
+    var selectedItem by mutableIntStateOf(0)
+        private set
+    var drawerOpen by mutableStateOf(false)
+        private set
+    var displayName by mutableStateOf("")
+        private set
+    var avatarDrawable by mutableStateOf<Drawable?>(null)
+        private set
+    var backgroundDrawable by mutableStateOf<Drawable?>(null)
+        private set
+    var darkTheme by mutableStateOf(false)
+        private set
     fun setSelectedItem(@IdRes id: Int) { selectedItem=id }
     fun setDrawerOpen(open: Boolean) { drawerOpen=open }
     fun updateProfile(name:String, avatar:Drawable?, background:Drawable?, dark:Boolean) {
