@@ -117,3 +117,11 @@
 - The current visual follow-up removes the old green accent/splash treatment, replaces comment separator lines with glass cards and a deliberate empty state, and removes Settings divider rules in favor of grouped rounded tiles.
 - Source branch remains codex/ehviewerpromax-ui-20261222; PR #1 remains Draft and must not be merged without explicit user instruction.
 - See docs/NEXT_CHAT_HANDOFF.md for the exact latest commit, runner pin, artifact evidence, and pending build/device checks.
+
+## Latest verified Release — 2026-12-23
+
+- Signed Release 2026.12.23.10.00 / versionCode 113 succeeded in runner Actions run 51240147074.
+- Exact app source SHA: c45df7dcd075623737ebea4fc335657bd74e4919. APK SHA-256: d70e9418963494623ef04e459ffc0371d08e3aa4cec121b858cbfdb6c15fc3ad.
+- Package ID and owner-pinned signing certificate verification passed. The APK was downloaded and its SHA-256 independently matched the build provenance.
+- The user confirmed the prior version passed HONOR GT Pro / Android 17 device acceptance. The new version's in-place update over that installation has not been tested in this session; preserve this distinction.
+- PR #1 remains Draft and unmerged. Detailed artifact, runner and verification references are in docs/NEXT_CHAT_HANDOFF.md.
