@@ -76,7 +76,7 @@ class EhTopListScene : BaseScene() {
         val view = inflater.inflate(R.layout.scene_gallery_top_list, container, false)
 
         val spinner = view.findViewById<Spinner>(R.id.top_list_spinner)
-        spinner.setSelection(0)
+        spinner.setSelection(mPosition.coerceIn(0, 6))
         spinner.onItemSelectedListener = TopListKindSelectedListener()
 
         val frameLayout = view.findViewById<FrameLayout>(R.id.page_detail_view)
@@ -182,11 +182,7 @@ class EhTopListScene : BaseScene() {
         val info = ehTopListDetail?.get(index.coerceIn(0, 6))
         val latestGalleryTitle = if (info?.type == EhTopListDetail.ListType.GALLERY) {
             val newest = info.get(0)
-            if (newest != null && newest.length() > 0) {
-                newest.get(0)?.value.orEmpty()
-            } else {
-                ""
-            }
+            newest?.itemArray?.firstOrNull()?.value.orEmpty()
         } else {
             ""
         }
