@@ -13,6 +13,18 @@
 
 # 当前续接记录 — 2026-12-23（瓷白花笺继续开发）
 
+## Release 114 验证结果 — 2026-12-23
+
+- Forge Release run `51277242241`：success；源代码 SHA `af819368229015bcbb87347e742872cce609ab73`；真实执行 `:app:assembleAppReleaseRelease` 成功。
+- API 37 / Build Tools 37.0.0 安装、JDK21、固定签名材料准备、Release 编译、包元数据校验、固定证书校验、provenance 生成和 artifact 上传全部成功。
+- APK: `app-appRelease-release.apk`，34,104,401 bytes；包名 `ehviewer.pro.max`；版本 `2026.12.23.13.00`；versionCode `114`；compileSdk 37 / Android 17；非 debuggable 校验通过。
+- Forge `apksigner verify --verbose --print-certs` 通过；证书 SHA-256 与 Forge 受保护的 owner-pinned `EXPECTED_SIGNING_CERT_SHA256` 一致。构建流水线与已验收 version-113 使用同一固定签名身份配置。
+- APK SHA-256：`6f82dee27badf2274101bcd7a3b4bd4ace52db8f734643842a6b50472e8e5aae`。下载后的 Artifact provenance 中该值与本地重新计算结果一致；APK ZIP 完整性检查通过。
+- Artifact ID `17638134272`；artifact SHA-256 `88f260e21d344ddef8590109480e2d82727f25ad133a43cc6cfbe6df59b375d6`；run: https://github.com/hostheges-fat/Ginnungagap-Forge/actions/runs/51277242241
+- Forge pin 保持在产品源码 SHA `af819368229015bcbb87347e742872cce609ab73`；版本 114 APK 已构建，不代表已在 HONOR GT Pro 完成覆盖安装。
+- 仍需真机验证从版本 113 原位更新、账户/Cookie/收藏/历史/下载数据保留，以及抽屉/详情动效观感；不可声称这些设备项目已通过。PR #1 继续保持 Draft / open / unmerged。
+
+
 - 当前源码工作分支：`codex/ehviewerpromax-ui-20261222`；本节写入前最新源码提交：`7fad0f3d575fd223de433e2ce0f38946bfe094ed`。
 - PR #1 继续保持 open / Draft / unmerged。
 - `PetalDrawer.kt` 的分类选中条现为 400ms `PetalSpring`，与 HTML 样板 pop 曲线和时长一致；滚动菜单时高亮块同步扣除实际滚动距离，避免滚动后高亮与菜单项错位。现有导航 ID、Scene 路由和数据加载均未改。
