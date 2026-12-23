@@ -1,6 +1,38 @@
 package com.hippo.ehviewer.ui.scene.gallery.list
 
 import android.content.ClipData
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.DialogInterface
@@ -33,51 +65,123 @@ class GalleryListSceneDialog(val baseScene: BaseScene) {
         this.tagName = tagName
     }
 
-    fun showTagLongPressDialog(ehTags: EhTagDatabase?) {
-        val temp: String?
-        val index = tagName!!.indexOf(':')
-        temp = if (index >= 0) {
-            tagName!!.substring(index + 1)
-        } else {
-            tagName
-        }
-        val title = if (Settings.getShowTagTranslations()) {
-            TagTranslationUtil.getTagCN(tagName, ehTags) + "(" + tagName + ")"
-        } else {
-            tagName
-        }
-        val builder = AlertDialog.Builder(
-            context!!
-        )
-            .setTitle(title)
-            .setItems(
-                R.array.tag_menu_entries
-            ) { _: DialogInterface?, which: Int ->
-                when (which) {
-                    0 -> UrlOpener.openUrl(
-                        context, EhUrl.getTagDefinitionUrl(temp), false
-                    )
+    private var activeTagSheet: BottomSheetDialog? = null
 
-                    1 -> showFilterTagDialog()
+    fun showTagLongPressDialog(ehTags: EhTagDatabase?) {
+        val ctx = context ?: return
+        val currentTag = tagName ?: return
+        val separator = currentTag.indexOf(':')
+        val definitionTag = if (separator >= 0) currentTag.substring(separator + 1) else currentTag
+        val title = if (Settings.getShowTagTranslations()) {
+            TagTranslationUtil.getTagCN(currentTag, ehTags) + " (" + currentTag + ")"
+        } else {
+            currentTag
+        }
+        val entries = ctx.resources.getStringArray(R.array.tag_menu_entries)
+        val loggedIn = Settings.isLogin()
+
+        activeTagSheet?.dismiss()
+        val dialog = BottomSheetDialog(ctx)
+        activeTagSheet = dialog
+        val composeView = ComposeView(ctx).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            setContent {
+                PetalTheme(
+                    dark = Settings.getTheme() != Settings.THEME_LIGHT,
+                    black = Settings.getTheme() == Settings.THEME_BLACK
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                MaterialTheme.colorScheme.surface,
+                                RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+                            )
+                            .navigationBarsPadding()
+                            .padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .padding(bottom = 2.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f))
+                                .fillMaxWidth(0.10f)
+                                .height(4.dp)
+                        )
+                        Text(
+                            text = title.orEmpty(),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        PetalTagActionRow(
+                            firstLabel = entries[0],
+                            firstPrimary = false,
+                            firstAction = {
+                                dialog.dismiss()
+                                UrlOpener.openUrl(ctx, EhUrl.getTagDefinitionUrl(definitionTag), false)
+                            },
+                            secondLabel = entries[1],
+                            secondPrimary = true,
+                            secondAction = {
+                                dialog.dismiss()
+                                showFilterTagDialog()
+                            }
+                        )
+                        PetalTagActionRow(
+                            firstLabel = ctx.getString(R.string.copy_tag),
+                            firstPrimary = false,
+                            firstAction = {
+                                dialog.dismiss()
+                                copyTag(currentTag)
+                            },
+                            secondLabel = if (loggedIn) ctx.getString(R.string.subscription_watched) else null,
+                            secondPrimary = true,
+                            secondAction = if (loggedIn) {
+                                {
+                                    dialog.dismiss()
+                                    requestTag(currentTag, true)
+                                }
+                            } else null
+                        )
+                        if (loggedIn) {
+                            PetalTagActionRow(
+                                firstLabel = ctx.getString(R.string.subscription_hidden),
+                                firstPrimary = false,
+                                firstAction = {
+                                    dialog.dismiss()
+                                    requestTag(currentTag, false)
+                                }
+                            )
+                        }
+                    }
                 }
             }
-        if (!Settings.isLogin()) {
-            builder.setNegativeButton(
-                R.string.copy_tag
-            ) { _: DialogInterface?, _: Int -> copyTag(tagName) }
-                .show()
-        } else {
-            builder.setNeutralButton(
-                R.string.copy_tag
-            ) { _: DialogInterface?, _: Int -> copyTag(tagName) }
-                .setNegativeButton(
-                    R.string.subscription_watched
-                ) { _: DialogInterface?, _: Int -> requestTag(tagName, true) }
-                .setPositiveButton(
-                    R.string.subscription_hidden
-                ) { _: DialogInterface?, _: Int -> requestTag(tagName, false) }
-                .show()
         }
+        dialog.setContentView(composeView)
+        dialog.setCanceledOnTouchOutside(true)
+        dialog.setOnDismissListener {
+            if (activeTagSheet === dialog) activeTagSheet = null
+        }
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setGravity(Gravity.BOTTOM)
+        dialog.setOnShowListener {
+            val sheet = dialog.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)
+            sheet?.setBackgroundColor(Color.TRANSPARENT)
+            if (sheet != null) {
+                BottomSheetBehavior.from(sheet).apply {
+                    skipCollapsed = true
+                    state = BottomSheetBehavior.STATE_EXPANDED
+                }
+            }
+            dialog.window?.setLayout(
+                android.view.WindowManager.LayoutParams.MATCH_PARENT,
+                android.view.WindowManager.LayoutParams.WRAP_CONTENT
+            )
+        }
+        dialog.show()
     }
 
     private fun showFilterTagDialog() {
@@ -167,5 +271,72 @@ class GalleryListSceneDialog(val baseScene: BaseScene) {
 
         override fun onCancel() {
         }
+    }
+}
+
+@Composable
+private fun PetalTagActionRow(
+    firstLabel: String,
+    firstPrimary: Boolean,
+    firstAction: () -> Unit,
+    secondLabel: String? = null,
+    secondPrimary: Boolean = false,
+    secondAction: (() -> Unit)? = null
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        PetalTagAction(
+            label = firstLabel,
+            primary = firstPrimary,
+            onClick = firstAction,
+            modifier = Modifier.weight(1f)
+        )
+        if (secondLabel != null && secondAction != null) {
+            PetalTagAction(
+                label = secondLabel,
+                primary = secondPrimary,
+                onClick = secondAction,
+                modifier = Modifier.weight(1f)
+            )
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun PetalTagAction(
+    label: String,
+    primary: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val background = if (primary) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.secondaryContainer
+    }
+    val foreground = if (primary) {
+        MaterialTheme.colorScheme.onPrimary
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
+    Box(
+        modifier = modifier
+            .height(48.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(background)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            color = foreground,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
