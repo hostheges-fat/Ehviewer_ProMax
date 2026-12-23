@@ -1,5 +1,15 @@
 # 最新接力检查点 — 2026-12-23（深度工作协议已纳入仓库）
 
+# 当前续接记录 — 2026-12-23（资源格式兼容修复）
+
+- 最新产品源码提交：`f8f0e4a72b8ca7772d7797325b96c116bd74f121`。
+- Forge run `51277400877` 已通过 Kotlin/Java 编译阶段，但 Android 资源合并发现多语言字符串使用非位置参数（例如 `%1s`、`%s ... %s`），AAPT 因此拒绝打包。
+- 已统一修正 `scene_download_title`、`scene_download_title_new` 与 `wifi_server_opened` 的格式占位符：按原顺序改为 `%1$s` / `%2$s`。涉及默认英文、简体/繁体中文、日语、德语、西班牙语、韩语、泰语等资源。
+- 文案、参数顺序和运行行为没有改变；修改只让 Android 格式字符串声明明确，避免资源合并阶段报错。
+- 当前 Biometric 依赖保持稳定版 `1.4.0`；API 37 移除平台 FingerprintManager 的安全页兼容实现仍然保留。
+- 本次资源修复尚未经过新 Forge Release 运行；必须继续完成 signed Release、包名/114版本、固定证书和 SHA-256 验证，不能把上次资源失败的 run 当成 APK。
+- PR #1 仍 open / Draft / unmerged。
+
 # 当前续接记录 — 2026-12-23（Biometric 1.4.0 稳定版与 API 37 兼容）
 
 - 最新源码提交：`66cb5f9c973c772e3030a61e665d70d2a2e182b2`。
