@@ -19,10 +19,8 @@ package com.hippo.ehviewer.ui.scene;
 import android.content.Context;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
-import android.hardware.fingerprint.FingerprintManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.CancellationSignal;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -30,6 +28,9 @@ import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
 import com.hippo.ehviewer.R;
 import com.hippo.ehviewer.Settings;
 import com.hippo.ehviewer.ui.MainActivity;
@@ -41,6 +42,7 @@ import com.hippo.lib.yorozuya.AssertUtils;
 import com.hippo.lib.yorozuya.ObjectUtils;
 import com.hippo.lib.yorozuya.ViewUtils;
 import java.util.List;
+import java.util.concurrent.Executor;
 
 public class SecurityScene extends SolidScene implements
         LockPatternView.OnPatternListener, ShakeDetector.OnShakeListener {
@@ -59,9 +61,9 @@ public class SecurityScene extends SolidScene implements
     private Sensor mAccelerometer;
     private ShakeDetector mShakeDetector;
     @Nullable
-    private FingerprintManager mFingerprintManager;
-
-    private CancellationSignal mFingerprintCancellationSignal;
+    private BiometricPrompt mBiometricPrompt;
+    @Nullable
+    private BiometricPrompt.PromptInfo mBiometricPromptInfo;
 
     private int mRetryTimes;
 
@@ -85,7 +87,48 @@ public class SecurityScene extends SolidScene implements
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            mFingerprintManager = context.getSystemService(FingerprintManager.class);
+            MainActivity activity = getActivity2();
+            if (activity != null && SetSecurityActivity.isBiometricAuthAvailable(activity)) {
+                Executor executor = ContextCompat.getMainExecutor(activity);
+                mBiometricPrompt = new BiometricPrompt(activity, executor,
+                        new BiometricPrompt.AuthenticationCallback() {
+                            @Override
+                            public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                                if (mFingerprintIcon == null) return;
+                                if (errorCode == BiometricPrompt.ERROR_CANCELED
+                                        || errorCode == BiometricPrompt.ERROR_USER_CANCELED
+                                        || errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
+                                    mFingerprintIcon.setImageResource(R.drawable.ic_fp_40px);
+                                } else {
+                                    fingerprintError(true);
+                                }
+                            }
+
+                            @Override
+                            public void onAuthenticationFailed() {
+                                fingerprintError(false);
+                            }
+
+                            @Override
+                            public void onAuthenticationSucceeded(
+                                    @NonNull BiometricPrompt.AuthenticationResult result) {
+                                if (mFingerprintIcon == null) return;
+                                mFingerprintIcon.setImageResource(R.drawable.fingerprint_success);
+                                mFingerprintIcon.postDelayed(() -> {
+                                    if (getEHContext() != null && isAdded()) {
+                                        startSceneForCheckStep(CHECK_STEP_SECURITY, getArguments());
+                                        finish();
+                                    }
+                                }, SUCCESS_DELAY_MILLIS);
+                            }
+                        });
+                mBiometricPromptInfo = new BiometricPrompt.PromptInfo.Builder()
+                        .setTitle(activity.getString(R.string.app_name))
+                        .setSubtitle(activity.getString(R.string.security_biometric_prompt_subtitle))
+                        .setNegativeButtonText(activity.getString(android.R.string.cancel))
+                        .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                        .build();
+            }
         }
 
         if (null == savedInstanceState) {
@@ -113,37 +156,8 @@ public class SecurityScene extends SolidScene implements
         }
 
         if (isFingerprintAuthAvailable()) {
-            mFingerprintCancellationSignal = new CancellationSignal();
-            // The line below prevents the false positive inspection from Android Studio
-            // noinspection ResourceType
-            mFingerprintManager.authenticate(null, mFingerprintCancellationSignal, 0,
-                    new FingerprintManager.AuthenticationCallback() {
-                        @Override
-                        public void onAuthenticationError(int errMsgId, CharSequence errString) {
-                            fingerprintError(true);
-                        }
-
-                        @Override
-                        public void onAuthenticationFailed() {
-                            fingerprintError(false);
-                        }
-
-                        @Override
-                        public void onAuthenticationSucceeded(
-                                FingerprintManager.AuthenticationResult result) {
-                            mFingerprintIcon.setImageResource(R.drawable.fingerprint_success);
-                            mFingerprintIcon.postDelayed(new Runnable() {
-                                @Override
-                                public void run() {
-                                    if (getEHContext() != null && isAdded()) {
-                                        startSceneForCheckStep(CHECK_STEP_SECURITY, getArguments());
-                                        finish();
-                                    }
-                                }
-                            }, SUCCESS_DELAY_MILLIS);
-
-                        }
-                    }, null);
+            mFingerprintIcon.setImageResource(R.drawable.ic_fp_40px);
+            mBiometricPrompt.authenticate(mBiometricPromptInfo);
         }
     }
 
@@ -154,9 +168,8 @@ public class SecurityScene extends SolidScene implements
         if (null != mShakeDetector) {
             mSensorManager.unregisterListener(mShakeDetector);
         }
-        if (isFingerprintAuthAvailable() && mFingerprintCancellationSignal != null) {
-            mFingerprintCancellationSignal.cancel();
-            mFingerprintCancellationSignal = null;
+        if (mBiometricPrompt != null) {
+            mBiometricPrompt.cancelAuthentication();
         }
     }
 
@@ -241,10 +254,13 @@ public class SecurityScene extends SolidScene implements
     private boolean isFingerprintAuthAvailable() {
         // The line below prevents the false positive inspection from Android Studio
         // noinspection ResourceType
+        Context context = getEHContext();
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
                 && Settings.getEnableFingerprint()
-                && mFingerprintManager != null
-                && SetSecurityActivity.hasEnrolledFingerprints(mFingerprintManager);
+                && context != null
+                && mBiometricPrompt != null
+                && mBiometricPromptInfo != null
+                && SetSecurityActivity.isBiometricAuthAvailable(context);
     }
 
     private Runnable mResetFingerprintRunnable = new Runnable() {
