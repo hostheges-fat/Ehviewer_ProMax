@@ -821,7 +821,7 @@
     <string name="wifi_server_send_fail">Nachricht konnte nicht gesendet werden: %s</string>
     <string name="wifi_server_receive_message">Nachricht empfangen: %s</string>
     <string name="wifi_server_receive_message_unknown">unbekannter Datentyp</string>
-    <string name="wifi_server_opened">Hotspot wurde geöffnet SSID: %1s \n%2s</string>
+    <string name="wifi_server_opened">Hotspot wurde geöffnet SSID: %1$s \n%2$s</string>
     <string name="wifi_server_closed">Hotspot wurde geschlossen</string>
     <string name="wifi_server_password">Passwort: %s</string>
     <string name="wifi_server_no_permission">Unzureichende Berechtigung, bitte Berechtigung erteilen</string>
