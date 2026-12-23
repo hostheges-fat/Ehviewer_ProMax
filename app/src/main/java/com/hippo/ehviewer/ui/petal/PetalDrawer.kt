@@ -51,10 +51,12 @@ class PetalDrawerState {
         private set
     var darkTheme by mutableStateOf(false)
         private set
+    var blackTheme by mutableStateOf(false)
+        private set
     fun setSelectedItem(@IdRes id: Int) { selectedItem=id }
     fun setDrawerOpen(open: Boolean) { drawerOpen=open }
-    fun updateProfile(name:String, avatar:Drawable?, background:Drawable?, dark:Boolean) {
-        displayName=name; avatarDrawable=avatar; backgroundDrawable=background; darkTheme=dark
+    fun updateProfile(name:String, avatar:Drawable?, background:Drawable?, dark:Boolean, black:Boolean) {
+        displayName=name; avatarDrawable=avatar; backgroundDrawable=background; darkTheme=dark; blackTheme=black
     }
 }
 interface PetalDrawerActions {
@@ -65,7 +67,7 @@ interface PetalDrawerActions {
 class PetalDrawerHost(view:ComposeView,state:PetalDrawerState,actions:PetalDrawerActions) {
     init {
         view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        view.setContent { PetalTheme(state.darkTheme) { DrawerContent(state,actions) } }
+        view.setContent { PetalTheme(state.darkTheme, state.blackTheme) { DrawerContent(state,actions) } }
     }
 }
 private data class Destination(@IdRes val id:Int,@StringRes val title:Int,@DrawableRes val icon:Int)
