@@ -1,3 +1,32 @@
+# Current checkpoint — 2026-12-23 (list, drawer, detail motion)
+
+- Source branch: `codex/ehviewerpromax-ui-20261222`; latest HEAD: `44a8ad7baa9c0698ef4a1cd728986592296fbe93`.
+- PR #1 remains open / Draft / unmerged. Do not merge without explicit user authorization.
+- Build/test lane: **only** `hostheges-fat/Ginnungagap-Forge`. Never trigger Android Actions in the fork source repository `Ehviewer_ProMax`.
+- Forge workflow `.github/workflows/ehviewer-release.yml` is the correct Ehviewer workflow. It fetches an exact public source SHA, builds `:app:assembleAppReleaseRelease`, verifies package `ehviewer.pro.max`, versionName `2026.12.23.13.00`, versionCode `114`, non-debuggable status, fixed owner signing certificate, then publishes APK + provenance.
+- Forge workflow `.github/workflows/build-and-test.yml` is for a different source layout (`source/ASGARD/build.gradle.kts`) and must not be used for Ehviewer. The Ehviewer Release workflow currently does not run JVM unit tests.
+- Forge pin `.ehviewer-release-revision` remains at the accepted version-113 SHA `c45df7dcd075623737ebea4fc335657bd74e4919`. Do not advance this pin until the visual/functional candidate is ready for the signed Release build. Manual workflow dispatch is supported in YAML, but the current GitHub connector exposes no workflow-dispatch action.
+- The abandoned source-fork Actions run `51265341293` was `action_required` with zero jobs; it was not a build and must not be used again.
+
+## UI work in the current continuation
+
+- Drawer category indicator: removed the overshoot; now uses 260ms `PetalEase`. Existing nav IDs and callbacks remain unchanged.
+- Theme: Compose drawer now distinguishes Dark from AMOLED; AMOLED uses black `#000000` background and `#080808` surface.
+- Gallery list: cover proportion now matches the sample's 100:138 ratio; card inner padding is 10dp, title gap 14dp, and category label is a rounded pill while retaining the live category color and existing text/metadata/actions. Existing RecyclerView data and click handlers remain.
+- Detail transition effects: total burst is 1150ms; shimmer 550ms, rays start at 220ms for 700ms, 16 particles start at 300ms for 850ms and travel 90–225dp, white ring starts at 320ms for 650ms and scales 0.3→2.6. Title starts at 300ms; detail sections start at 420ms with 60ms stagger, 450ms duration and 28dp lift. Existing gallery detail and reader/download actions remain untouched.
+- Cover accent extraction now recycles a temporary hardware-bitmap copy in `finally`, including when extraction fails.
+- Read-back verified the changed source files and the Gradle metadata. No Android compile or runtime screenshot was produced in this continuation.
+
+## Release/acceptance state
+
+- `app/build.gradle` confirms `applicationId=ehviewer.pro.max`, `versionName=2026.12.23.13.00`, `versionCode=114`.
+- Still no version-114 APK, signature/hash verification, HONOR GT Pro Android 17 install, or account/Cookie/favorites/history/download persistence test.
+- Preserve the network freeze zone, persisted preference keys, existing Java Scene navigation, app data and database. Do not replace the business layer with Compose.
+- Next: continue comparing list/detail surfaces against `ehviewer-motion-demo.html`; once the candidate is visually/behaviorally ready, update only the Forge revision pin to this exact source SHA and inspect the resulting real signed Release artifact. Then run the HONOR GT Pro in-place upgrade and functional checks.
+- Never call the old fork workflow. Never claim build/test success without the actual Forge run and device evidence.
+
+---
+
 # Current checkpoint — 2026-12-23 (drawer motion + AMOLED palette)
 
 - Source branch: `codex/ehviewerpromax-ui-20261222`; latest product-code commit: `89edc083682a7e4f6282deb0dcd793252716a123`.
