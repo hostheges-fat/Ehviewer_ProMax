@@ -17,6 +17,9 @@ public class BasePreferenceFragmentCompat extends PreferenceFragmentCompat {
     private SettingsActivity settingsActivity;
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
+        // Prefer grouped surfaces and whitespace over the stock full-width preference rules.
+        setDivider(null);
+        setDividerHeight(0);
     }
 
     private void setBaseStyle(Preference preference) {
