@@ -1994,8 +1994,22 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ValueAnimator.areAnimatorsEnabled()) return;
 
             View[] sections = new View[]{mInfo, mActions, mTags, mComments, mPreviews};
-            float offset = 16f * getResources().getDisplayMetrics().density;
-            long delay = 0L;
+            float offset = 28f * getResources().getDisplayMetrics().density;
+            if (mTitle != null && mTitle.getVisibility() == View.VISIBLE) {
+                mTitle.animate().cancel();
+                mTitle.setAlpha(0f);
+                mTitle.setScaleX(2f);
+                mTitle.setScaleY(2f);
+                mTitle.setTranslationX(14f * getResources().getDisplayMetrics().density);
+                mTitle.setTranslationY(-18f * getResources().getDisplayMetrics().density);
+                mTitle.setRotation(12f);
+                mTitle.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                        .translationX(0f).translationY(0f).rotation(0f)
+                        .setStartDelay(300L).setDuration(450L)
+                        .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 1.35f, 0.4f, 1f))
+                        .start();
+            }
+            long delay = 420L;
             for (View section : sections) {
                 if (section == null || section.getVisibility() != View.VISIBLE) continue;
                 section.animate().cancel();
@@ -2006,7 +2020,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
                         .translationY(0f)
                         .setStartDelay(delay)
                         .setDuration(450L)
-                        .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f))
+                        .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 1.35f, 0.4f, 1f))
                         .start();
                 delay += 60L;
             }
