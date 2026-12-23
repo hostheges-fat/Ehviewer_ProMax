@@ -2098,7 +2098,7 @@ public class GalleryDetailScene extends BaseScene implements View.OnClickListene
         for (int start = 0; start < value.length();) {
             int codePoint = value.codePointAt(start);
             int end = start + Character.charCount(codePoint);
-            if (codePoint != '\\n' && codePoint != '\\r') {
+            if (codePoint != '\n' && codePoint != '\r') {
                 PetalTitleCharacterSpan span = new PetalTitleCharacterSpan(density);
                 animated.setSpan(span, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 spans.add(span);
