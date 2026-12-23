@@ -1,3 +1,57 @@
+# 最新接力检查点 — 2026-12-23（深度工作协议已纳入仓库）
+
+> 本节优先于下方历史记录。新话题先读根目录 `AGENTS.md`、`docs/DEEP_WORK_PROTOCOL.md`、本文件，再核对 GitHub 实时状态。不要沿用旧记录里的 HEAD 或构建状态。
+
+## 当前工程状态
+
+- 源码仓库：`hostheges-fat/Ehviewer_ProMax`
+- 工作分支：`codex/ehviewerpromax-ui-20261222`
+- 本轮开始整理协议前，最新 UI 实现提交：`b50231e50cc43257c6fdc4496f619a69c183fb88`
+- 本轮新增深度工作协议：`docs/DEEP_WORK_PROTOCOL.md`，提交 `3441acae8e02a09a320f6c196c04c63f1342ca56`
+- 根目录 `AGENTS.md` 已新增每轮强制遵循该协议的规则，提交 `fd4c933d7dcc4114b5864c6d6f3d11246fe3a1d0`
+- PR #1：open / Draft / unmerged；未经用户明确授权不得合并。
+- 目标设备：HONOR GT Pro / Android 17；简体中文。
+- 目标版本：包名 `ehviewer.pro.max`，版本名 `2026.12.23.13.00`，versionCode `114`。
+
+## 新增的 UI 实现（仅源码读回，尚未编译验证）
+
+- 抽屉分类指示器改为 260ms `PetalEase`，消除旧弹簧过冲；导航 ID 和原点击处理保留。
+- AMOLED 抽屉使用纯黑背景和近黑表面。
+- 画廊列表卡片调整封面比例、内边距、标题间距和分类圆角标签，继续沿用原数据、分类色、图片加载与点击逻辑。
+- 详情封面特效增加 1150ms 的光带/射线/粒子/光环时序，以及持续的封面内全息光带和星点闪烁；临时硬件位图副本在异常时也会回收。
+- 首页 Hero 增加轻微缩放和位置漂移。
+- 标签长按菜单从旧 AlertDialog 改为 Compose Petal 风格底部操作面板；定义、添加过滤、复制、已登录时的关注/隐藏订阅动作仍然连接原有处理函数。
+- 关键提交：`9fac2befdb1181da44237623587ae5918915e693`（封面环境光效）、`102ed6b6dc7c265b9ab6238450641aa7bfd05203`（标签操作面板）、`5d6ccaec321dacf9ea1867467e465936fb202ab4`（Hero 漂移）、`b50231e50cc43257c6fdc4496f619a69c183fb88`（详情光效时间修正）。
+- 以上改动均已从 GitHub 读回核对；**没有** Android 编译、APK、运行截图或 HONOR 真机回归结果。不可声称通过测试。
+
+## 思考与工作方法（每轮强制）
+
+- 方法来源：`richards199999/Thinking-Claude` 的自适应深度分析、问题拆解、多假设比较、证据核对、错误修正、知识综合、模式识别、进度追踪和递归验证。
+- 上游 README 已声明项目退役；本项目只吸收其思考协议，不复制浏览器扩展。
+- 每轮遵循 `docs/DEEP_WORK_PROTOCOL.md`：理解 → 建模 → 多方案 → 取证 → 决策 → 执行 → 验证/反证 → 综合 → 交付。
+- 对用户提供结论、关键证据、方案取舍、置信度、未验证事项和风险；不输出私有逐字思维独白或内部草稿。分析深度按任务风险和复杂度调整。
+- 复杂任务必须交叉核对、考虑反例和边界条件；简单任务快速完成，但不能降低事实标准。
+
+## 构建通道（不可更改）
+
+- 所有 Ehviewer Android 构建与测试只放在公开仓库 `hostheges-fat/Ginnungagap-Forge`。
+- 绝不能在源码 Fork `Ehviewer_ProMax` 的 Actions 里构建或测试。
+- 正确工作流：Forge 的 `.github/workflows/ehviewer-release.yml`；`.github/workflows/build-and-test.yml` 面向另一项目的 `ASGARD/build.gradle.kts` 结构，不适用于本项目。
+- Forge 的 `.ehviewer-release-revision` 仍固定为已验收版本 113 源码 `c45df7dcd075623737ebea4fc335657bd74e4919`。当前视觉候选还未完成验收，不要提前移动 Release pin。
+- Forge Release 工作流按固定签名证书核验，构建 `:app:assembleAppReleaseRelease`，验证包名、版本、versionCode、非 debuggable、签名指纹并生成 SHA-256。
+- 之前源码 Fork 的 Actions run `51265341293` 是 `action_required` 且没有 jobs；不得再用它做构建，也不要再让用户去批准那个 Fork workflow。
+- 当前仍无 version 114 APK、无签名/哈希检查、无视觉截图、无覆盖安装和账户/Cookie/收藏/历史/下载保留测试。
+
+## 新话题的直接接力顺序
+
+1. 读取 `AGENTS.md`、`docs/DEEP_WORK_PROTOCOL.md`、本 handoff 和 `ehviewer-motion-demo.html`；核验源码分支、PR #1、Forge pin 与工作流实时状态。
+2. 从现有代码和 HTML 样板继续做视觉映射；逐屏推进，不重写业务层，不再重复需求整理。
+3. 对新改动进行针对性复核，重点检查 Compose API、Android 生命周期、动画清理、RecyclerView 复用、无障碍和原事件处理。
+4. 视觉候选准备好后，才用 Forge 的正确工作流启动 Release；核验 version 114 APK、证书、SHA-256 和源码 SHA。
+5. 最后在 HONOR GT Pro / Android 17 做覆盖安装及登录/Cookie/收藏/历史/下载/阅读回归。没有真机证据就明确标为未验收。
+
+---
+
 # Current checkpoint — 2026-12-23 (list, drawer, detail motion)
 
 - Source branch: `codex/ehviewerpromax-ui-20261222`; latest HEAD: `44a8ad7baa9c0698ef4a1cd728986592296fbe93`.
