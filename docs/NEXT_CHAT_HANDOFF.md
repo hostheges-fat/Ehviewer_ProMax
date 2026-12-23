@@ -348,3 +348,11 @@
 - Latest source commit before this handoff update: cf5fea85c9de3c7a9fde05a8c12cb051da56c1b4. Latest runner workflow commit: 0a4450931e21d95a75fbb2d8e19f6fff078f6de9.
 - Static read-back checks passed for version fields, opaque splash, comment card/empty-state surfaces, removal of comment divider decoration, removal of Settings divider attributes, three theme secondary accents, and replacement of identified legacy green hex tokens. Android Release build and the new APK's signer/metadata/SHA-256 are pending.
 - The previous Release APK is not the new version and must not be presented as the current deliverable. Next action: pin this exact source commit in runner .ehviewer-release-revision, trigger the signed Release workflow, inspect all logs and artifacts, and then run the new in-place upgrade check on HONOR GT Pro if the device is available.
+
+## Release dispatch checkpoint — 2026-12-23
+
+- Final app-source commit for the requested UI/version changes: c45df7dcd075623737ebea4fc335657bd74e4919. This includes the additional global Settings divider removal in BasePreferenceFragmentCompat.
+- Runner workflow commit: 0a4450931e21d95a75fbb2d8e19f6fff078f6de9. Runner source-pin commit: bb6ddd15d436a44b09215fb8ca3244633b8e3ccb; .ehviewer-release-revision points to the exact app-source commit above.
+- The runner workflow is active and accepts workflow_dispatch with a required full source SHA. The connector can read GitHub Actions state but has no workflow-dispatch write action. A push made through the connected GitHub file API updated the pin but did not create a runner workflow run. Do not report that a Release build has started.
+- The source PR check for commit 8d4c0be4d7d0e19f432cb7fc2e1a78194d1ce5ba is action_required with zero jobs; this is not a Release build. PR #1 remains Draft and unmerged.
+- The one remaining external action is to manually dispatch the active runner workflow for source SHA c45df7dcd075623737ebea4fc335657bd74e4919 in GitHub Actions. Once a run exists, inspect the actual Gradle task, signing verification, artifact, and new APK metadata before proceeding.
