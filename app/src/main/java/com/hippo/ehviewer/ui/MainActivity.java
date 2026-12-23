@@ -775,7 +775,12 @@ public final class MainActivity extends StageActivity
     @Override public void onSelect(int id){
         if(mNavView==null)return;
         MenuItem item=mNavView.getMenu().findItem(id);
-        if(item!=null&&!item.isChecked()&&onNavigationItemSelected(item))setNavCheckedItem(id);
+        if(item==null)return;
+        if(item.isChecked()){
+            if(mDrawerLayout!=null)mDrawerLayout.closeDrawers();
+            return;
+        }
+        if(onNavigationItemSelected(item))setNavCheckedItem(id);
     }
     @Override public void onAvatarClick(){onAvatarChange();}
     @Override public void onBackgroundClick(){onBackgroundChange();}

@@ -711,7 +711,7 @@ public final class GalleryListScene extends BaseScene
         fastScroller.setPadding(fastScroller.getPaddingLeft(),fastScroller.getPaddingTop()+paddingTopSB+heroInset,
                 fastScroller.getPaddingRight(),fastScroller.getPaddingBottom());
 
-        refreshLayout.setHeaderTranslationY(paddingTopSB);
+        refreshLayout.setHeaderTranslationY(paddingTopSB + heroInset);
 
         mLeftDrawable = new DrawerArrowDrawable(context, AttrResources.getAttrColor(context, R.attr.drawableColorPrimary));
         mRightDrawable = new AddDeleteDrawable(context, AttrResources.getAttrColor(context, R.attr.drawableColorPrimary));
