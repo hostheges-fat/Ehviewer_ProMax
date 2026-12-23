@@ -109,3 +109,11 @@
 - 未完成必须给北京时间预计回报时间；只有 Runner 已启动且能估算时才给具体时间。无法估时就说明“Runner 未启动”和唯一解除动作，不得编造。
 - 不发连续的“进度播报”刷屏。能在本轮直接执行的动作全部执行完，再统一汇报。
 - 当前遇到 GitHub Actions `action_required` 时，必须确认是否需要仓库所有者在 Actions 页面点击批准；没有 Runner/job 就不能谎报构建失败或成功。
+
+## Current continuation checkpoint — 2026-12-23
+
+- The last device-tested release is version 2026.12.22.3.00 / code 112; the user confirms HONOR GT Pro / Android 17 acceptance.
+- Current in-progress target is signed Release 2026.12.23.10.00 / code 113, same package ID and same fixed signing identity. It must be verified as a true in-place update before claiming account/session/database preservation.
+- The current visual follow-up removes the old green accent/splash treatment, replaces comment separator lines with glass cards and a deliberate empty state, and removes Settings divider rules in favor of grouped rounded tiles.
+- Source branch remains codex/ehviewerpromax-ui-20261222; PR #1 remains Draft and must not be merged without explicit user instruction.
+- See docs/NEXT_CHAT_HANDOFF.md for the exact latest commit, runner pin, artifact evidence, and pending build/device checks.
