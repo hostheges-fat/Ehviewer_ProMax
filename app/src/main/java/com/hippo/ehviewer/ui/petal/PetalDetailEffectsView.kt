@@ -101,7 +101,7 @@ class PetalDetailEffectsView @JvmOverloads constructor(
     private fun updateCoverGeometry(): Boolean {
         val cover = coverView ?: return false
         if (!cover.isAttachedToWindow || cover.width <= 0 || cover.height <= 0 ||
-            !cover.getGlobalVisibleRect(visibleRect)) {
+            !cover.getLocalVisibleRect(visibleRect)) {
             return false
         }
         getLocationOnScreen(rootLocation)
@@ -110,10 +110,10 @@ class PetalDetailEffectsView @JvmOverloads constructor(
         val top = (coverLocation[1] - rootLocation[1]).toFloat()
         coverBounds.set(left, top, left + cover.width, top + cover.height)
         visibleCoverBounds.set(
-            (visibleRect.left - rootLocation[0]).toFloat(),
-            (visibleRect.top - rootLocation[1]).toFloat(),
-            (visibleRect.right - rootLocation[0]).toFloat(),
-            (visibleRect.bottom - rootLocation[1]).toFloat()
+            left + visibleRect.left,
+            top + visibleRect.top,
+            left + visibleRect.right,
+            top + visibleRect.bottom
         )
         coverPath.reset()
         coverPath.addRoundRect(coverBounds, coverCornerRadii, Path.Direction.CW)
@@ -153,6 +153,9 @@ class PetalDetailEffectsView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (radius <= 0f || !updateCoverGeometry()) return
+        val save = canvas.save()
+        canvas.clipPath(coverPath)
+        canvas.clipRect(visibleCoverBounds)
         if (progress > 0f && progress < 1f) {
             drawShimmer(canvas)
             drawRays(canvas)
@@ -161,6 +164,7 @@ class PetalDetailEffectsView @JvmOverloads constructor(
         }
         drawHoloSweep(canvas)
         drawTwinkles(canvas)
+        canvas.restoreToCount(save)
     }
 
     private fun drawShimmer(canvas: Canvas) {
