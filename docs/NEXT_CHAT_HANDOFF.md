@@ -1,20 +1,19 @@
 # Kotlin first UI milestone — authoritative status (2026-12-23)
 
-> Treat this section as the current handoff. Sections below are historical notes unless their values are re-verified against the live repositories.
+> This section is the current checkpoint. Older sections below are historical; verify live GitHub state before relying on them.
 
 - Source repository: `hostheges-fat/Ehviewer_ProMax`
 - Branch: `codex/ehviewerpromax-ui-20261222`
-- Source HEAD at this checkpoint: `4e0a8cefce5bc9bf1c6ff3c396a272c2175115bc` (this handoff-only update will advance it once more; verify live HEAD next session).
-- PR #1: Draft, unmerged. Do not merge without explicit user authorization.
-- Target: `ehviewer.pro.max`, `2026.12.23.13.00`, versionCode `114`; previous accepted APK is 2026.12.23.10.00 / code113 with SHA-256 `d70e9418963494623ef04e459ffc0371d08e3aa4cec121b858cbfdb6c15fc3ad`.
-- Implemented: Compose Porcelain Petal theme, 344dp drawer with real existing navigation handlers, live-data Hero, parallel category sweep, 9s Hero drift, native gallery card refinements, real thumbnail-keyed background accent extraction, detail cover overlay (shimmer/rays/16 stars/rings), 620ms enter and 300ms return shared transitions, and staggered real detail sections.
-- Also restyled shared download/history card geometry and settings category cards; the original native preference controls and business logic remain intact.
-- Current build gate: source push workflow returned `action_required` before any job was created (latest known run 51262475558 was also action_required; verify latest branch run). This is a GitHub owner-approval gate, not a compiler failure.
-- Local runner has JDK 21 and kotlinc, but no Gradle executable, Android SDK, sdkmanager, `ANDROID_HOME` or `ANDROID_SDK_ROOT`; therefore no local Android build is possible.
-- No Kotlin APK, new APK hash, signing verification, new screenshot, physical HONOR GT Pro / Android 17 overwrite installation, or account/data-preservation test has been produced in this milestone. Mark all as **not verified**.
-- Builder repository workflow is aligned to version114 / 13.00 and Android API37. Its pinned source revision remains `c45df7dcd075623737ebea4fc335657bd74e4919` intentionally; do not change the pin before source build, UI/functional acceptance and signing checks.
-- Latest builder workflow verifier was corrected in commit `895357659d64252636852b64160881db14a20376` to expect code114/name13.00.
-- Next actionable step: the repository owner must approve the pending Actions workflow run; once a job actually starts, report Beijing-time ETA, read build logs, repair build errors and rerun. Do not publish a Release before both acceptance red lines pass.
+- Latest source HEAD: `1902234fb70fb37f7fb6c40509e9cb3011566305`
+- PR #1: open, Draft, unmerged. Do not merge without explicit user authorization.
+- Target: `ehviewer.pro.max`, `2026.12.23.13.00`, versionCode `114`; previous signed release is `2026.12.23.10.00` / code `113`, SHA-256 `d70e9418963494623ef04e459ffc0371d08e3aa4cec121b858cbfdb6c15fc3ad`.
+- Implemented so far: Compose Porcelain Petal theme/drawer/Hero, real existing navigation callbacks, live-data list adapter, cover accent extraction, list/detail transitions and decorative detail overlay, native card geometry, preference-header surface updates, and detail/download/history surface polish. The application remains hybrid Kotlin + existing Java/XML; it is not yet a full Kotlin/Compose rewrite.
+- Latest source push check: Actions run `51265147221` returned `action_required` with no build job. This is an owner approval gate, not a compiler result.
+- Local runtime has Java but no Gradle executable, Android SDK, `ANDROID_HOME` or `ANDROID_SDK_ROOT`; local Android build cannot run here.
+- Builder repo `hostheges-fat/Ginnungagap-Forge` is configured for version114 / 13.00, but `.ehviewer-release-revision` remains pinned to the previously accepted source `c45df7dcd075623737ebea4fc335657bd74e4919`. Do not move the release pin before visual/functional acceptance and explicit build readiness.
+- No APK for version114, no new APK hash/signature check, no visual screenshots, and no HONOR GT Pro / Android 17 overwrite test have been produced. These remain unverified.
+- Latest patch fixes recycled-row reading-progress updates and removes the unintended account-name Toast. A further patch is addressing duplicate in-flight cover-accent extraction listeners.
+- Next required external gate: repository owner approves the pending source Actions run. Once a real runner starts, report a Beijing-time ETA and inspect actual Gradle output; do not claim a Release build until that workflow produces it.
 
 ---
 
