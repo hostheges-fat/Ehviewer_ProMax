@@ -22,6 +22,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.os.Build;
 import android.view.animation.PathInterpolator;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
@@ -118,7 +119,7 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
         mListThumbHeight = Math.max(
                 calculator.getMeasuredHeight(),
                 resources.getDimensionPixelSize(R.dimen.petal_gallery_thumb_height));
-        mListThumbWidth = mListThumbHeight * 2 / 3;
+        mListThumbWidth = Math.round(mListThumbHeight * (100f / 138f));
 
         setType(type);
 
@@ -255,8 +256,15 @@ abstract class GalleryAdapterNew extends RecyclerView.Adapter<GalleryAdapterNew.
                 String newCategoryText = EhUtils.getCategory(gi.category);
                 if (!newCategoryText.equals(category.getText().toString())) {
                     category.setText(newCategoryText);
-                    category.setBackgroundColor(EhUtils.getCategoryColor(gi.category));
                 }
+                Drawable categoryBackground = category.getBackground();
+                if (!(categoryBackground instanceof GradientDrawable)) {
+                    GradientDrawable pill = new GradientDrawable();
+                    pill.setCornerRadius(50f * mResources.getDisplayMetrics().density);
+                    category.setBackground(pill);
+                    categoryBackground = pill;
+                }
+                ((GradientDrawable) categoryBackground).setColor(EhUtils.getCategoryColor(gi.category));
                 holder.posted.setText(gi.posted);
                 if (gi.pages == 0 || !Settings.getShowGalleryPages()) {
                     holder.pages.setText(null);
