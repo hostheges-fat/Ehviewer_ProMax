@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +53,7 @@ import com.hippo.ehviewer.client.data.userTag.TagPushParam
 import com.hippo.ehviewer.client.data.userTag.UserTagList
 import com.hippo.ehviewer.dao.Filter
 import com.hippo.ehviewer.ui.MainActivity
+import com.hippo.ehviewer.ui.petal.PetalTheme
 import com.hippo.ehviewer.ui.scene.BaseScene
 import com.hippo.ehviewer.ui.scene.EhCallback
 import com.hippo.ehviewer.util.TagTranslationUtil
@@ -107,7 +109,7 @@ class GalleryListSceneDialog(val baseScene: BaseScene) {
                                 .padding(bottom = 2.dp)
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f))
-                                .fillMaxWidth(0.10f)
+                                .width(36.dp)
                                 .height(4.dp)
                         )
                         Text(
