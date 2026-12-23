@@ -180,12 +180,13 @@ class EhTopListScene : BaseScene() {
         val header = petalHero ?: return
         val context = ehContext ?: return
         val info = ehTopListDetail?.get(index.coerceIn(0, 6))
-        val latestGalleryTitle = if (info?.type == EhTopListDetail.ListType.GALLERY) {
-            val newest = info.get(0)
-            newest?.itemArray?.firstOrNull()?.value.orEmpty()
-        } else {
-            ""
-        }
+        val latestGalleryTitle = info
+            ?.takeIf { it.type == EhTopListDetail.ListType.GALLERY }
+            ?.get(0)
+            ?.itemArray
+            ?.firstOrNull()
+            ?.value
+            .orEmpty()
         header.updateHeader(
             context.getString(R.string.top_lists),
             latestGalleryTitle,
