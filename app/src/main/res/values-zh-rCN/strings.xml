@@ -1050,4 +1050,20 @@
     <string name="download_fab_selection_exit">退出下载选择模式</string>
     <string name="download_fab_drag_toggle">切换下载拖动排序</string>
     <string name="gallery_preview_page_description">第%1$s页预览</string>
+    <string name="settings_header_group_browse">浏览</string>
+
+    <string name="settings_header_group_app">应用</string>
+
+    <string name="settings_header_eh_summary">站点、账号与图片限额</string>
+
+    <string name="settings_header_read_summary">翻页方向、缩放、屏幕常亮</string>
+
+    <string name="settings_header_download_summary">保存位置、并发数</string>
+
+    <string name="settings_header_privacy_summary">应用锁、最近任务隐藏</string>
+
+    <string name="settings_header_advanced_summary">网络、缓存、备份</string>
+
+    <string name="settings_header_about_summary">版本与反馈</string>
+
 </resources>
