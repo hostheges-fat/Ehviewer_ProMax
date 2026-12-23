@@ -40,9 +40,14 @@ object PetalCoverAccentExtractor {
                     val sample = if (android.os.Build.VERSION.SDK_INT >= 26 &&
                         bitmap.config == Bitmap.Config.HARDWARE
                     ) bitmap.copy(Bitmap.Config.ARGB_8888, false) else bitmap
-                    if (sample == null || sample.isRecycled) null
-                    else extract(sample).also {
-                        if (sample !== bitmap && !sample.isRecycled) sample.recycle()
+                    if (sample == null || sample.isRecycled) {
+                        null
+                    } else {
+                        try {
+                            extract(sample)
+                        } finally {
+                            if (sample !== bitmap && !sample.isRecycled) sample.recycle()
+                        }
                     }
                 } catch (_: RuntimeException) {
                     null
