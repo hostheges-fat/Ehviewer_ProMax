@@ -1,5 +1,18 @@
 # 最新接力检查点 — 2026-12-23（深度工作协议已纳入仓库）
 
+# 当前续接记录 — 2026-12-23（瓷白花笺继续开发）
+
+- 当前源码工作分支：`codex/ehviewerpromax-ui-20261222`；本节写入前最新源码提交：`7fad0f3d575fd223de433e2ce0f38946bfe094ed`。
+- PR #1 继续保持 open / Draft / unmerged。
+- `PetalDrawer.kt` 的分类选中条现为 400ms `PetalSpring`，与 HTML 样板 pop 曲线和时长一致；滚动菜单时高亮块同步扣除实际滚动距离，避免滚动后高亮与菜单项错位。现有导航 ID、Scene 路由和数据加载均未改。
+- Release run `51276307774`（源码 SHA `f2c447f8aac78c7128bcacb9eefadddd87a932db`）已成功安装 SDK、读取签名材料，但 Java 编译失败。具体失败原因是 Android API 37 的 `android.jar` 已移除 `android.hardware.fingerprint.FingerprintManager`；旧代码在 `SecurityScene.java` 和 `SetSecurityActivity.java` 引用了它。
+- Forge run `51276562100` 使用源码 SHA `a091d1d39b17cba0beac20a553b646ef0509703f`，在本节更新时仍处于 Gradle build 阶段；该 SHA 仍包含上述旧平台指纹 API，不作为交付候选。
+- 已将安全页指纹调用迁移为 AndroidX `BiometricManager` / `BiometricPrompt`，用强生物识别认证取代已从 API 37 SDK 移除的平台类；图案锁逻辑、图案设置偏好键和现有启用开关保留。英文和简体中文都新增系统认证提示副标题；提示回调与 Scene 销毁时清理引用。
+- 上述最新安全兼容修复截至 `7fad0f3d575fd223de433e2ce0f38946bfe094ed` 仅完成源码读回，**尚未通过 Android Release 编译**。需将 Forge pin 更新到该 SHA，并检查真实 Release 编译、APK 元数据、固定签名证书、哈希和 Artifact；失败后必须读日志修复再重跑。
+- 版本仍为 `ehviewer.pro.max` / `2026.12.23.13.00` / versionCode `114`。Forge 签名身份和 version-113 已验收 APK 不变；尚无 version-114 APK。
+- 不把源码检查或 Debug 替代 Release；无 HONOR GT Pro 实机回归证据时，不声称覆盖安装及账户/Cookie/收藏/历史/下载保留已通过。
+
+
 > 本节优先于下方历史记录。新话题先读根目录 `AGENTS.md`、`docs/DEEP_WORK_PROTOCOL.md`、本文件，再核对 GitHub 实时状态。不要沿用旧记录里的 HEAD 或构建状态。
 
 ## 当前工程状态
