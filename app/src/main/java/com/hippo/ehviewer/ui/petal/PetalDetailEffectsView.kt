@@ -125,12 +125,24 @@ class PetalDetailEffectsView @JvmOverloads constructor(
     }
 
     fun stop() {
+        stopping = true
         animator?.cancel()
         ambientAnimator?.cancel()
         twinkleAnimator?.cancel()
         animator = null
         ambientAnimator = null
         twinkleAnimator = null
+        stopping = false
+        coverView = null
+        coverBounds.setEmpty()
+        visibleCoverBounds.setEmpty()
+        coverPath.reset()
+        centerX = 0f
+        centerY = 0f
+        radius = 0f
+        progress = 0f
+        ambientProgress = 0f
+        twinkleProgress = 0f
         visibility = INVISIBLE
     }
 
@@ -141,7 +153,7 @@ class PetalDetailEffectsView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        if (radius <= 0f) return
+        if (radius <= 0f || !updateCoverGeometry()) return
         if (progress > 0f && progress < 1f) {
             drawShimmer(canvas)
             drawRays(canvas)
@@ -262,6 +274,7 @@ class PetalDetailEffectsView @JvmOverloads constructor(
         val x = coverBounds.left - width * 0.65f + ambientProgress * width * 2.3f
         canvas.save()
         canvas.clipPath(coverPath)
+        canvas.clipRect(visibleCoverBounds)
         canvas.rotate(-18f, centerX, centerY)
         paint.style = Paint.Style.FILL
         paint.shader = LinearGradient(
@@ -290,6 +303,9 @@ class PetalDetailEffectsView @JvmOverloads constructor(
             0.40f to 0.88f,
             0.82f to 0.82f
         )
+        canvas.save()
+        canvas.clipPath(coverPath)
+        canvas.clipRect(visibleCoverBounds)
         paint.style = Paint.Style.STROKE
         paint.strokeCap = Paint.Cap.ROUND
         paint.strokeWidth = 1.2f * density
@@ -309,6 +325,7 @@ class PetalDetailEffectsView @JvmOverloads constructor(
                 x + size * 0.62f, y - size * 0.62f, paint)
         }
         paint.style = Paint.Style.FILL
+        canvas.restore()
     }
 
     private fun segment(value: Float, start: Float, end: Float): Float =
