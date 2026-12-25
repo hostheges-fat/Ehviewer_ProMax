@@ -108,8 +108,7 @@ public class AbyssBridge {
             } catch (Throwable e) {
                 try {
                     out.put("ok", false);
-                    String msg = e.getMessage();
-                    out.put("error", msg == null ? e.getClass().getSimpleName() : msg);
+                    out.put("error", friendlyError(e));
                 } catch (Exception ignored) {
                 }
             }
@@ -117,6 +116,23 @@ public class AbyssBridge {
                     + JSONObject.quote(out.toString()) + ")";
             activity.eval(js);
         });
+    }
+
+    /** Real cause, in words the user can act on. Never swallow it. */
+    private static String friendlyError(Throwable e) {
+        String msg = e.getMessage();
+        String detail = msg == null ? e.getClass().getSimpleName() : msg;
+        if (e instanceof java.net.UnknownHostException) {
+            return "域名解析失败，网络可能被墙或 DNS 不通（" + detail + "）";
+        }
+        if (e instanceof java.net.SocketTimeoutException
+                || e instanceof java.net.ConnectException) {
+            return "连接超时/被拒绝，网络可能被墙或站点不可达（" + detail + "）";
+        }
+        if (e instanceof javax.net.ssl.SSLException) {
+            return "TLS 握手失败，连接可能被干扰（" + detail + "）";
+        }
+        return detail;
     }
 
     /** Fire-and-forget UI state from JS (theme flip, gesture exclusion). */
@@ -196,8 +212,25 @@ public class AbyssBridge {
 
     private JSONObject state() throws Exception {
         EhCookieStore store = EhApplication.getEhCookieStore(activity);
+        boolean signedIn = store.hasSignedIn();
+        // Web login harvests cookies but no display name; fill it once.
+        if (signedIn && (Settings.getDisplayName() == null
+                || Settings.getDisplayName().isEmpty())) {
+            try {
+                com.hippo.ehviewer.client.parser.ProfileParser.Result r =
+                        EhEngine.getProfile(null, client());
+                if (r != null) {
+                    if (r.displayName != null) Settings.putDisplayName(r.displayName);
+                    if (r.avatar != null) Settings.putAvatar(r.avatar);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
         JSONObject o = new JSONObject();
-        o.put("signedIn", store.hasSignedIn());
+        o.put("signedIn", signedIn);
+        // Single truth source: guest = not signed in, but sign-in gate
+        // already passed (guest choice or first-run completed).
+        o.put("guest", !signedIn && !EhUtils.needSignedIn(activity));
         o.put("displayName", Settings.getDisplayName());
         o.put("avatar", Settings.getAvatar());
         o.put("site", Settings.getGallerySite());
@@ -284,8 +317,20 @@ public class AbyssBridge {
     }
 
     private JSONObject signIn(JSONObject p) throws Throwable {
-        String name = EhEngine.signIn(null, client(),
-                p.optString("username"), p.optString("password"));
+        String username = p.optString("username").trim();
+        String password = p.optString("password");
+        if (username.isEmpty() || password.isEmpty()) {
+            throw new IllegalArgumentException("用户名和密码都要填");
+        }
+        String name = EhEngine.signIn(null, client(), username, password);
+        // Forums response cookies may be host-scoped; copy the login
+        // cookies to E / Ex / forums so every domain sees the session.
+        EhCookieStore store = EhApplication.getEhCookieStore(activity);
+        syncLoginCookies(store);
+        if (!store.hasSignedIn()) {
+            throw new IllegalStateException(
+                    "登录响应未返回 ipb_member_id/ipb_pass_hash，Cookie 未落盘");
+        }
         if (name != null) Settings.putDisplayName(name);
         Settings.putNeedSignIn(false);
         // Refresh avatar/display name like the native flow does.
@@ -301,23 +346,55 @@ public class AbyssBridge {
         return state();
     }
 
-    private JSONObject cookieSignIn(JSONObject p) throws Exception {
+    private JSONObject cookieSignIn(JSONObject p) throws Throwable {
+        String memberId = p.optString("memberId").trim();
+        String passHash = p.optString("passHash").trim();
+        if (memberId.isEmpty() || passHash.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "ipb_member_id 和 ipb_pass_hash 都要填");
+        }
         EhCookieStore store = EhApplication.getEhCookieStore(activity);
-        addCookie(store, EhCookieStore.KEY_IPD_MEMBER_ID, p.optString("memberId"));
-        addCookie(store, EhCookieStore.KEY_IPD_PASS_HASH, p.optString("passHash"));
-        String igneous = p.optString("igneous");
+        addCookie(store, EhCookieStore.KEY_IPD_MEMBER_ID, memberId);
+        addCookie(store, EhCookieStore.KEY_IPD_PASS_HASH, passHash);
+        String igneous = p.optString("igneous").trim();
         if (!igneous.isEmpty()) addCookie(store, EhCookieStore.KEY_IGNEOUS, igneous);
+        // Presence of cookies is not login. Verify against forums profile;
+        // on failure roll back so state() never claims a fake session.
         try {
             com.hippo.ehviewer.client.parser.ProfileParser.Result r =
                     EhEngine.getProfile(null, client());
-            if (r != null) {
-                if (r.displayName != null) Settings.putDisplayName(r.displayName);
-                if (r.avatar != null) Settings.putAvatar(r.avatar);
+            if (r == null || r.displayName == null) {
+                throw new IllegalStateException("forums 未识别这组 Cookie");
             }
-        } catch (Throwable ignored) {
+            Settings.putDisplayName(r.displayName);
+            if (r.avatar != null) Settings.putAvatar(r.avatar);
+        } catch (Throwable e) {
+            store.signOut();
+            throw new IllegalStateException(
+                    "Cookie 未通过验证：" + friendlyError(e));
         }
-        if (store.hasSignedIn()) Settings.putNeedSignIn(false);
+        Settings.putNeedSignIn(false);
         return state();
+    }
+
+    /** Copy ipb/igneous cookies found on any domain to E, Ex and forums. */
+    private void syncLoginCookies(EhCookieStore store) {
+        java.util.Map<String, String> found = new java.util.HashMap<>();
+        for (String domain : new String[]{EhUrl.DOMAIN_E, EhUrl.DOMAIN_EX,
+                EhUrl.DOMAIN_FORUMS}) {
+            HttpUrl url = HttpUrl.parse("https://" + domain + "/");
+            if (url == null) continue;
+            for (Cookie cookie : store.getCookies(url)) {
+                if (EhCookieStore.KEY_IPD_MEMBER_ID.equals(cookie.name())
+                        || EhCookieStore.KEY_IPD_PASS_HASH.equals(cookie.name())
+                        || EhCookieStore.KEY_IGNEOUS.equals(cookie.name())) {
+                    found.put(cookie.name(), cookie.value());
+                }
+            }
+        }
+        for (java.util.Map.Entry<String, String> e : found.entrySet()) {
+            addCookie(store, e.getKey(), e.getValue());
+        }
     }
 
     private void addCookie(EhCookieStore store, String name, String value) {
