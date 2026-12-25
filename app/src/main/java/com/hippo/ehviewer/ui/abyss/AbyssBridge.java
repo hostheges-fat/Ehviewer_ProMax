@@ -595,7 +595,6 @@ public class AbyssBridge {
                 o.put("clipWidth", field(gp, "clipWidth"));
                 o.put("clipHeight", field(gp, "clipHeight"));
             }
-            }
             arr.put(o);
         }
         return arr;
