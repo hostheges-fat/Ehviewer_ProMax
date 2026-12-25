@@ -21,7 +21,7 @@ class FavoriteListSortDialog(private val scene: FavoritesScene) {
             return
         }
         val dialog = AlertDialog.Builder(scene.context)
-            .setIcon(R.mipmap.ic_launcher)
+            .setIcon(R.drawable.ic_split_e)
             .setTitle(R.string.order)
             .setSingleChoiceItems(
                 R.array.fav_sort,

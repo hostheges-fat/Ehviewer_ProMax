@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 光暗分界 E foreground: serif E split at the gold divider, black on
+     the ivory side, ivory on the black side. E spans x56-145 / y51-149
+     of the 200 viewport (44% wide), well inside the adaptive-icon safe
+     zone, so circle/squircle masks cannot cut the E arms or divider. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="200" android:viewportHeight="200">
+    <path android:fillColor="#0C0A0E"
+        android:pathData="M56,51 L100,51 L100,60 L92,60 L92,93 L100,93 L100,99 L92,99 L92,140 L100,140 L100,149 L56,149 L56,140 L68,140 L68,60 L56,60 Z"/>
+    <path android:fillColor="#EEE6D6"
+        android:pathData="M100,51 L145,51 L145,74 L133,74 L133,60 L100,60 L100,93 L118,93 L118,79 L127,79 L127,113 L118,113 L118,99 L100,99 L100,140 L133,140 L133,126 L145,126 L145,149 L100,149 Z"/>
+    <path android:fillColor="#C9A45C"
+        android:pathData="M99.2,18 L100.8,18 L100.8,182 L99.2,182 Z"/>
+</vector>

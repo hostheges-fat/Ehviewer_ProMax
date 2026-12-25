@@ -297,7 +297,7 @@ class DownloadService : Service(), DownloadManager.DownloadListener {
 
         mDownloadedBuilder = NotificationCompat.Builder(applicationContext, CHANNEL_ID!!)
             .setSmallIcon(R.drawable.ic_stat_download_done)
-            .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
+            .setLargeIcon(launcherIconBitmap())
             .setContentTitle(getString(R.string.stat_download_done_title))
             .setDeleteIntent(piClear)
             .setOngoing(false)
@@ -309,6 +309,20 @@ class DownloadService : Service(), DownloadManager.DownloadListener {
             NotificationDelay(this, mNotifyManager, mDownloadedBuilder!!, ID_DOWNLOADED)
     }
 
+
+    /** Rasterize the split-E adaptive icon for notification large icons. */
+    private fun launcherIconBitmap(): android.graphics.Bitmap? {
+        val drawable = androidx.core.content.ContextCompat.getDrawable(
+            applicationContext, R.drawable.ic_split_e) ?: return null
+        val size = 192
+        val bitmap = android.graphics.Bitmap.createBitmap(
+            size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        drawable.setBounds(0, 0, size, size)
+        drawable.draw(canvas)
+        return bitmap
+    }
+
     private fun ensure509Builder() {
         if (m509dBuilder != null) {
             return
@@ -316,7 +330,7 @@ class DownloadService : Service(), DownloadManager.DownloadListener {
 
         m509dBuilder = NotificationCompat.Builder(applicationContext, CHANNEL_ID!!)
             .setSmallIcon(R.drawable.ic_stat_alert)
-            .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
+            .setLargeIcon(launcherIconBitmap())
             .setContentText(getString(R.string.stat_509_alert_title))
             .setContentText(getString(R.string.stat_509_alert_text))
             .setAutoCancel(true)

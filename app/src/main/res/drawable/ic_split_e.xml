@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pre-API26 fallback: same split-E composition as layer list. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_split_e_background"/>
+    <item android:drawable="@drawable/ic_split_e_foreground"/>
+</layer-list>
