@@ -42,7 +42,7 @@ import com.hippo.ehviewer.R
 import com.hippo.ehviewer.client.EhUtils
 import com.hippo.ehviewer.client.data.GalleryInfo
 import com.hippo.ehviewer.dao.DownloadInfo
-import com.hippo.ehviewer.ui.MainActivity
+import com.hippo.ehviewer.ui.abyss.AbyssActivity
 import com.hippo.ehviewer.ui.scene.download.DownloadsScene
 import com.hippo.ehviewer.util.MiuiOptimizationHelper
 import com.hippo.scene.StageActivity
@@ -286,7 +286,7 @@ class DownloadService : Service(), DownloadManager.DownloadListener {
 
         val bundle = Bundle()
         bundle.putString(DownloadsScene.KEY_ACTION, DownloadsScene.ACTION_CLEAR_DOWNLOAD_SERVICE)
-        val activityIntent = Intent(this, MainActivity::class.java)
+        val activityIntent = Intent(this, AbyssActivity::class.java).putExtra(AbyssActivity.EXTRA_NAV, 6)
         activityIntent.setAction(StageActivity.ACTION_START_SCENE)
         activityIntent.putExtra(StageActivity.KEY_SCENE_NAME, DownloadsScene::class.java.name)
         activityIntent.putExtra(StageActivity.KEY_SCENE_ARGS, bundle)
@@ -349,7 +349,7 @@ class DownloadService : Service(), DownloadManager.DownloadListener {
 
         val bundle = Bundle()
         bundle.putLong(DownloadsScene.KEY_GID, info.gid)
-        val activityIntent = Intent(this, MainActivity::class.java)
+        val activityIntent = Intent(this, AbyssActivity::class.java).putExtra(AbyssActivity.EXTRA_NAV, 6)
         activityIntent.setAction(StageActivity.ACTION_START_SCENE)
         activityIntent.putExtra(StageActivity.KEY_SCENE_NAME, DownloadsScene::class.java.name)
         activityIntent.putExtra(StageActivity.KEY_SCENE_ARGS, bundle)

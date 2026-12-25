@@ -13,7 +13,7 @@ import android.os.Bundle
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.hippo.ehviewer.R
-import com.hippo.ehviewer.ui.MainActivity
+import com.hippo.ehviewer.ui.abyss.AbyssActivity
 import com.hippo.ehviewer.ui.scene.gallery.detail.GalleryDetailScene
 import com.hippo.lib.yorozuya.FileUtils
 import com.hippo.scene.StageActivity
@@ -151,7 +151,7 @@ class ArchiverDownloadService : Service() {
                 putLong(GalleryDetailScene.KEY_GID, gid)
                 putString(GalleryDetailScene.KEY_TOKEN, token)
             }
-            val activityIntent = Intent(this, MainActivity::class.java).apply {
+            val activityIntent = Intent(this, AbyssActivity::class.java).putExtra(AbyssActivity.EXTRA_NAV, 6).apply {
                 action = StageActivity.ACTION_START_SCENE
                 putExtra(StageActivity.KEY_SCENE_NAME, GalleryDetailScene::class.java.name)
                 putExtra(StageActivity.KEY_SCENE_ARGS, args)

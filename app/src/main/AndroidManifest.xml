@@ -63,37 +63,24 @@
             android:name=".ui.splash.SplashActivity"
             android:alwaysRetainTaskState="true"
             android:configChanges="orientation|keyboardHidden|screenSize|uiMode"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTask"
             android:screenOrientation="fullSensor"
             android:theme="@style/SplashTheme"
-            android:windowSoftInputMode="stateHidden|adjustPan">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <!-- LAUNCHER -->
-                <!-- <category android:name="android.intent.category.HOME" /> -->
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
+            android:windowSoftInputMode="stateHidden|adjustPan" />
+        <!-- EhviewerProMax: Abyss is the launcher and the only home.
+             Native MainActivity keeps no MAIN/VIEW/text-SEND entry. -->
         <activity
             android:name=".ui.abyss.AbyssActivity"
             android:configChanges="orientation|keyboardHidden|screenSize|uiMode"
             android:exported="true"
             android:launchMode="singleTask"
             android:theme="@style/AppTheme.Main"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".ui.MainActivity"
-            android:configChanges="screenSize|uiMode"
-            android:exported="true"
-            android:launchMode="singleTask"
-            android:theme="@style/AppTheme.Main"
-            android:windowSoftInputMode="stateHidden">
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <!-- <category android:name="android.intent.category.LAUNCHER"/> -->
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
 
             <meta-data
@@ -120,6 +107,22 @@
 
                 <data android:mimeType="text/plain" />
             </intent-filter>
+        </activity>
+        <activity
+            android:name=".ui.abyss.AbyssWebLoginActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize|uiMode"
+            android:exported="false"
+            android:theme="@style/AppTheme.Main"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.MainActivity"
+            android:configChanges="screenSize|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/AppTheme.Main"
+            android:windowSoftInputMode="stateHidden">
+            <!-- Native承接 only (image search share, pattern lock,
+                 bridge-invoked complex pages). No launcher/home entry. -->
             <intent-filter android:label="@string/image_search">
                 <action android:name="android.intent.action.SEND" />
 

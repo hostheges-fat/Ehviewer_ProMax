@@ -303,6 +303,24 @@ public final class MainActivity extends StageActivity
         if (intent == null) {
             return false;
         }
+        // EhviewerProMax: first-run (warning/analytics/site/sign-in) lives
+        // in the abyss HTML. If a native entry (image search share, lock)
+        // arrives before first-run finished, hand back to AbyssActivity
+        // instead of showing native pre-pages. Pattern lock is exempt:
+        // it is the one native gate, entered via abyss_return.
+        boolean abyssReturn = intent.getBooleanExtra("abyss_return", false);
+        if (!abyssReturn
+                && intent.getStringExtra("abyss_scene") == null
+                && (Settings.getShowWarning() || Settings.getAskAnalytics()
+                    || Settings.getSelectSite()
+                    || EhUtils.needSignedIn(this))) {
+            Intent abyss = new Intent(this,
+                    com.hippo.ehviewer.ui.abyss.AbyssActivity.class);
+            abyss.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(abyss);
+            finish();
+            return true;
+        }
 
         // EhviewerProMax abyss UI hands complex pages to native scenes.
         String abyssScene = intent.getStringExtra("abyss_scene");
@@ -437,7 +455,7 @@ public final class MainActivity extends StageActivity
 
         limitsCountView = (LimitsCountView) ViewUtils.$$(this, R.id.limits_count_view);
 
-        mDrawerLayout.setStatusBarColor(ResourcesUtils.getAttrColor(this, androidx.appcompat.R.attr.colorPrimaryDark));
+        mDrawerLayout.setStatusBarColor(getColor(R.color.abyss_bg));
 //        mDrawerLayout.setStatusBarColor(0);
 
         if (mNavView != null) {
@@ -480,9 +498,7 @@ public final class MainActivity extends StageActivity
     @Override
     protected void onStart() {
         super.onStart();
-        if (!Settings.getCloseAutoUpdate()){
-            AppUpdater.update(this,false);
-        }
+        // EhviewerProMax: no SXJ upstream auto-update check, ever.
     }
 
     private void initUserImage() {

@@ -126,8 +126,12 @@
     <color name="grey_100">#fff5f5f5</color>
     <color name="brown_500">#ff795548</color>
 
-    <color name="colorPrimary" >@color/teal_500</color>
-    <color name="colorPrimaryDark">@color/teal_700</color>
+    <color name="abyss_bg">#ff030002</color>
+    <color name="abyss_accent">#ffe0202f</color>
+    <color name="abyss_deep">#ff5c040c</color>
+    <color name="abyss_holy_bg">#fffffaef</color>
+    <color name="colorPrimary" >@color/abyss_accent</color>
+    <color name="colorPrimaryDark">@color/abyss_deep</color>
     <color name="colorAccent">@color/purple_a200</color>
 
     <color name="translucent_bg">#80ffffff</color>

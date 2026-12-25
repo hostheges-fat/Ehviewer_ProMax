@@ -51,9 +51,9 @@ class SplashActivity : EhActivity() {
                 this@SplashActivity.finish()
             })
         }).start()
-        if (!openNews && Settings.getShowEhEvents()) {
-            signInNews()
-        }
+        // EhviewerProMax: no startup news/event dialog over the abyss UI.
+        // Event panes surface through the design sheet when engine calls
+        // (quota/detail) encounter them.
     }
 
     private fun signInNews() {

@@ -162,6 +162,13 @@ public class AbyssBridge {
             case "quickSearchDelete": return quickSearchDelete(p);
             case "subscriptions": return subscriptions();
             case "subscriptionAction": return subscriptionAction(p);
+            case "firstRun": return firstRun(p);
+            case "guest": return guest();
+            case "exitApp":
+                activity.runOnUiThread(() -> activity.finishAffinity());
+                return ok();
+            case "lockGate": return lockGate();
+            case "webLogin": return webLogin(p);
             case "signIn": return signIn(p);
             case "cookieSignIn": return cookieSignIn(p);
             case "signOut": return signOut();
@@ -195,6 +202,11 @@ public class AbyssBridge {
         o.put("avatar", Settings.getAvatar());
         o.put("site", Settings.getGallerySite());
         o.put("showLimits", Settings.getShowEhLimits());
+        // First-run gates, rendered by the abyss HTML (never native).
+        o.put("showWarning", Settings.getShowWarning());
+        o.put("askAnalytics", Settings.getAskAnalytics());
+        o.put("selectSite", Settings.getSelectSite());
+        o.put("needSignIn", EhUtils.needSignedIn(activity));
         o.put("versionName", versionName());
         o.put("versionCode", versionCode());
         return o;
@@ -218,10 +230,64 @@ public class AbyssBridge {
         }
     }
 
+    /** First-run steps from the abyss HTML: warning / analytics / site. */
+    private JSONObject firstRun(JSONObject p) throws Exception {
+        String step = p.optString("step");
+        switch (step) {
+            case "warning":
+                Settings.putShowWarning(false);
+                break;
+            case "analytics":
+                boolean agree = p.optBoolean("agree", false);
+                Settings.putEnableAnalytics(agree);
+                if (agree) {
+                    com.hippo.ehviewer.Analytics.start(activity);
+                }
+                Settings.putAskAnalytics(false);
+                break;
+            case "site":
+                Settings.putGallerySite(p.optInt("site", EhUrl.SITE_E));
+                Settings.putSelectSite(false);
+                break;
+            default:
+                throw new IllegalArgumentException("unknown first-run step " + step);
+        }
+        return state();
+    }
+
+    private JSONObject guest() throws Exception {
+        Settings.putGallerySite(EhUrl.SITE_E);
+        Settings.putNeedSignIn(false);
+        return state();
+    }
+
+    /** After first-run completes in HTML, hand over to pattern lock if set. */
+    private JSONObject lockGate() throws Exception {
+        boolean locked = activity.lockGatePending();
+        if (locked) {
+            activity.runOnUiThread(() -> {
+                activity.startLockGate();
+                activity.finish();
+            });
+        }
+        return new JSONObject().put("locked", locked);
+    }
+
+    private JSONObject webLogin(JSONObject p) throws Exception {
+        boolean holy = p.optBoolean("holy", false);
+        activity.runOnUiThread(() -> {
+            Intent intent = new Intent(activity, AbyssWebLoginActivity.class);
+            intent.putExtra(AbyssWebLoginActivity.EXTRA_HOLY, holy);
+            activity.startActivity(intent);
+        });
+        return ok();
+    }
+
     private JSONObject signIn(JSONObject p) throws Throwable {
         String name = EhEngine.signIn(null, client(),
                 p.optString("username"), p.optString("password"));
         if (name != null) Settings.putDisplayName(name);
+        Settings.putNeedSignIn(false);
         // Refresh avatar/display name like the native flow does.
         try {
             com.hippo.ehviewer.client.parser.ProfileParser.Result r =
@@ -250,12 +316,14 @@ public class AbyssBridge {
             }
         } catch (Throwable ignored) {
         }
+        if (store.hasSignedIn()) Settings.putNeedSignIn(false);
         return state();
     }
 
     private void addCookie(EhCookieStore store, String name, String value) {
         if (value == null || value.isEmpty()) return;
-        for (String domain : new String[]{EhUrl.DOMAIN_E, EhUrl.DOMAIN_EX}) {
+        for (String domain : new String[]{EhUrl.DOMAIN_E, EhUrl.DOMAIN_EX,
+                EhUrl.DOMAIN_FORUMS}) {
             Cookie cookie = new Cookie.Builder()
                     .name(name).value(value).domain(domain).path("/")
                     .expiresAt(Long.MAX_VALUE).build();
@@ -265,9 +333,9 @@ public class AbyssBridge {
     }
 
     private JSONObject signOut() throws Exception {
-        EhApplication.getEhCookieStore(activity).signOut();
-        Settings.putDisplayName(null);
-        Settings.putAvatar(null);
+        // Full native sign-out flow: clears cookies/avatar/name and sets
+        // needSignIn, so the abyss HTML login page gates the next entry.
+        EhUtils.signOut(activity);
         return state();
     }
 
@@ -1024,6 +1092,10 @@ public class AbyssBridge {
 
     private JSONObject openNative(JSONObject p) throws Exception {
         String target = p.optString("target");
+        if ("signin".equals(target)) {
+            // Native SignInScene is banned from the user path.
+            return webLogin(p);
+        }
         activity.runOnUiThread(() -> {
             Intent intent;
             switch (target) {
@@ -1036,7 +1108,6 @@ public class AbyssBridge {
                 case "history":
                 case "subscriptions":
                 case "toplist":
-                case "signin":
                 case "quicksearch":
                 case "detail":
                     intent = new Intent(activity, MainActivity.class);

@@ -22,9 +22,11 @@
         <item name="colorPrimary">@color/colorPrimary</item>
 
         <item name="popupWindowStyle">@color/popupWindow_background_light</item>
-        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:statusBarColor">@color/abyss_bg</item>
+        <item name="android:navigationBarColor">@color/abyss_bg</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="buttonStyle">@style/ThemeChangeButtonStyleLight</item>
 
         <item name="android:windowBackground">@color/white</item>
@@ -94,7 +96,8 @@
         <item name="actionBarStyle">@style/ActionBarStyle</item>
 
         <item name="popupWindowStyle">@color/popupWindow_background_dark</item>
-        <item name="android:navigationBarColor">@color/grey_850</item>
+        <item name="android:statusBarColor">@color/abyss_bg</item>
+        <item name="android:navigationBarColor">@color/abyss_bg</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="buttonStyle">@style/ThemeChangeButtonStyleDark</item>
@@ -248,10 +251,9 @@
     <style name="AppTheme.Settings.Black" parent="AppTheme.Black" />
 
     <style name="SplashTheme" parent="BaseTheme">
-        ==========
-        启动页属性
-        ==========
-        <item name="android:windowBackground">@color/trans</item>
+        <item name="android:windowBackground">@color/abyss_bg</item>
+        <item name="android:statusBarColor">@color/abyss_bg</item>
+        <item name="android:navigationBarColor">@color/abyss_bg</item>
         <item name="windowNoTitle">true</item>
         <item name="android:windowFullscreen">true</item>
     </style>

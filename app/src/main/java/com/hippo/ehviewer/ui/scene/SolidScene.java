@@ -69,6 +69,18 @@ public class SolidScene extends BaseScene {
                     break;
                 }
             case CHECK_STEP_SELECT_SITE:
+                // EhviewerProMax: pattern-lock gate entered from Abyss;
+                // once unlocked, return to Abyss instead of native home.
+                android.app.Activity host = getActivity2();
+                if (host != null && host.getIntent() != null
+                        && host.getIntent().getBooleanExtra("abyss_return", false)) {
+                    android.content.Intent abyss = new android.content.Intent(
+                            host, com.hippo.ehviewer.ui.abyss.AbyssActivity.class);
+                    abyss.addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    host.startActivity(abyss);
+                    host.finish();
+                    break;
+                }
                 String targetScene = null;
                 Bundle targetArgs = null;
                 if (null != args) {

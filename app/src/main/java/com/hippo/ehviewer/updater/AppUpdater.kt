@@ -87,6 +87,19 @@ class AppUpdater(private val name: String, source: BufferedSource) {
 
         @JvmStatic
         fun update(activity: Activity, manualChecking: Boolean) {
+            // EhviewerProMax has its own version line (1.0.x-umbra) and
+            // release channel. The SXJ upstream updater must never run:
+            // it compared 2.0.2.11 against 1.0.0-umbra and prompted users
+            // to "update" ProMax into stock SXJ (first-launch incident).
+            if (manualChecking) {
+                Toast.makeText(
+                    activity,
+                    "EhviewerProMax 不走 SXJ 上游更新，新版本见 Forge 构建页",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            return
+            @Suppress("UNREACHABLE_CODE")
             val urls = getMetadata(activity)
             if (urls == null || urls.size != 2) {
                 // Clear tags if it's not possible

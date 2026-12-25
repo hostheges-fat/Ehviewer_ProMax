@@ -740,6 +740,14 @@ public class EhApplication extends RecordingApplication {
             return;
         }
         Activity activity = getTopActivity();
+        if (activity instanceof com.hippo.ehviewer.ui.abyss.AbyssActivity) {
+            // Design-language sheet instead of a native AlertDialog
+            // stacked over the abyss UI.
+            String text = Html.fromHtml(html).toString();
+            ((com.hippo.ehviewer.ui.abyss.AbyssActivity) activity)
+                    .showEventText(text);
+            return;
+        }
         if (activity != null) {
             activity.runOnUiThread(() -> {
                 AlertDialog dialog = new AlertDialog.Builder(activity)

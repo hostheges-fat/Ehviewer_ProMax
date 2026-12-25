@@ -26,7 +26,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 
 import com.hippo.ehviewer.client.EhUrlOpener;
-import com.hippo.ehviewer.ui.MainActivity;
+import com.hippo.ehviewer.ui.abyss.AbyssActivity;
 import com.hippo.scene.Announcer;
 import com.hippo.scene.StageActivity;
 import com.hippo.util.ExceptionUtils;
@@ -51,10 +51,8 @@ public final class UrlOpener {
         if (ehUrl) {
             Announcer announcer = EhUrlOpener.parseUrl(url);
             if (null != announcer) {
-                intent = new Intent(context, MainActivity.class);
-                intent.setAction(StageActivity.ACTION_START_SCENE);
-                intent.putExtra(StageActivity.KEY_SCENE_NAME, announcer.getClazz().getName());
-                intent.putExtra(StageActivity.KEY_SCENE_ARGS, announcer.getArgs());
+                intent = new Intent(context, AbyssActivity.class);
+                intent.putExtra(AbyssActivity.EXTRA_GALLERY_URL, url);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(intent);
                 return;

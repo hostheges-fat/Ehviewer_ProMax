@@ -49,6 +49,7 @@ public class AbyssActivity extends EhActivity {
 
     public static final String EXTRA_GALLERY_URL = "abyss_gallery_url";
     public static final String EXTRA_KEYWORD = "abyss_keyword";
+    public static final String EXTRA_NAV = "abyss_nav";
 
     private WebView webView;
     private AbyssBridge bridge;
@@ -63,15 +64,15 @@ public class AbyssActivity extends EhActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Respect the native first-run / lock chain (pattern lock, warning,
-        // analytics consent, site selection). Sign-in is handled by the
-        // abyss login page itself, so it does not divert.
-        String security = Settings.getSecurity();
-        if ((security != null && !security.isEmpty())
-                || Settings.getShowWarning()
-                || Settings.getAskAnalytics()
-                || Settings.getSelectSite()) {
-            startActivity(new Intent(this, MainActivity.class));
+        // EhviewerProMax entry rule: Abyss is the only user-facing home.
+        // First-run (warning / analytics / site / sign-in) is rendered by
+        // the abyss HTML itself; it must never divert to native pre-pages
+        // (that was the 1.0.0 first-launch incident: native warning +
+        // sign-in + home drawer). The sole native gate left is the
+        // user-set pattern lock, and only after first-run is complete;
+        // unlocking returns here via abyss_return.
+        if (lockGatePending()) {
+            startLockGate();
             finish();
             return;
         }
@@ -246,10 +247,47 @@ public class AbyssActivity extends EhActivity {
         }
     }
 
+    /** Pattern lock applies only once first-run is fully done. */
+    boolean lockGatePending() {
+        String security = Settings.getSecurity();
+        return security != null && !security.isEmpty()
+                && !Settings.getShowWarning()
+                && !Settings.getAskAnalytics()
+                && !Settings.getSelectSite()
+                && !com.hippo.ehviewer.client.EhUtils.needSignedIn(this);
+    }
+
+    void startLockGate() {
+        Intent lock = new Intent(this, MainActivity.class);
+        lock.putExtra("abyss_return", true);
+        startActivity(lock);
+    }
+
+    /** EH event pane in design language (called by EhApplication). */
+    public void showEventText(String text) {
+        eval("window.__eventPane && __eventPane("
+                + org.json.JSONObject.quote(text == null ? "" : text) + ")");
+    }
+
     private void dispatchIntent(Intent intent) {
         if (intent == null || webView == null) return;
         String url = intent.getStringExtra(EXTRA_GALLERY_URL);
         String keyword = intent.getStringExtra(EXTRA_KEYWORD);
+        // Deep links land in Abyss, never native MainActivity.
+        if (url == null && Intent.ACTION_VIEW.equals(intent.getAction())
+                && intent.getData() != null) {
+            url = intent.getData().toString();
+        }
+        if (keyword == null && Intent.ACTION_SEND.equals(intent.getAction())
+                && "text/plain".equals(intent.getType())) {
+            keyword = intent.getStringExtra(Intent.EXTRA_TEXT);
+        }
+        if (intent.hasExtra(EXTRA_NAV)) {
+            int nav = intent.getIntExtra(EXTRA_NAV, 0);
+            intent.removeExtra(EXTRA_NAV);
+            eval("window.__nav && __nav(" + nav + ")");
+            return;
+        }
         if (url != null) {
             eval("window.__openUrl && __openUrl(" + org.json.JSONObject.quote(url) + ")");
             intent.removeExtra(EXTRA_GALLERY_URL);

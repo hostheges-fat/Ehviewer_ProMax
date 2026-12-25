@@ -22,7 +22,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import com.hippo.ehviewer.R
 import com.hippo.ehviewer.client.EhUtils
-import com.hippo.ehviewer.ui.splash.SplashActivity
+import com.hippo.ehviewer.ui.abyss.AbyssActivity
 import com.hippo.preference.MessagePreference
 import java.lang.RuntimeException
 
@@ -64,8 +64,11 @@ class SignOutPreference : MessagePreference {
                 } catch (e: InterruptedException) {
                     throw RuntimeException(e)
                 }
-                val intent = Intent(context, SplashActivity::class.java)
-                intent.putExtra(SplashActivity.KEY_RESTART, true)
+                // EhviewerProMax: after sign-out, land on the abyss
+                // HTML login page, not the native sign-in scene.
+                val intent = Intent(context, AbyssActivity::class.java)
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                        or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 context.startActivity(intent)
             }).start()
         }
