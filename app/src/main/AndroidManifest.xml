@@ -78,6 +78,13 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".ui.abyss.AbyssActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/AppTheme.Main"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.MainActivity"
             android:configChanges="screenSize|uiMode"
             android:exported="true"

@@ -304,6 +304,37 @@ public final class MainActivity extends StageActivity
             return false;
         }
 
+        // EhviewerProMax abyss UI hands complex pages to native scenes.
+        String abyssScene = intent.getStringExtra("abyss_scene");
+        if (abyssScene != null) {
+            Class<?> clazz;
+            switch (abyssScene) {
+                case "downloads": clazz = DownloadsScene.class; break;
+                case "favorites": clazz = FavoritesScene.class; break;
+                case "history": clazz = HistoryScene.class; break;
+                case "subscriptions": clazz = SubscriptionsScene.class; break;
+                case "toplist": clazz = EhTopListScene.class; break;
+                case "signin": clazz = SignInScene.class; break;
+                case "quicksearch": clazz = QuickSearchScene.class; break;
+                case "detail": clazz = GalleryDetailScene.class; break;
+                default: clazz = GalleryListScene.class; break;
+            }
+            Bundle args = new Bundle();
+            if (clazz == GalleryDetailScene.class) {
+                args.putString(GalleryDetailScene.KEY_ACTION,
+                        GalleryDetailScene.ACTION_GID_TOKEN);
+                args.putLong(GalleryDetailScene.KEY_GID,
+                        intent.getLongExtra("abyss_gid", 0));
+                args.putString(GalleryDetailScene.KEY_TOKEN,
+                        intent.getStringExtra("abyss_token"));
+            }
+            if (clazz == GalleryListScene.class) {
+                args.putString(GalleryListScene.KEY_ACTION, GalleryListScene.ACTION_HOMEPAGE);
+            }
+            startScene(processAnnouncer(new Announcer(clazz).setArgs(args)));
+            return true;
+        }
+
         String action = intent.getAction();
         if (Intent.ACTION_VIEW.equals(action)) {
             Uri uri = intent.getData();

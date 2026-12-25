@@ -153,8 +153,10 @@ class AppHelper {
             val parts2 = version2.split("\\.".toRegex()).toTypedArray()
             val length = parts1.size.coerceAtLeast(parts2.size)
             for (i in 0 until length) {
-                val part1 = if (i < parts1.size) parts1[i].toInt() else 0
-                val part2 = if (i < parts2.size) parts2[i].toInt() else 0
+                // EhviewerProMax versionName may carry a design suffix
+                // (e.g. "1020·光暗之阵"); compare leading numbers only.
+                val part1 = if (i < parts1.size) parts1[i].takeWhile { it.isDigit() }.toIntOrNull() ?: 0 else 0
+                val part2 = if (i < parts2.size) parts2[i].takeWhile { it.isDigit() }.toIntOrNull() ?: 0 else 0
                 if (part1 < part2) {
                     return -1
                 } else if (part1 > part2) {

@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ehviewer · 光暗之阵</title>
+<!-- 光暗之阵：没有侧栏，导航是一座法阵。按住底部阵眼，滑到节点上松手即跳转（也可点按，左缘右滑同样召唤）；阵心是配额环，点它翻面。
+暗＝深渊巨眼、触须、垂血；光＝嵌套旋转、长满眼睛的天使光轮。封面固定小框，完整不裁。
+点开：圆形吞没 800ms (.6,0,.2,1)，法阵描出 1.6s，操作长在阵上。左右滑条目＝收藏/下载。 -->
+<style>
+
+body{--bg:#030002;--ink:#eadbd2;--sub:#a2837a;--a:#e0202f;--a2:#5c040c;--slab:#0d0305b8}
+body.holy{--bg:#fffaef;--ink:#2a2006;--sub:#86703a;--a:#a87905;--a2:#ffdf7a;--slab:#fffdf5c4}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Serif SC","Songti SC",serif}
+button,input{font:inherit;color:inherit;background:none;border:0}
+#app{position:relative;max-width:430px;height:100%;margin:auto;overflow:hidden}
+#bg{position:absolute;inset:0}
+#list{position:absolute;inset:0;overflow-y:auto;padding:calc(var(--sat,env(safe-area-inset-top,0px)) + 14px) 10px 120px}
+h1{text-align:center;font-size:28px;letter-spacing:.6em;text-indent:.6em;color:var(--a);text-shadow:0 0 18px var(--a2),0 0 3px var(--a2)}
+#q{width:100%;margin:6px 0 10px;padding:8px;border-bottom:1px solid var(--a);text-align:center;outline:0}
+.row{display:grid;grid-template-columns:80px 1fr;gap:12px;width:100%;margin-bottom:8px;padding:9px 14px 9px 9px;text-align:left;background:var(--slab);border-left:3px solid var(--a);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);touch-action:pan-y;transition:transform .2s;animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*60ms)}
+.cv{width:80px;height:112px;background:#0005}
+.row>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.row b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+small{color:var(--sub);font-size:12px}
+.st{color:var(--a);letter-spacing:.2em;font-size:12px}
+.prog{height:3px;background:var(--a)}
+.g{fill:none;stroke:var(--a);stroke-width:1}
+.r1,.r2{transform-origin:100px 100px;animation:spin 40s linear infinite}.r2{animation-duration:24s;animation-direction:reverse}
+#sig{position:absolute;z-index:4;left:50%;translate:-50%;bottom:calc(var(--sab,env(safe-area-inset-bottom,0px)) + 14px);width:72px;height:72px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 1px var(--a),0 0 28px var(--a);touch-action:none}
+#sig svg{width:100%;height:100%}
+#wheel{position:absolute;inset:0;z-index:3;background:color-mix(in srgb,var(--bg) 90%,transparent);opacity:0;visibility:hidden;transition:.35s;touch-action:none}
+#wheel.on{opacity:1;visibility:visible}
+#ring{position:absolute;left:50%;top:45%}
+#ring>svg{position:absolute;width:350px;height:350px;left:-175px;top:-175px;rotate:-90deg;scale:.4;transition:.6s cubic-bezier(.2,1.3,.4,1)}
+.on #ring>svg{rotate:0deg;scale:1}
+.node,#core{position:absolute;border-radius:50%;background:var(--bg)}
+.node{width:62px;height:62px;margin:-31px;box-shadow:0 0 0 1px var(--a),0 0 12px var(--a2);font-weight:700;scale:0;transition:scale .4s cubic-bezier(.2,1.6,.4,1),background .15s}
+.on .node{scale:1;transition-delay:calc(var(--i)*35ms)}
+.node.hot{background:var(--a);color:var(--bg);box-shadow:0 0 34px var(--a);scale:1.28;transition-delay:0s}
+#core{width:112px;height:112px;margin:-56px;background:conic-gradient(var(--a) 25%,#8883 0);padding:5px}
+#core i{display:grid;place-content:center;height:100%;border-radius:50%;background:var(--bg);font-style:normal;text-align:center}
+#ip{position:absolute;left:0;right:0;top:calc(45% + 195px);height:44px;color:var(--sub)}
+#rit,#read{position:absolute;inset:0;z-index:5;background:var(--bg);overflow-y:auto;visibility:hidden;clip-path:circle(0 at var(--x,50%) var(--y,50%));transition:clip-path .8s cubic-bezier(.6,0,.2,1),visibility .8s}
+#rit.on,#read.on{visibility:visible;clip-path:circle(160% at var(--x,50%) var(--y,50%))}
+.stage{position:relative;height:410px;display:grid;place-items:center}
+.stage>.g{position:absolute;width:370px;height:370px}
+.on .stage [pathLength]{stroke-dasharray:1;animation:draw 1.6s .3s ease both}
+.stage>.cv{position:relative;width:170px;height:238px;box-shadow:0 0 46px var(--a)}
+.act{position:absolute;width:62px;height:62px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 1px var(--a),0 0 16px var(--a2);font-weight:700}
+.back{left:12px;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 10px)}.fav{left:12px;top:174px}.dl{right:12px;top:174px}
+.main{bottom:6px;left:calc(50% - 38px);width:76px;height:76px;background:var(--a);color:var(--bg)}
+.info{padding:8px 18px 60px;text-align:center}
+h3{margin:22px 0 8px;color:var(--a);letter-spacing:.5em;font-size:13px}
+.tag{margin:4px;padding:3px 12px;border:1px solid var(--a)}
+.strip{display:flex;gap:8px;overflow-x:auto}.strip .cv{flex:none}
+.cm{margin:10px 0;padding-left:10px;border-left:2px solid var(--a);text-align:left}
+#read{display:flex;flex-direction:column;gap:10px;padding:calc(var(--sat,env(safe-area-inset-top,0px)) + 8px) 12px 16px;background:#000;color:#ddd;overflow:hidden}
+#read .cv{flex:1;min-height:0;width:100%;height:auto;background:none}
+#read .x{height:44px;text-align:left}
+#flash{position:absolute;inset:0;z-index:6;background:radial-gradient(#fff,var(--a));opacity:0;pointer-events:none}
+#toast{position:absolute;z-index:7;left:50%;translate:-50%;bottom:100px;padding:8px 16px;background:var(--a);color:var(--bg);white-space:nowrap;opacity:0;transition:.25s;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(40px);filter:blur(6px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== extension surfaces (same design language) ===== */
+/* extension surfaces — only design components: slab rows, round node buttons,
+   outlined tags, h3 letter-spaced titles, light/dark variables, same easing */
+.cvwrap{flex:0 0 80px;width:80px;height:112px;background:var(--slab);display:block;overflow:hidden}
+img.cv{width:80px;height:112px;object-fit:contain;opacity:0;transition:opacity .5s cubic-bezier(.2,.8,.2,1)}
+img.cv.in{opacity:1}
+.stage img.cv,.stage .cvwrap{width:150px;height:210px;flex:none}
+.stage img.cv{object-fit:contain}
+.xbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 14px 2px}
+.xbar button,.xbtn{background:none;border:1px solid var(--a);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:13px;letter-spacing:.08em;cursor:pointer}
+.xbar button:active,.xbtn:active,.xbtn.on{background:var(--a);color:var(--bg)}
+.empty{text-align:center;padding:48px 24px;color:var(--sub);line-height:1.9}
+.spin{display:flex;justify-content:center;padding:70px 0}
+.spin .g{width:90px;height:90px;stroke:var(--a);fill:none;animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#sub{position:fixed;inset:0;background:var(--bg);color:var(--ink);overflow-y:auto;z-index:40;
+ padding:calc(var(--sat,env(safe-area-inset-top)) + 14px) 14px calc(var(--sab,env(safe-area-inset-bottom)) + 90px);
+ clip-path:circle(0 at var(--x,50%) var(--y,90%));transition:clip-path .8s cubic-bezier(.6,0,.2,1);visibility:hidden}
+#sub.on{clip-path:circle(150% at var(--x,50%) var(--y,90%));visibility:visible}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:82vh;overflow-y:auto;z-index:60;
+ background:var(--bg);color:var(--ink);border-top:1px solid var(--a);
+ padding:20px 18px calc(var(--sab,env(safe-area-inset-bottom)) + 22px);
+ transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#sheet.on{transform:none}
+#sheet h1,#sub h1{font-size:22px}
+.field{display:block;width:100%;margin:12px 0;padding:10px 4px;background:none;border:0;border-bottom:1px solid var(--a);color:var(--ink);font-size:15px;text-align:center;outline:none}
+textarea.field{text-align:left;min-height:70px;border:1px solid var(--a2)}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 2px;border-bottom:1px solid var(--a2);font-size:14px}
+.kv span:first-child{color:var(--sub);letter-spacing:.1em;flex:0 0 auto}
+.kv span:last-child{text-align:right;word-break:break-all}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.setrow .val{color:var(--a);letter-spacing:.08em}
+input[type=range]{accent-color:var(--a);width:100%}
+.pv{position:relative;flex:0 0 80px;width:80px;height:112px;overflow:hidden;background:var(--slab);border:0;padding:0;cursor:pointer}
+.pv img{position:absolute;max-width:none}
+.cact{display:flex;gap:14px;margin-top:6px}
+.cact button{background:none;border:0;color:var(--sub);font-size:12px;letter-spacing:.1em;cursor:pointer;padding:2px 0}
+.cact button.on{color:var(--a)}
+.dlact{display:flex;gap:14px;margin-top:6px}
+.dlact button{background:none;border:0;color:var(--a);font-size:12px;letter-spacing:.1em;cursor:pointer;padding:2px 0}
+.toprow{display:flex;gap:12px;align-items:baseline;text-align:left}
+.toprow .rk{color:var(--a);font-size:20px;flex:0 0 34px}
+.toprow b{flex:1;font-weight:400;word-break:break-word}
+.toprow small{color:var(--sub)}
+#read .rtop{position:absolute;top:calc(var(--sat,env(safe-area-inset-top)) + 10px);left:10px;right:10px;display:flex;gap:14px;z-index:3}
+#read .rtop button{background:none;border:0;color:#eadbd2;font-size:13px;letter-spacing:.08em;cursor:pointer}
+#read img.page{max-width:100%;max-height:100%;object-fit:contain}
+
+</style>
+<body>
+<div id="app">
+ <canvas id="bg"></canvas>
+ <main id="list"></main>
+ <div id="wheel"><div id="ring"></div><button id="ip">↻ 图片配额</button></div>
+ <button id="sig" aria-label="召唤导航法阵"></button>
+ <section id="rit"></section><section id="read"></section>
+ <div id="flash"></div><div id="toast" role="status"></div>
+</div>
+<div id="sub"></div><div id="sheet" role="dialog"></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),list=$('#list'),wheel=$('#wheel'),sig=$('#sig');
+const N=['主页','订阅','热门','排行榜','收藏','历史','下载','设置'];
+const SIG='<circle class="r1" cx="100" cy="100" r="97" stroke-dasharray="14 4 2 4"/><g class="r2"><circle pathLength="1" cx="100" cy="100" r="84"/><path pathLength="1" d="M100 16L173 142H27ZM100 184L27 58H173Z"/></g><g class="r1"><circle pathLength="1" cx="100" cy="100" r="42"/><path d="M100 3v13M100 184v13M3 100h13M184 100h13M31 31l10 10M159 159l10 10M169 31l-10 10M41 159l-10 10"/></g>';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=u=>u?'abyss-img://x/?u='+encodeURIComponent(u):'';
+let tm;const toast=s=>{const t=$('#toast');t.textContent=s;t.style.opacity=1;clearTimeout(tm);tm=setTimeout(()=>t.style.opacity=0,1800)};
+// bridge
+let cbSeq=0;const cbs={};
+window.__cb=(id,json)=>{const c=cbs[id];if(!c)return;delete cbs[id];
+ let r;try{r=JSON.parse(json)}catch(e){c.reject(new Error('bad bridge reply'));return}
+ if(r&&r.__error)c.reject(new Error(r.__error));else c.resolve(r)};
+const call=(method,params={})=>new Promise((resolve,reject)=>{
+ if(!window.Abyss){reject(new Error('原生桥未就绪（预览模式）'));return}
+ const id='c'+(++cbSeq);cbs[id]={resolve,reject};
+ Abyss.call(method,JSON.stringify(params),id)});
+const ui=(what,value)=>{try{window.Abyss&&Abyss.ui(what,String(value))}catch(e){}};
+// state
+let cur=0,q='',items=[],nextHref='',loading=false,loadSeq=0;
+let search={mode:0,category:-1,advance:-1,minRating:-1,pageFrom:-1,pageTo:-1};
+let favCat=-2,favCats=[],dlLabel='',dlLabels=[],account=null,quota=null,detail=null,reader=null;
+const CAT=[[2,'DOUJINSHI'],[4,'MANGA'],[8,'ARTIST CG'],[16,'GAME CG'],[512,'WESTERN'],[256,'NON-H'],[32,'IMAGE SET'],[64,'COSPLAY'],[128,'ASIAN PORN'],[1,'MISC']];
+const stars=n=>{n=Math.round(n||0);return '✦'.repeat(Math.min(5,n))+'✧'.repeat(Math.max(0,5-n))};
+const cover=d=>`<span class="cvwrap">${d.thumb?`<img class="cv" src="${img(d.thumb)}" loading="lazy" onload="this.classList.add('in')" alt="">`:''}</span>`;
+const DL_STATE=['无效','未开始','排队','下载中','已完成','失败','有更新'];
+function fmtBytes(n){if(!n)return '';const u=['B','KB','MB','GB'];let i=0;
+ while(n>=1024&&i<3){n/=1024;i++}return n.toFixed(i?1:0)+u[i]}
+function rowHtml(d,k){
+ const meta=[d.uploader,d.categoryName||d.category].filter(Boolean).join(' · ');
+ const line2=[d.pages?d.pages+' 页':'',d.simpleLanguage||d.language||'',(d.posted||'').slice(0,10)].filter(Boolean).join(' · ');
+ let extra='';
+ if(cur===6){const pct=d.total?Math.min(100,Math.round(d.finished/d.total*100)):0;
+  extra=`<span class="prog" style="width:${pct}%"></span>
+  <small>${DL_STATE[d.state+1]||''} ${d.finished||0}/${d.total||d.pages||0}${d.speed?' · '+fmtBytes(d.speed)+'/s':''}${d.downloaded?' · '+fmtBytes(d.downloaded):''}${d.label?' · '+esc(d.label):''}</small>
+  <span class="dlact">
+   ${d.state===2?`<button data-dl="stop" data-gid="${d.gid}">停止</button>`:`<button data-dl="start" data-gid="${d.gid}">开始</button>`}
+   <button data-dl="label" data-gid="${d.gid}">标签</button>
+   <button data-dl="delete" data-gid="${d.gid}">删除</button></span>`}
+ const tag=cur===6?'div':'button';
+ return `<${tag} class="row" data-g="${d.gid}" style="--i:${Math.min(k,12)}">${cover(d)}<span><b>${esc(d.title||'')}</b><small>${esc(meta)}</small><span class="st">${stars(d.rating)}</span><small>${esc(line2)}</small>${extra}</span></${tag}>`}
+function xbarHtml(){
+ const B=(x,t)=>`<button data-x="${x}">${t}</button>`;
+ let h=B('refresh','刷新');
+ if(cur===0)h+=B('advanced','高级')+B('quick','快速搜索')+B('tagsel','标签检索')+B('site','站点 '+(account&&account.site===1?'Ex':'E'))+B('account',account&&account.signedIn?esc(account.displayName||'账号'):'登录');
+ if(cur===1)h+=B('subs','订阅标签')+B('account',account&&account.signedIn?'账号':'登录');
+ if(cur===3)h+=B('topType',TOP_TYPES.find(t=>t[0]===topType)[1])+B('topPeriod',TOP_PERIODS.find(t=>t[0]===topPeriod)[1]);
+ if(cur===4)h+=B('favCats','收藏夹')+B('favNative','原生管理');
+ if(cur===5)h+=B('histClear','清空历史');
+ if(cur===6)h+=B('dlLabels','标签'+(dlLabel?'：'+esc(dlLabel):''))+B('dlStartAll','全部开始')+B('dlStopAll','全部停止')+B('dlImport','导入')+B('dlNative','原生管理');
+ return `<div class="xbar">${h}</div>`}
+const rowsEl=()=>$('#rows');
+function setRows(html){const r=rowsEl();if(r)r.innerHTML=html}
+function emptyHtml(msg,act){return `<p class="empty">${esc(msg)}${act?`<br><button class="xbtn" data-x="${act[0]}">${act[1]}</button>`:''}</p>`}
+const SET_NAMES=['EH · 站点与账号','阅读 · 翻页与缩放','下载 · 位置与并发','隐私 · 应用锁','高级 · 网络与备份','更新与支持'];
+function render(){
+ if(cur===7){list.innerHTML=`<h1>设置</h1>`+SET_NAMES.map((t,k)=>
+  `<button class="row" data-s="${k}" style="--i:${k};display:block;padding:18px">${t}</button>`).join('');
+  list.scrollTop=0;return}
+ list.innerHTML=`<h1>${N[cur]}</h1><input id="q" value="${esc(q)}" placeholder="搜索标题或标签" aria-label="搜索">${xbarHtml()}<div id="rows"></div>`;
+ list.scrollTop=0;items=[];nextHref='';load(true)}
+let qTimer=null;
+list.addEventListener('input',e=>{if(e.target.id!=='q')return;q=e.target.value;
+ if(cur===4||cur===5||cur===6){clearTimeout(qTimer);qTimer=setTimeout(()=>load(true),300)}});
+list.addEventListener('keydown',e=>{if(e.target.id==='q'&&e.key==='Enter'){q=e.target.value;load(true)}});
+list.addEventListener('scroll',()=>{if(loading||!nextHref)return;
+ if(list.scrollTop+list.clientHeight>list.scrollHeight-600)load(false)});
+async function load(reset){
+ if(loading&&reset)loadSeq++;
+ if(loading&&!reset)return;
+ const seq=++loadSeq;loading=true;
+ if(reset)setRows(`<div class="spin"><svg class="g" viewBox="0 0 200 200">${SIG}</svg></div>`);
+ try{
+  let d;
+  if(cur===0||cur===1||cur===2){
+   const mode=cur===1?5:cur===2?3:search.mode;
+   d=await call('list',reset?{mode,keyword:q,category:search.category,advance:search.advance,
+     minRating:search.minRating,pageFrom:search.pageFrom,pageTo:search.pageTo}
+    :{mode,href:nextHref});
+  }else if(cur===3){d=await call('topList',{});
+   if(seq!==loadSeq)return;loading=false;renderTop(d);return}
+  else if(cur===4){d=await call('favorites',reset?{cat:favCat,keyword:q}:{cat:favCat,href:nextHref});
+   if(d.cats)favCats=d.cats}
+  else if(cur===5){d=await call('history',{keyword:q})}
+  else if(cur===6){d=await call('downloads',{label:dlLabel,keyword:q});
+   if(d.labels)dlLabels=d.labels}
+  else{loading=false;return}
+  if(seq!==loadSeq)return;
+  const fresh=d.items||[];
+  if(d.customError&&reset){setRows(emptyHtml(d.customError,['account','去登录']));loading=false;return}
+  if(reset){items=fresh;
+   setRows(fresh.length?fresh.map(rowHtml).join('')
+    :emptyHtml(cur===4?'收藏还是空的，右滑条目或在详情里收藏':cur===5?'还没有历史':cur===6?'还没有下载':'这一页还是空白',
+     cur===1&&!(account&&account.signedIn)?['account','去登录']:null));
+  }else{const base=items.length;items=items.concat(fresh);
+   rowsEl().insertAdjacentHTML('beforeend',fresh.map((it,k)=>rowHtml(it,base+k)).join(''))}
+  nextHref=d.nextHref||'';
+ }catch(err){if(seq===loadSeq&&reset)
+   setRows(emptyHtml('加载失败：'+err.message,['refresh','重试']))}
+ loading=false}
+// ---- wheel / sigil (design mechanics verbatim) ----
+$('#ring').innerHTML=`<svg class="g" viewBox="0 0 200 200">${SIG}</svg><button id="core" aria-label="切换光暗"><i>翻面<br><small id="coreQuota">配额 …</small></i></button>`+N.map((n,i)=>{const a=i*Math.PI/4-Math.PI/2;return `<button class="node" data-n="${i}" style="--i:${i};left:${Math.cos(a)*140}px;top:${Math.sin(a)*140}px">${n}</button>`}).join('');
+sig.innerHTML=`<svg class="g" viewBox="0 0 200 200" style="stroke-width:4">${SIG}</svg>`;
+const nodes=[...document.querySelectorAll('.node')];
+const near=e=>nodes.find(n=>{const r=n.getBoundingClientRect();return Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)<46});
+const go=i=>{cur=i;q='';if(i===0)search={mode:0,category:-1,advance:-1,minRating:-1,pageFrom:-1,pageTo:-1};
+ wheel.classList.remove('on');nodes.forEach(n=>n.classList.remove('hot'));render()};
+let wasOpen=false;
+sig.onpointerdown=e=>{wasOpen=wheel.classList.contains('on');wheel.classList.add('on');sig.setPointerCapture(e.pointerId);refreshQuota()};
+sig.onpointermove=e=>{if(!sig.hasPointerCapture(e.pointerId))return;const h=near(e);nodes.forEach(n=>n.classList.toggle('hot',n==h))};
+sig.onpointerup=e=>{const h=near(e);if(h)go(+h.dataset.n);else if(wasOpen)wheel.classList.remove('on')};
+sig.onclick=e=>{if(!e.detail)wheel.classList.toggle('on')};
+wheel.onclick=e=>{const b=e.target.closest('button');if(!b)return wheel.classList.remove('on');
+ if(b.dataset.n)go(+b.dataset.n);
+ else if(b.id==='ip')quotaSheet();
+ else{const toLight=!document.body.classList.contains('holy');
+  ui('lightFace',toLight?1:0);
+  $('#flash').animate([{opacity:0},{opacity:1,offset:.35},{opacity:0}],800);
+  setTimeout(()=>{document.body.classList.toggle('holy');
+   try{localStorage.setItem('abyssHoly',document.body.classList.contains('holy')?'1':'0')}catch(err){}},280)}};
+try{if(localStorage.getItem('abyssHoly')==='1'){document.body.classList.add('holy');ui('lightFace',1)}}catch(e){}
+// ---- quota (real SXJ home.php data; no invented numbers) ----
+async function refreshQuota(){
+ const core=$('#coreQuota');if(!core)return;
+ if(account&&!account.signedIn){core.textContent='未登录';setQuotaBtn('图片配额 · 去登录');return}
+ if(account&&account.showLimits===false){core.textContent='配额已隐藏';setQuotaBtn('图片配额 · 已关闭显示');return}
+ try{quota=await call('quota',{});
+  if(quota.ipBased){core.textContent='IP 基础限制';setQuotaBtn('图片配额 · IP 基础限制')}
+  else if(quota.total>0){const pct=Math.round(quota.used/quota.total*100);
+   core.textContent='配额 '+pct+'%';
+   setQuotaBtn(`图片配额 ${quota.used} / ${quota.total}`);
+   const c=$('#core');if(c)c.style.background=
+    `conic-gradient(var(--a) ${pct}%, transparent ${pct}%)`}
+  else{core.textContent='配额未知';setQuotaBtn('图片配额')}
+ }catch(e){core.textContent='配额加载失败';setQuotaBtn('图片配额 · 重试')}}
+function setQuotaBtn(t){const b=$('#ip');if(b)b.textContent=t}
+function quotaSheet(){
+ wheel.classList.remove('on');
+ if(account&&!account.signedIn){sheet(emptyHtml('未登录，看不到图片配额',['account','去登录']));return}
+ if(account&&account.showLimits===false){
+  sheet(`<h1 style="font-size:22px">图片配额</h1><p class="empty">配额显示已关闭。</p>
+   <div class="seg"><button class="xbtn" id="qSet">去设置开启</button><button class="xbtn" data-close>关闭</button></div>`);
+  $('#qSet').onclick=()=>{closeSheet();cur=7;render()};return}
+ const d=quota||{};
+ sheet(`<h1 style="font-size:22px">图片配额</h1>
+  ${d.ipBased?`<p class="empty">IP 基础限制<br><small>站点自 2024-08 起不向 IP-based 账号提供具体用量。</small></p>`
+   :`<div class="kv"><span>已用 / 上限</span><span>${d.used??'—'} / ${d.total??'—'}</span></div>`}
+  <div class="kv"><span>重置花费</span><span>${d.resetCost??'—'}</span></div>
+  <h3>GP 来源</h3>
+  <div class="kv"><span>画廊访问</span><span>${d.gpGalleryVisits??'—'}</span></div>
+  <div class="kv"><span>种子完成</span><span>${d.gpTorrent??'—'}</span></div>
+  <div class="kv"><span>归档下载</span><span>${d.gpArchive??'—'}</span></div>
+  <div class="kv"><span>H@H</span><span>${d.gpHath??'—'}</span></div>
+  <div class="kv"><span>Moderation Power</span><span>${d.moderationPower??'—'}</span></div>
+  <div class="seg"><button class="xbtn" id="qRefresh">刷新</button>
+  <button class="xbtn" id="qReset">重置额度</button>
+  <button class="xbtn" data-close>关闭</button></div>`);
+ $('#qRefresh').onclick=async()=>{await refreshQuota();quotaSheet()};
+ $('#qReset').onclick=()=>confirmSheet(`重置图片额度？花费 ${d.resetCost??'?'} GP`,async()=>{
+  try{quota=await call('quotaReset',{});toast('额度已重置');refreshQuota();quotaSheet()}
+  catch(e){toast('重置失败：'+e.message)}})}
+// ---- extension surfaces: sheet / sub ----
+function sheet(html){const s=$('#sheet');s.innerHTML=html;s.classList.add('on');ui('edgeExclusion',0);
+ s.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet);
+ s.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{closeSheet();xAction(b.dataset.x)})}
+function closeSheet(){$('#sheet').classList.remove('on');
+ if(!$('#rit').classList.contains('on')&&!$('#read').classList.contains('on')&&!$('#sub').classList.contains('on'))
+  ui('edgeExclusion',1)}
+function confirmSheet(msg,fn){
+ sheet(`<h1 style="font-size:22px">${esc(msg)}</h1>
+  <div class="seg"><button class="xbtn" id="cfGo">确定</button><button class="xbtn" data-close>取消</button></div>`);
+ $('#cfGo').onclick=()=>{closeSheet();fn()}}
+function sub(html){const s=$('#sub');s.innerHTML=html;s.classList.add('on');s.scrollTop=0;ui('edgeExclusion',0)}
+function closeSub(){$('#sub').classList.remove('on');ui('edgeExclusion',1)}
+
+// ---- toolbar actions ----
+list.addEventListener('click',async e=>{
+ const dl=e.target.closest('[data-dl]');
+ if(dl){e.stopPropagation();await downloadAction(dl.dataset.dl,+dl.dataset.gid);return}
+ const x=e.target.closest('[data-x]');if(x){xAction(x.dataset.x);return}
+ const s=e.target.closest('[data-s]');if(s){settingsPage(+s.dataset.s);return}
+});
+async function downloadAction(action,gid){
+ try{
+  if(action==='delete'){confirmSheet('删除这个下载？',async()=>{
+   await call('downloadAction',{action,gid});toast('已删除');load(true)});return}
+  if(action==='label'){const d=await call('downloadLabels',{});
+   sheet(`<h1 style="font-size:22px">移动到标签</h1><div class="seg">
+    <button class="xbtn" data-lab="">默认</button>
+    ${(d.labels||[]).map(l=>`<button class="xbtn" data-lab="${esc(l.label)}">${esc(l.label)}</button>`).join('')}
+    <button class="xbtn" data-close>取消</button></div>`);
+   $('#sheet').querySelectorAll('[data-lab]').forEach(b=>b.onclick=async()=>{
+    await call('downloadAction',{action:'changeLabel',gid,label:b.dataset.lab});
+    closeSheet();load(true)});return}
+  await call('downloadAction',{action,gid});toast(action==='stop'?'已停止':'已开始');
+  setTimeout(()=>load(true),600);
+ }catch(err){toast('失败：'+err.message)}}
+async function xAction(x){
+ if(x==='refresh'){load(true);refreshQuota();return}
+ if(x==='site'){sheet(`<h1 style="font-size:22px">画廊站点</h1><div class="seg">
+   <button class="xbtn ${account&&account.site===0?'on':''}" data-site="0">e-hentai</button>
+   <button class="xbtn ${account&&account.site===1?'on':''}" data-site="1">exhentai</button>
+   <button class="xbtn" data-close>关闭</button></div>
+   <p class="empty"><small>Ex 站需要 igneous Cookie，未登录可能看到 Sad Panda。</small></p>`);
+  $('#sheet').querySelectorAll('[data-site]').forEach(b=>b.onclick=async()=>{
+   account=await call('site',{site:+b.dataset.site});closeSheet();render();refreshQuota()});return}
+ if(x==='account'){accountSheet();return}
+ if(x==='advanced'){advancedSheet();return}
+ if(x==='quick'){quickSheet();return}
+ if(x==='tagsel'){call('openNative',{target:'TagSelectorActivity'});return}
+ if(x==='subs'){subsSheet();return}
+ if(x==='favCats'){favCatsSheet();return}
+ if(x==='favNative'){call('openNative',{target:'favorites'});return}
+ if(x==='histClear'){confirmSheet('清空全部历史？',async()=>{
+  await call('historyClear',{});load(true)});return}
+ if(x==='dlLabels'){dlLabelsSheet();return}
+ if(x==='dlStartAll'){await call('downloadAction',{action:'startAll'});toast('全部开始');setTimeout(()=>load(true),600);return}
+ if(x==='dlStopAll'){await call('downloadAction',{action:'stopAll'});toast('全部停止');load(true);return}
+ if(x==='dlImport'){call('pickFile',{kind:'import'});toast('在原生下载页完成导入（系统文件选择器）');return}
+ if(x==='dlNative'){call('openNative',{target:'downloads'});return}
+ if(x==='topType'){topTypeSheet();return}
+ if(x==='topPeriod'){topPeriodSheet();return}
+}
+function advancedSheet(){
+ const adv=[[1,'搜索画廊名'],[2,'搜索标签'],[4,'搜索描述'],[8,'搜索种子文件名'],[16,'仅有种子'],[32,'低愿力标签'],[64,'差评标签'],[128,'只看已删除'],[256,'禁用语言排除'],[512,'禁用上传者排除'],[1024,'禁用标签排除']];
+ const curAdv=search.advance<0?3:search.advance;
+ sheet(`<h1 style="font-size:22px">高级搜索</h1>
+  <h3>方式</h3><div class="seg">${[[0,'一般'],[5,'订阅'],[1,'上传者'],[2,'标签']]
+   .map(([v,t])=>`<button class="xbtn ${search.mode===v?'on':''}" data-mode="${v}">${t}</button>`).join('')}</div>
+  <h3>分类</h3><div class="seg">${CAT.map(([v,t])=>{
+   const excluded=search.category>=0&&(search.category&v);
+   return `<button class="xbtn ${excluded?'':'on'}" data-cat="${v}">${t}</button>`}).join('')}</div>
+  <h3>高级选项</h3><div class="seg">${adv.map(([v,t])=>
+   `<button class="xbtn ${curAdv&v?'on':''}" data-adv="${v}">${t}</button>`).join('')}</div>
+  <h3>最低评分 / 页数</h3>
+  <div class="seg">${[0,2,3,4,5].map(v=>`<button class="xbtn ${search.minRating===v?'on':''}" data-rate="${v}">${v?v+' 星':'不限'}</button>`).join('')}</div>
+  <input class="field" id="pf" type="number" placeholder="页数起" value="${search.pageFrom>0?search.pageFrom:''}">
+  <input class="field" id="pt" type="number" placeholder="页数止" value="${search.pageTo>0?search.pageTo:''}">
+  <div class="seg"><button class="xbtn" id="advGo">搜索</button>
+  <button class="xbtn" id="advSave">存为快速搜索</button>
+  <button class="xbtn" id="advImg">图片搜索</button>
+  <button class="xbtn" data-close>关闭</button></div>`);
+ const sh=$('#sheet');
+ sh.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{search.mode=+b.dataset.mode;
+  sh.querySelectorAll('[data-mode]').forEach(o=>o.classList.toggle('on',o===b))});
+ sh.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+ sh.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+ sh.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{search.minRating=+b.dataset.rate;
+  sh.querySelectorAll('[data-rate]').forEach(o=>o.classList.toggle('on',o===b))});
+ const collect=()=>{let excluded=0;sh.querySelectorAll('[data-cat]').forEach(b=>{
+   if(!b.classList.contains('on'))excluded|=+b.dataset.cat});
+  search.category=excluded?excluded:-1;
+  let a=0;sh.querySelectorAll('[data-adv].on').forEach(b=>a|=+b.dataset.adv);
+  search.advance=a;
+  search.pageFrom=+$('#pf').value||-1;search.pageTo=+$('#pt').value||-1};
+ $('#advGo').onclick=()=>{collect();closeSheet();cur=0;render()};
+ $('#advSave').onclick=()=>{collect();const name=q||'快速搜索';
+  sheet(`<h1 style="font-size:22px">存为快速搜索</h1>
+   <input class="field" id="qsName" value="${esc(name)}">
+   <div class="seg"><button class="xbtn" id="qsGo">保存</button><button class="xbtn" data-close>取消</button></div>`);
+  $('#qsGo').onclick=async()=>{try{await call('quickSearchAdd',{name:$('#qsName').value,
+   mode:search.mode,category:search.category,keyword:q,advance:search.advance,
+   minRating:search.minRating,pageFrom:search.pageFrom,pageTo:search.pageTo});
+   toast('已保存');closeSheet()}catch(e){toast('失败：'+e.message)}}};
+ $('#advImg').onclick=()=>{closeSheet();call('pickFile',{kind:'imageSearch'});
+  toast('在原生列表页完成图片搜索（系统选图）')}}
+async function quickSheet(){
+ try{const d=await call('quickSearch',{});
+  sheet(`<h1 style="font-size:22px">快速搜索</h1>`+
+   ((d.items||[]).length?d.items.map(it=>`<div class="kv"><span>${esc(it.name)}</span>
+    <span><button class="xbtn" data-qs="${it.id}">执行</button>
+    <button class="xbtn" data-qd="${it.id}">删除</button></span></div>`).join('')
+    :'<p class="empty">还没有快速搜索，在高级搜索里保存。</p>')+
+   `<div class="seg"><button class="xbtn" data-close>关闭</button></div>`);
+  const sh=$('#sheet');
+  sh.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{const it=d.items.find(i=>i.id==b.dataset.qs);
+   search={mode:it.mode,category:it.category,advance:it.advance,minRating:it.minRating,
+    pageFrom:it.pageFrom,pageTo:it.pageTo};q=it.keyword||'';cur=0;closeSheet();render()});
+  sh.querySelectorAll('[data-qd]').forEach(b=>b.onclick=async()=>{
+   await call('quickSearchDelete',{id:+b.dataset.qd});quickSheet()});
+ }catch(e){toast('失败：'+e.message)}}
+async function subsSheet(){
+ sheet('<div class="spin"><svg class="g" viewBox="0 0 200 200">'+SIG+'</svg></div>');
+ try{const d=await call('subscriptions',{});
+  sheet(`<h1 style="font-size:22px">订阅标签</h1>
+   <input class="field" id="subName" placeholder="标签，如 female:xxx">
+   <div class="seg"><button class="xbtn" id="subWatch">Watched 订阅</button>
+   <button class="xbtn" id="subHide">Hidden 隐藏</button></div>`+
+   ((d.items||[]).length?d.items.map(it=>`<div class="kv"><span>${esc(it.name)}${it.hidden?' · 隐藏':''}</span>
+    <span><button class="xbtn" data-sub="${esc(it.name)}">查看</button>
+    <button class="xbtn" data-subd="${esc(it.id||'')}" data-name="${esc(it.name)}">删除</button></span></div>`).join('')
+    :'<p class="empty">没有订阅标签，或尚未登录。</p>')+
+   `<div class="seg"><button class="xbtn" id="subNative">原生管理</button><button class="xbtn" data-close>关闭</button></div>`);
+  const add=async(hidden)=>{const name=$('#subName').value.trim();if(!name)return;
+   try{await call('subscriptionAction',{action:'add',name,hidden});toast('已添加');subsSheet()}
+   catch(e){toast('失败：'+e.message)}};
+  $('#subWatch').onclick=()=>add(false);$('#subHide').onclick=()=>add(true);
+  $('#subNative').onclick=()=>{closeSheet();call('openNative',{target:'subscriptions'})};
+  const sh=$('#sheet');
+  sh.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{
+   search={mode:2,category:-1,advance:-1,minRating:-1,pageFrom:-1,pageTo:-1};
+   q=b.dataset.sub;cur=0;closeSheet();render()});
+  sh.querySelectorAll('[data-subd]').forEach(b=>b.onclick=async()=>{
+   await call('subscriptionAction',{action:'delete',id:b.dataset.subd,name:b.dataset.name});
+   subsSheet()});
+ }catch(e){sheet(emptyHtml('订阅加载失败：'+e.message,['account','去登录']))}}
+function favCatsSheet(){
+ const cats=favCats.length?favCats:Array.from({length:10},(_,i)=>({name:'Favorites '+i,count:0}));
+ sheet(`<h1 style="font-size:22px">收藏夹</h1><div class="seg">
+  <button class="xbtn ${favCat===-2?'on':''}" data-fc="-2">本地收藏</button>
+  <button class="xbtn ${favCat===-1?'on':''}" data-fc="-1">云端全部</button>
+  ${cats.map((c,i)=>`<button class="xbtn ${favCat===i?'on':''}" data-fc="${i}">${esc(c.name)} ${c.count||''}</button>`).join('')}
+  <button class="xbtn" data-close>关闭</button></div>`);
+ $('#sheet').querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{
+  favCat=+b.dataset.fc;closeSheet();load(true)})}
+async function dlLabelsSheet(){
+ try{const d=await call('downloadLabels',{});dlLabels=d.labels||[];
+  sheet(`<h1 style="font-size:22px">下载标签</h1><div class="seg">
+   <button class="xbtn ${dlLabel===''?'on':''}" data-lab="">全部</button>
+   ${dlLabels.map(l=>`<button class="xbtn ${dlLabel===l.label?'on':''}" data-lab="${esc(l.label)}">${esc(l.label)} ${l.count}</button>`).join('')}</div>
+   <input class="field" id="newLab" placeholder="新标签名">
+   <div class="seg"><button class="xbtn" id="labAdd">新建</button>
+   ${dlLabel?'<button class="xbtn" id="labDel">删除当前标签</button>':''}
+   <button class="xbtn" data-close>关闭</button></div>`);
+  const sh=$('#sheet');
+  sh.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>{
+   dlLabel=b.dataset.lab;closeSheet();load(true)});
+  $('#labAdd').onclick=async()=>{const v=$('#newLab').value.trim();if(!v)return;
+   await call('labelAction',{action:'add',label:v});dlLabelsSheet()};
+  const del=$('#labDel');if(del)del.onclick=()=>confirmSheet(`删除标签「${esc(dlLabel)}」？`,async()=>{
+   await call('labelAction',{action:'delete',label:dlLabel});dlLabel='';load(true)});
+ }catch(e){toast('失败：'+e.message)}}
+// ---- account / login (extension) ----
+function accountSheet(){
+ if(account&&account.signedIn){
+  sheet(`<h1 style="font-size:22px">${esc(account.displayName||'已登录')}</h1>
+   <div class="kv"><span>站点</span><span>${account.site===1?'exhentai':'e-hentai'}</span></div>
+   <div class="kv"><span>版本</span><span>EhviewerProMax ${esc(account.versionName||'')}</span></div>
+   <div class="seg"><button class="xbtn" id="acQuota">图片配额</button>
+   <button class="xbtn" id="acNative">原生登录页</button>
+   <button class="xbtn" id="acOut">退出登录</button>
+   <button class="xbtn" data-close>关闭</button></div>`);
+  $('#acQuota').onclick=()=>{closeSheet();quotaSheet()};
+  $('#acNative').onclick=()=>{closeSheet();call('openNative',{target:'signin'})};
+  $('#acOut').onclick=()=>confirmSheet('退出登录？',async()=>{
+   account=await call('signOut',{});quota=null;toast('已退出');render();refreshQuota()});
+  return}
+ sheet(`<h1 style="font-size:22px">登录</h1>
+  <input class="field" id="liUser" placeholder="用户名" autocomplete="username">
+  <input class="field" id="liPass" type="password" placeholder="密码" autocomplete="current-password">
+  <div class="seg"><button class="xbtn" id="liGo">登录</button>
+  <button class="xbtn" id="liWeb">网页登录</button>
+  <button class="xbtn" id="liCookie">Cookie 登录</button>
+  <button class="xbtn" id="liGuest">游客模式</button></div>
+  <p class="empty"><small>没有账号？<button class="xbtn" id="liReg">注册</button></small></p>
+  <div class="seg"><button class="xbtn" data-close>关闭</button></div>`);
+ $('#liGo').onclick=async()=>{try{account=await call('signIn',
+   {username:$('#liUser').value,password:$('#liPass').value});
+   toast('登录成功');closeSheet();render();refreshQuota()}
+  catch(e){toast('登录失败：'+e.message)}};
+ $('#liWeb').onclick=()=>{closeSheet();call('openNative',{target:'signin'});
+  toast('在原生页完成网页登录后回来刷新')};
+ $('#liGuest').onclick=async()=>{account=await call('site',{site:0});
+  toast('游客模式 · e-hentai');closeSheet();render()};
+ $('#liReg').onclick=()=>call('browser',{url:'https://forums.e-hentai.org/index.php?act=Reg&CODE=00'});
+ $('#liCookie').onclick=()=>{
+  sheet(`<h1 style="font-size:22px">Cookie 登录</h1>
+   <input class="field" id="ckId" placeholder="ipb_member_id">
+   <input class="field" id="ckHash" placeholder="ipb_pass_hash">
+   <input class="field" id="ckIg" placeholder="igneous（Ex 站需要）">
+   <div class="seg"><button class="xbtn" id="ckGo">确定</button>
+   <button class="xbtn" data-close>取消</button></div>`);
+  $('#ckGo').onclick=async()=>{try{account=await call('cookieSignIn',
+    {memberId:$('#ckId').value.trim(),passHash:$('#ckHash').value.trim(),
+     igneous:$('#ckIg').value.trim()});
+    toast(account.signedIn?'登录成功':'Cookie 已保存，但未识别为登录');
+    closeSheet();render();refreshQuota()}
+   catch(e){toast('失败：'+e.message)}}}}
+// ---- toplist (extension rows, same slab language) ----
+let topData=null,topType='gallery',topPeriod='allTime';
+const TOP_TYPES=[['gallery','画廊'],['uploader','上传者'],['tagging','标签'],['hath','Hentai@Home'],['tracker','EH Tracker'],['cleanup','Cleanup'],['rating','评分评审']];
+const TOP_PERIODS=[['allTime','总榜'],['pastYear','年榜'],['pastMonth','月榜'],['yesterday','昨日']];
+function renderTop(d){topData=d;
+ const info=d[topType]||{};const arr=info[topPeriod]||[];
+ setRows(arr.length?arr.map((it,k)=>`<button class="row" data-top="${k}" style="--i:${Math.min(k,12)};display:block">
+   <span class="toprow"><span class="rk">${k+1}</span><b>${esc(it.tag||it.href||'')}</b><small>${esc(it.value||'')}</small></span></button>`).join('')
+  :emptyHtml('排行榜为空'));
+ rowsEl().querySelectorAll('[data-top]').forEach(b=>b.onclick=()=>{
+  const it=arr[+b.dataset.top];
+  if(it.gid&&it.token)openDetail({gid:+it.gid,token:it.token,title:it.tag},null);
+  else if(it.href)call('browser',{url:it.href})})}
+function topTypeSheet(){sheet(`<h1 style="font-size:22px">排行榜类型</h1><div class="seg">
+ ${TOP_TYPES.map(([v,t])=>`<button class="xbtn ${topType===v?'on':''}" data-tt="${v}">${t}</button>`).join('')}
+ <button class="xbtn" data-close>关闭</button></div>`);
+ $('#sheet').querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{
+  topType=b.dataset.tt;closeSheet();if(topData)renderTop(topData);else load(true)})}
+function topPeriodSheet(){sheet(`<h1 style="font-size:22px">排行榜周期</h1><div class="seg">
+ ${TOP_PERIODS.map(([v,t])=>`<button class="xbtn ${topPeriod===v?'on':''}" data-tp="${v}">${t}</button>`).join('')}
+ <button class="xbtn" data-close>关闭</button></div>`);
+ $('#sheet').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{
+  topPeriod=b.dataset.tp;closeSheet();if(topData)renderTop(topData);else load(true)})}
+// ---- detail (design stage + extension sections) ----
+const from=(el,e)=>{if(!e)return;const r=app.getBoundingClientRect();
+ el.style.setProperty('--x',e.clientX-r.left+'px');el.style.setProperty('--y',e.clientY-r.top+'px')};
+async function openDetail(item,e){
+ const p=$('#rit');from(p,e);ui('edgeExclusion',0);
+ p.innerHTML=`<div class="spin"><svg class="g" viewBox="0 0 200 200">${SIG}</svg></div>`;
+ p.scrollTop=0;p.classList.add('on');
+ try{detail=await call('detail',{gid:item.gid,token:item.token});
+  renderDetail();
+ }catch(err){p.innerHTML=`<div class="empty">详情加载失败：${esc(err.message)}<br>
+  <button class="xbtn" id="dRetry">重试</button><button class="xbtn" id="dBack">返回</button></div>`;
+  $('#dRetry').onclick=()=>openDetail(item,null);
+  $('#dBack').onclick=closeDetail}}
+function closeDetail(){$('#rit').classList.remove('on');detail=null;ui('edgeExclusion',1);
+ if(cur===5||cur===4)load(true)}
+function previewHtml(pv){
+ if(pv.clipWidth>0&&pv.imageUrl){
+  const scale=80/pv.clipWidth;
+  return `<button class="pv" data-pv="${pv.index}"><img src="${img(pv.imageUrl)}"
+   style="left:${-pv.offsetX*scale}px;top:${-pv.offsetY*scale}px;width:${pv.clipWidth*scale*4}px" loading="lazy"></button>`}
+ return `<button class="pv" data-pv="${pv.index}"><img src="${img(pv.imageUrl)}"
+  style="inset:0;width:100%;height:100%;object-fit:contain" loading="lazy"></button>`}
+function renderDetail(){
+ const d=detail,p=$('#rit');
+ const favText=d.isFavorited?'已藏':'收藏';
+ p.innerHTML=`<div class="stage"><svg class="g" viewBox="0 0 200 200">${SIG}</svg>${cover(d)}
+  <button class="act back">返回</button><button class="act fav">${favText}</button>
+  <button class="act dl">下载</button><button class="act main">阅读</button></div>
+ <div class="info"><h2>${esc(d.title||'')}</h2>
+  ${d.titleJpn&&d.titleJpn!==d.title?`<small>${esc(d.titleJpn)}</small><br>`:''}
+  <small>${esc(d.uploader||'')} · ${esc(d.categoryName||'')} · ${d.pages||''} 页 · ${esc(d.language||d.simpleLanguage||'')}</small>
+  <div class="st">${stars(d.rating)} ${d.rating?d.rating.toFixed(2):''}${d.ratingCount?' ('+d.ratingCount+')':''}</div>
+  <div class="seg">
+   <button class="xbtn" data-da="rate">评分</button>
+   <button class="xbtn" data-da="favCat">收藏分类</button>
+   <button class="xbtn" data-da="localFav">${d.localFav?'取消本地收藏':'本地收藏'}</button>
+   <button class="xbtn" data-da="torrent">种子 ${d.torrentCount||0}</button>
+   <button class="xbtn" data-da="archive">档案</button>
+   <button class="xbtn" data-da="share">分享</button>
+   <button class="xbtn" data-da="browser">浏览器打开</button>
+   <button class="xbtn" data-da="similar">相似画廊</button>
+   <button class="xbtn" data-da="native">原生详情</button>
+   <button class="xbtn" data-da="refresh">刷新</button></div>
+  ${d.newVersions&&d.newVersions.length?`<h3>新版本</h3><div class="seg">${d.newVersions.map(v=>
+   `<button class="xbtn" data-nv="${esc(v.versionUrl||'')}">${esc(v.versionName||'新版本')}</button>`).join('')}</div>`:''}
+  <h3>信息</h3>
+  <div class="kv"><span>大小</span><span>${esc(d.size||'')}</span></div>
+  <div class="kv"><span>收藏次数</span><span>${d.favoriteCount||0}</span></div>
+  <div class="kv"><span>发布时间</span><span>${esc(d.posted||'')}</span></div>
+  <div class="kv"><span>可见性</span><span>${esc(d.visible||'')}</span></div>
+  ${d.parent?`<div class="kv"><span>父画廊</span><span>${esc(d.parent)}</span></div>`:''}
+  <div class="kv"><span>GID</span><span>${d.gid}</span></div>
+  <h3>标签</h3><div id="tagBox">${tagGroupsHtml(d)}</div>
+  <h3>预览</h3><div class="strip" id="pvStrip">${(d.previews||[]).map(previewHtml).join('')}</div>
+  ${d.previewPages>1?`<div class="seg"><button class="xbtn" id="pvMore">更多预览（${d.previewPages} 页）</button></div>`:''}
+  <h3>评论</h3><div id="cmBox">${commentsHtml(d.comments||[])}</div>
+  <textarea class="field" id="cmInput" placeholder="写评论"></textarea>
+  <div class="seg"><button class="xbtn" id="cmSend">发表评论</button></div>
+ </div>`;
+ p.onclick=detailClick;
+ const more=$('#pvMore');let pvPage=1;
+ if(more)more.onclick=async()=>{more.disabled=true;more.textContent='加载中…';
+  try{const r=await call('previews',{gid:d.gid,token:d.token,page:pvPage});
+   detail.previews=(detail.previews||[]).concat(r.previews||[]);
+   $('#pvStrip').insertAdjacentHTML('beforeend',(r.previews||[]).map(previewHtml).join(''));
+   pvPage++;if(pvPage>=d.previewPages)more.remove();
+   else{more.disabled=false;more.textContent=`更多预览（${pvPage+1}/${d.previewPages}）`}}
+  catch(e){more.disabled=false;more.textContent='重试';toast('预览失败：'+e.message)}};
+ $('#cmSend').onclick=async()=>{const v=$('#cmInput').value.trim();if(!v)return;
+  try{const r=await call('comment',{gid:d.gid,comment:v});
+   detail.comments=r.comments;$('#cmBox').innerHTML=commentsHtml(r.comments);
+   $('#cmInput').value='';toast('已发表')}
+  catch(e){toast('发表失败：'+e.message)}}}
+function tagGroupsHtml(d){
+ return (d.tagGroups||[]).map((g,gi)=>{
+  const shown=g.tags.slice(0,14),rest=g.tags.slice(14);
+  return `<div style="margin:8px 0"><small>${esc(g.group)}</small><br>
+   ${shown.map(t=>`<button class="tag" data-tag="${esc(g.group)}:${esc(t)}">${esc(t)}</button>`).join('')}
+   ${rest.length?`<span class="tagRest" hidden>${rest.map(t=>`<button class="tag" data-tag="${esc(g.group)}:${esc(t)}">${esc(t)}</button>`).join('')}</span>
+   <button class="xbtn" data-fold="${gi}">展开 ${rest.length}</button>`:''}</div>`}).join('')||'<small>无标签</small>'}
+function commentsHtml(list){
+ if(!list.length)return '<p class="empty">暂时没有评论</p>';
+ return list.map(c=>`<div class="cm"><small>${esc(c.user||'')} · ${c.score>0?'+':''}${c.score||0} · ${c.time?new Date(c.time).toLocaleDateString():''}</small>
+  <p>${esc(c.comment||'')}</p>
+  <div class="cact">
+   ${c.voteUpAble?`<button data-cv="1" data-cid="${c.id}" class="${c.voteUpEd?'on':''}">赞成</button>`:''}
+   ${c.voteDownAble?`<button data-cv="-1" data-cid="${c.id}" class="${c.voteDownEd?'on':''}">反对</button>`:''}
+   ${c.editable?`<button data-ce="${c.id}">编辑</button>`:''}
+   <button data-cc="${c.id}">复制</button>
+  </div></div>`).join('')}
+async function detailClick(e){
+ const d=detail;if(!d)return;
+ const pv=e.target.closest('[data-pv]');
+ if(pv){read(d,+pv.dataset.pv,e);return}
+ const fold=e.target.closest('[data-fold]');
+ if(fold){const rest=fold.parentElement.querySelector('.tagRest');
+  const open=rest.hidden;rest.hidden=!open;fold.textContent=open?'收起':'展开';return}
+ const tag=e.target.closest('[data-tag]');
+ if(tag){const t=tag.dataset.tag;closeDetail();
+  search={mode:2,category:-1,advance:-1,minRating:-1,pageFrom:-1,pageTo:-1};
+  q=t;cur=0;render();return}
+ const nv=e.target.closest('[data-nv]');
+ if(nv&&nv.dataset.nv){call('browser',{url:nv.dataset.nv});return}
+ const cv=e.target.closest('[data-cv]');
+ if(cv){try{const r=await call('commentVote',{gid:d.gid,commentId:+cv.dataset.cid,vote:+cv.dataset.cv});
+  toast('投票后分数 '+r.score)}catch(err){toast('投票失败：'+err.message)}return}
+ const ce=e.target.closest('[data-ce]');
+ if(ce){try{const r=await call('commentEditGet',{gid:d.gid,commentId:+ce.dataset.ce});
+  sheet(`<h1 style="font-size:22px">编辑评论</h1>
+   <textarea class="field" id="ceText">${esc(r.comment||'')}</textarea>
+   <div class="seg"><button class="xbtn" id="ceGo">保存</button><button class="xbtn" data-close>取消</button></div>`);
+  $('#ceGo').onclick=async()=>{const rr=await call('comment',
+   {gid:d.gid,comment:$('#ceText').value,id:String(r.id)});
+   detail.comments=rr.comments;$('#cmBox').innerHTML=commentsHtml(rr.comments);
+   closeSheet();toast('已保存')}}
+  catch(err){toast('失败：'+err.message)}return}
+ const cc=e.target.closest('[data-cc]');
+ if(cc){const c=(d.comments||[]).find(x=>x.id==cc.dataset.cc);
+  if(c)call('copy',{text:c.comment});toast('已复制');return}
+ const b=e.target.closest('button');if(!b)return;
+ const da=b.dataset.da;
+ if(b.classList.contains('back'))closeDetail();
+ else if(b.classList.contains('main'))read(d,0,e);
+ else if(b.classList.contains('fav'))favSheet(d);
+ else if(b.classList.contains('dl'))downloadSheet(d);
+ else if(da==='rate')rateSheet(d);
+ else if(da==='favCat')favSheet(d);
+ else if(da==='localFav'){try{const r=await call('localFav',
+   {...d,remove:!!d.localFav});d.localFav=r.localFav;renderDetail();
+   toast(r.localFav?'已本地收藏':'已取消本地收藏')}catch(err){toast('失败：'+err.message)}}
+ else if(da==='torrent')torrentSheet(d);
+ else if(da==='archive')archiveSheet(d);
+ else if(da==='share')call('share',{text:detailUrl(d)});
+ else if(da==='browser')call('browser',{url:detailUrl(d)});
+ else if(da==='similar'){closeDetail();
+  search={mode:0,category:-1,advance:-1,minRating:-1,pageFrom:-1,pageTo:-1};
+  q=(d.title||'').replace(/\[.*?\]/g,'').trim().split(/\s+/).slice(0,4).join(' ');
+  cur=0;render()}
+ else if(da==='native')call('openNative',{target:'detail',gid:d.gid,token:d.token});
+ else if(da==='refresh')openDetail(d,null)}
+const detailUrl=d=>`https://${account&&account.site===1?'exhentai.org':'e-hentai.org'}/g/${d.gid}/${d.token}/`;
+function favSheet(d){
+ const cats=favCats.length?favCats:Array.from({length:10},(_,i)=>({name:'Favorites '+i}));
+ sheet(`<h1 style="font-size:22px">添加到收藏</h1><div class="seg">
+  <button class="xbtn" data-f="-2">本地收藏</button>
+  ${cats.map((c,i)=>`<button class="xbtn" data-f="${i}">${esc(c.name)}</button>`).join('')}
+  ${d.isFavorited?'<button class="xbtn" data-f="remove">从云端移除</button>':''}
+  <button class="xbtn" data-close>取消</button></div>`);
+ $('#sheet').querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{
+  try{if(b.dataset.f==='-2'){await call('localFav',{...d});d.localFav=true;toast('已本地收藏')}
+   else if(b.dataset.f==='remove'){await call('fav',{gid:d.gid,token:d.token,remove:true});
+    d.isFavorited=false;toast('已移除')}
+   else{await call('fav',{gid:d.gid,token:d.token,cat:+b.dataset.f});
+    d.isFavorited=true;toast('已收藏')}
+   closeSheet();renderDetail()}
+  catch(err){toast('失败：'+err.message)}})}
+async function downloadSheet(d){
+ let labels=dlLabels;
+ try{labels=(await call('downloadLabels',{})).labels||[]}catch(e){}
+ sheet(`<h1 style="font-size:22px">下载</h1><div class="seg">
+  <button class="xbtn" data-lab="">默认标签</button>
+  ${labels.map(l=>`<button class="xbtn" data-lab="${esc(l.label)}">${esc(l.label)}</button>`).join('')}
+  <button class="xbtn" data-close>取消</button></div>`);
+ $('#sheet').querySelectorAll('[data-lab]').forEach(b=>b.onclick=async()=>{
+  try{await call('downloadAction',{action:'add',...d,label:b.dataset.lab});
+   toast('已加入下载');closeSheet()}
+  catch(err){toast('失败：'+err.message)}})}
+function rateSheet(d){
+ sheet(`<h1 style="font-size:22px">评分</h1><div class="seg">
+  ${[1,2,3,4,5].map(v=>`<button class="xbtn" data-r="${v}">${'✦'.repeat(v)}</button>`).join('')}
+  <button class="xbtn" data-close>取消</button></div>`);
+ $('#sheet').querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{
+  try{const r=await call('rate',{gid:d.gid,rating:+b.dataset.r});
+   d.rating=r.rating;d.ratingCount=r.ratingCount;closeSheet();renderDetail();toast('已评分')}
+  catch(err){toast('评分失败：'+err.message)}})}
+async function torrentSheet(d){
+ sheet('<div class="spin"><svg class="g" viewBox="0 0 200 200">'+SIG+'</svg></div>');
+ try{const r=await call('torrent',{gid:d.gid});
+  sheet(`<h1 style="font-size:22px">种子</h1>`+
+   ((r.torrents||[]).length?r.torrents.map(t=>`<div class="kv"><span>${esc(t.posted||'')}</span>
+    <span><button class="xbtn" data-tor="${esc(t.url)}">${esc(t.name||'下载种子')}</button></span></div>`).join('')
+    :'<p class="empty">没有种子</p>')+
+   `<div class="seg"><button class="xbtn" data-close>关闭</button></div>`);
+  $('#sheet').querySelectorAll('[data-tor]').forEach(b=>b.onclick=()=>{
+   call('browser',{url:b.dataset.tor});toast('已交给系统/下载器处理种子链接')});
+ }catch(e){sheet(emptyHtml('种子加载失败：'+e.message))}}
+async function archiveSheet(d){
+ sheet('<div class="spin"><svg class="g" viewBox="0 0 200 200">'+SIG+'</svg></div>');
+ try{const a=await call('archive',{gid:d.gid});
+  sheet(`<h1 style="font-size:22px">档案下载</h1>
+   <div class="kv"><span>资金</span><span>${esc(a.funds||'')}</span></div>
+   <div class="kv"><span>原始档案</span><span>${esc(a.originalCost||'')} · ${esc(a.originalSize||'')}</span></div>
+   <div class="kv"><span>压缩档案</span><span>${esc(a.resampleCost||'')} · ${esc(a.resampleSize||'')}</span></div>
+   <div class="seg"><button class="xbtn" data-arc="original">下载原始档案</button>
+   <button class="xbtn" data-arc="resample">下载压缩档案</button></div>
+   ${a.hath&&a.hath.length?`<h3>H@H</h3><div class="seg">${a.hath.map(h=>
+    `<button class="xbtn" data-hath="${esc(h.value||'')}">${esc(h.name||'')}</button>`).join('')}</div>`:''}
+   <div class="seg"><button class="xbtn" data-close>关闭</button></div>`);
+  const sh=$('#sheet');
+  sh.querySelectorAll('[data-arc]').forEach(b=>b.onclick=async()=>{
+   try{const r=await call('archiveDownload',{gid:d.gid,kind:b.dataset.arc});
+    closeSheet();if(r.result)call('browser',{url:r.result});toast('档案链接已获取')}
+   catch(err){toast('失败：'+err.message)}});
+  sh.querySelectorAll('[data-hath]').forEach(b=>b.onclick=async()=>{
+   try{await call('archiveDownload',{gid:d.gid,kind:'hath',res:b.dataset.hath});
+    toast('H@H 档案已请求');closeSheet()}
+   catch(err){toast('失败：'+err.message)}});
+ }catch(e){sheet(emptyHtml('档案加载失败：'+e.message))}}
+// ---- reader (design page + extension actions; native reader for full features) ----
+const pageCache={};
+async function read(d,n,e){
+ const total=d.pages||0;if(n<0||(total&&n>=total))return;
+ reader={d,n,total};
+ const p=$('#read');if(e)from(p,e);ui('edgeExclusion',0);
+ p.innerHTML=`<div class="rtop"><button class="x">← ${n+1} / ${total||'?'}</button>
+   <button data-ra="native">原生阅读</button><button data-ra="origin">原图</button>
+   <button data-ra="save">保存</button><button data-ra="share">分享</button></div>
+  <img class="page" alt="">
+  <input type="range" min="1" max="${total||1}" value="${n+1}" aria-label="页码">`;
+ p.classList.add('on');
+ const imgEl=p.querySelector('img.page');
+ imgEl.animate([{opacity:0,filter:'brightness(3)',transform:'scale(1.06)'},
+  {opacity:1,filter:'none',transform:'none'}],280);
+ try{const info=await pageInfo(d,n);
+  if(!reader||reader.n!==n)return;
+  imgEl.src=img(info.imageUrl);reader.info=info;
+  if(n+1<total)pageInfo(d,n+1).catch(()=>{});
+ }catch(err){toast('页图失败：'+err.message)}
+ p.querySelector('input').onchange=ev=>read(d,+ev.target.value-1);
+ p.onclick=ev=>{
+  const ra=ev.target.closest('[data-ra]');
+  if(ra){readerAction(ra.dataset.ra);return}
+  if(ev.target.closest('.x')){closeReader();return}
+  if(ev.target.tagName!=='INPUT')
+   read(d,n+(ev.clientX>app.getBoundingClientRect().left+app.clientWidth*.35?1:-1))}}
+async function pageInfo(d,n){
+ const key=d.gid+':'+n;
+ if(pageCache[key])return pageCache[key];
+ const pv=(d.previews||[]).find(x=>x.index===n);
+ const info=await call('pageImage',{gid:d.gid,token:d.token,index:n,
+  pageUrl:pv?pv.pageUrl:''});
+ pageCache[key]=info;return info}
+function closeReader(){$('#read').classList.remove('on');reader=null;
+ if(!$('#rit').classList.contains('on'))ui('edgeExclusion',1)}
+async function readerAction(a){
+ if(!reader)return;const{d,n,info}=reader;
+ if(a==='native'){call('openReader',{...d,page:n});return}
+ if(!info){toast('页图还没加载完');return}
+ if(a==='origin'){if(info.originImageUrl)call('browser',{url:info.originImageUrl});
+  else toast('本页没有原图链接');return}
+ try{await call(a==='save'?'savePage':'sharePage',{url:info.imageUrl});
+  toast(a==='save'?'已保存到缓存并打开':'已打开分享')}
+ catch(e){toast('失败：'+e.message)}}
+// ---- settings extension pages (bridge to real prefs; native only where noted) ----
+const SETTINGS=[
+ ['EH · 站点与账号',[
+  ['gallery_site','画廊站点','list','1',[['0','e-hentai'],['1','exhentai']]],
+  ['launch_page','启动页','list','0',[['0','主页'],['1','订阅'],['2','热门']]],
+  ['theme','原生主题','list','0',[['0','浅色'],['1','深色'],['2','黑色']]],
+  ['theme_auto_switch','深色跟随系统','bool',false],
+  ['list_mode','列表模式','list','0',[['0','详情'],['1','缩略图']]],
+  ['show_read_progress','显示阅读进度','bool',true],
+  ['detail_size','详情大小','list','0',[['0','长'],['1','短']]],
+  ['thumb_size','缩略图大小','list','1',[['0','大'],['1','中'],['2','小']]],
+  ['history_info_size','历史记录数量','list','100',[['100','100'],['500','500'],['1000','1000'],['5000','5000'],['10000','10000'],['20000','20000']]],
+  ['thumb_resolution','缩略图分辨率','list','0',[['0','自动'],['1','250x'],['2','300x']]],
+  ['fix_thumb_url','修正缩略图链接','bool',false],
+  ['show_jpn_title','显示日文标题','bool',false],
+  ['show_gallery_pages','显示画廊页数','bool',false],
+  ['show_tag_translations','显示标签翻译','bool',true],
+  ['show_gallery_comment','显示画廊评论','bool',true],
+  ['show_gallery_rating','显示画廊评分','bool',true],
+  ['show_eh_events','显示 E 站事件','bool',true],
+  ['show_eh_limits','显示 E 站配额','bool',true],
+  ['cellular_network_warning','移动网络警告','bool',false],
+  ['u_config','EHentai 设置','native','UConfigActivity'],
+  ['my_tags','我的标签','native','MyTagsActivity'],
+  ['filter','屏蔽画廊','native','FilterActivity'],
+  ['blickList','评论黑名单','native','BlackListActivity'],
+  ['identity_cookie','身份 Cookie','native','settings'],
+  ['sign_out','退出登录','action','signOut'],
+ ]],
+ ['阅读 · 翻页与缩放',[
+  ['screen_rotation','屏幕方向','list','0',[['0','默认'],['1','竖屏'],['2','横屏'],['3','感应']]],
+  ['reading_refresh_rate','刷新率','list','0',[['0','默认'],['60','60'],['90','90'],['120','120'],['-1','最高']]],
+  ['reading_direction','阅读方向','list','1',[['0','左到右'],['1','右到左'],['2','上到下']]],
+  ['page_scaling','页面缩放','list','3',[['0','原始'],['1','适宽'],['2','适高'],['3','适屏'],['4','固定']]],
+  ['start_position','开页位置','list','1',[['0','左上'],['1','右上'],['2','左下'],['3','右下'],['4','居中']]],
+  ['start_transfer_time','自动翻页秒数','range',2,[0,15]],
+  ['keep_screen_on','屏幕常亮','bool',false],
+  ['gallery_show_clock','显示时钟','bool',true],
+  ['gallery_show_progress','显示进度','bool',true],
+  ['gallery_show_battery','显示电量','bool',true],
+  ['gallery_show_page_interval','显示页面间隔','bool',true],
+  ['volume_page','音量键翻页','bool',false],
+  ['reverse_volume_page','反转音量键','bool',false],
+  ['reading_fullscreen','全屏','bool',true],
+  ['custom_screen_lightness','自定义亮度','bool',false],
+  ['screen_lightness','屏幕亮度','range',50,[0,200]],
+ ]],
+ ['下载 · 位置与并发',[
+  ['download_location','下载路径','native','settings'],
+  ['media_scan','允许媒体扫描','bool',false],
+  ['download_thread','下载线程数','list','3',[['1','1'],['3','3'],['5','5'],['7','7']]],
+  ['preload_image','预载图片','list','5',[['3','3'],['5','5'],['7','7'],['11','11'],['13','13'],['17','17']]],
+  ['download_list_pagination','列表分页','bool',true],
+  ['image_size','图片分辨率','list','a',[['a','自动'],['780','780x'],['1280','1280x'],['1600','1600x'],['2400','2400x']]],
+  ['download_origin_image','下载原图','bool',false],
+  ['download_timeout','下载超时（秒）','list','10',[['0','默认'],['10','10'],['30','30'],['50','50'],['100','100'],['200','200'],['300','300']]],
+  ['download_order_asc','正序下载','bool',true],
+  ['sync_download_while_reading','观看时同步下载','bool',false],
+  ['restore_download_items','恢复下载项','native','settings'],
+  ['clean_redundancy','清理下载冗余','native','settings'],
+  ['clean_invalid_download','清空无效下载项','native','settings'],
+ ]],
+ ['隐私 · 应用锁',[
+  ['pattern_protection','图案保护','native','SetSecurityActivity'],
+  ['enable_secure','不允许屏幕抓取','bool',false],
+  ['enable_analytics','启用数据统计','bool',true],
+  ['about_analytics','关于数据统计','native','settings'],
+ ]],
+ ['高级 · 网络与备份',[
+  ['save_parse_error_body','解析失败保存页面','bool',false],
+  ['save_crash_log','崩溃保存日志','bool',false],
+  ['dump_logcat','导出日志','native','settings'],
+  ['clear_download_path_cache','清除下载路径缓存','native','settings'],
+  ['clear_memory_cache','清理内存缓存','native','settings'],
+  ['read_cache_size','阅读缓存大小 MB','list','160',[['40','40'],['80','80'],['160','160'],['320','320'],['640','640']]],
+  ['app_language','界面语言','list','zh-CN',[['system','系统'],['zh-CN','简中'],['zh-HK','港繁'],['zh-TW','台繁'],['en','English'],['ja','日本語'],['ko','한국어'],['de','Deutsch'],['es','Español'],['fr','Français'],['th','ไทย']]],
+  ['proxy','代理','native','settings'],
+  ['built_in_hosts','内置 e-hentai hosts','bool',true],
+  ['built_ex_hosts','内置 exhentai hosts','bool',true],
+  ['custom_hosts','自定义 hosts','native','HostsActivity'],
+  ['dns_over_https','安全 DNS','bool',false],
+  ['domain_fronting','域名前置','bool',true],
+  ['export_data','导出数据','native','settings'],
+  ['import_data','导入数据','native','settings'],
+  ['wifi_server','WiFi 数据迁移（发送）','native','wifi.WiFiServerActivity'],
+  ['wifi_client','WiFi 迁移接收','native','wifi.WiFiClientActivity'],
+ ]],
+ ['更新与支持',[
+  ['version','版本','info','version'],
+  ['check_for_updates','检查更新','native','settings'],
+  ['close_auto_updates','关闭自动更新','bool',false],
+  ['latest_release','最新版本（SXJ 上游）','url','https://github.com/xiaojieonly/Ehviewer_CN_SXJ/releases'],
+  ['issue_help','问题帮助','url','https://github.com/xiaojieonly/Ehviewer_CN_SXJ/issues'],
+  ['license','开源许可','native','LicenseActivity'],
+  ['donate','捐赠','native','settings'],
+  ['declaration','声明','info','declaration'],
+ ]],
+];
+async function settingsPage(idx){
+ const[title,rowsDef]=SETTINGS[idx];
+ sub(`<div class="spin"><svg class="g" viewBox="0 0 200 200">${SIG}</svg></div>`);
+ let vals={};
+ try{vals=await call('prefs',{keys:rowsDef.map(r=>r[0])})}catch(e){}
+ const val=r=>vals[r[0]]!==undefined?vals[r[0]]:r[3];
+ sub(`<h1 style="font-size:22px">${esc(title)}</h1>
+  <div class="xbar"><button data-subback>← 返回设置</button></div>`+
+  rowsDef.map((r,k)=>{
+   const[key,label,type]=r;let right='';
+   if(type==='bool')right=`<span class="val">${val(r)?'开':'关'}</span>`;
+   else if(type==='list'){const o=r[4].find(o=>o[0]===String(val(r)));
+    right=`<span class="val">${esc(o?o[1]:String(val(r)))}</span>`}
+   else if(type==='range')right=`<span class="val">${val(r)}</span>`;
+   else if(type==='info')right=`<span class="val">${key==='version'?esc((account&&account.versionName)||'1.0.0-umbra'):'与 E-Hentai 无关'}</span>`;
+   else right=`<span class="val">›</span>`;
+   return `<button class="row" data-set="${k}" style="--i:${Math.min(k,12)};display:block;padding:16px">
+    <span class="setrow"><span>${esc(label)}</span>${right}</span></button>`}).join(''));
+ const s=$('#sub');
+ s.querySelector('[data-subback]').onclick=closeSub;
+ s.querySelectorAll('[data-set]').forEach(b=>b.onclick=async()=>{
+  const r=rowsDef[+b.dataset.set];const[key,label,type]=r;
+  if(type==='bool'){const nv=!val(r);
+   await call('prefSet',{key,type:'bool',value:nv});vals[key]=nv;
+   b.querySelector('.val').textContent=nv?'开':'关';
+   if(key==='show_eh_limits'&&account){account.showLimits=nv;refreshQuota()}
+   toast(label+'：'+(nv?'开':'关'))}
+  else if(type==='list'){
+   sheet(`<h1 style="font-size:22px">${esc(label)}</h1><div class="seg">
+    ${r[4].map(o=>`<button class="xbtn ${String(val(r))===o[0]?'on':''}" data-v="${esc(o[0])}">${esc(o[1])}</button>`).join('')}
+    <button class="xbtn" data-close>取消</button></div>`);
+   $('#sheet').querySelectorAll('[data-v]').forEach(ob=>ob.onclick=async()=>{
+    await call('prefSet',{key,type:'string',value:ob.dataset.v});
+    vals[key]=ob.dataset.v;closeSheet();settingsPage(idx);
+    if(key==='gallery_site'){account=await call('state',{});refreshQuota()}
+    toast(label+' 已保存')})}
+  else if(type==='range'){
+   sheet(`<h1 style="font-size:22px">${esc(label)}</h1>
+    <input type="range" id="rg" min="${r[4][0]}" max="${r[4][1]}" value="${val(r)}">
+    <p class="empty" id="rgv">${val(r)}</p>
+    <div class="seg"><button class="xbtn" id="rgGo">保存</button><button class="xbtn" data-close>取消</button></div>`);
+   $('#rg').oninput=e=>$('#rgv').textContent=e.target.value;
+   $('#rgGo').onclick=async()=>{await call('prefSet',{key,type:'int',value:+$('#rg').value});
+    closeSheet();settingsPage(idx);toast(label+' 已保存')}}
+  else if(type==='native'){call('openNative',{target:r[3]});
+   toast('此项在原生页完成（系统/复杂流程）')}
+  else if(type==='url'){call('browser',{url:r[3]})}
+  else if(type==='action'&&r[3]==='signOut'){
+   confirmSheet('退出登录？',async()=>{account=await call('signOut',{});
+    quota=null;closeSub();render();refreshQuota()})}
+  else if(type==='info'){toast(key==='version'?'EhviewerProMax '+((account&&account.versionName)||''):'本应用与 E-Hentai 无关')}
+ })}
+// ---- list gestures (design thresholds verbatim: 14 / 90 / edge 24 / 60) ----
+let sx,sy,row,moved;
+list.onpointerdown=e=>{row=e.target.closest('[data-g]');sx=e.clientX;sy=e.clientY;moved=false};
+list.onpointermove=e=>{const dx=e.clientX-sx;
+ if(!row||Math.abs(dx)<14||Math.abs(dx)<Math.abs(e.clientY-sy))return;
+ moved=true;row.style.transform=`translateX(${dx*.7}px)`};
+list.onpointerup=list.onpointercancel=async e=>{
+ const dx=e.clientX-sx,edge=sx-app.getBoundingClientRect().left<24;
+ if(e.type==='pointerup'&&edge&&dx>60){wheel.classList.add('on');refreshQuota()}
+ else if(e.type==='pointerup'&&moved&&Math.abs(dx)>90&&row){
+  const item=items.find(i=>i.gid==row.dataset.g);
+  if(item){try{
+   if(dx>0){await call('localFav',{...item});toast('已收藏到本地')}
+   else{await call('downloadAction',{action:'add',...item,label:''});toast('已加入下载')}
+  }catch(err){toast('失败：'+err.message)}}}
+ if(row)row.style.transform='';row=null};
+list.addEventListener('click',e=>{
+ const g=e.target.closest('[data-g]');
+ if(g&&!moved&&!e.target.closest('[data-dl]')){
+  const item=items.find(i=>i.gid==g.dataset.g);
+  if(item)openDetail(item,e)}});
+// ---- native callbacks ----
+window.__back=()=>{
+ if($('#sheet').classList.contains('on')){closeSheet();return true}
+ if($('#read').classList.contains('on')){closeReader();return true}
+ if($('#rit').classList.contains('on')){closeDetail();return true}
+ if($('#sub').classList.contains('on')){closeSub();return true}
+ if(wheel.classList.contains('on')){wheel.classList.remove('on');return true}
+ return false};
+window.__resume=()=>{call('state',{}).then(s=>{account=s}).catch(()=>{})};
+window.__search=kw=>{q=kw;cur=0;render()};
+window.__openUrl=url=>{
+ const m=String(url).match(/\/g\/(\d+)\/([0-9a-f]+)/i);
+ if(m)openDetail({gid:+m[1],token:m[2]},null);
+ else{q=url;cur=0;render()}};
+// ---- init ----
+(async()=>{try{account=await call('state',{})}catch(e){}
+ render();refreshQuota()})();
+
+const cv=$('#bg'),g=cv.getContext('2d');let W,H,ex=200,ey=300;
+const size=()=>{W=cv.width=app.clientWidth;H=cv.height=app.clientHeight};size();addEventListener('resize',size);
+['pointermove','pointerdown'].forEach(t=>app.addEventListener(t,e=>{const r=app.getBoundingClientRect();ex=e.clientX-r.left;ey=e.clientY-r.top}));
+const dot=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()};
+function paint(t){g.clearRect(0,0,W,H);const cx=W/2,cy=H*.4;
+ if(document.body.classList.contains('holy')){const l=g.createRadialGradient(cx,cy,0,cx,cy,H*.6);l.addColorStop(0,'#fff');l.addColorStop(.3,'#ffe493aa');l.addColorStop(1,'#fff0');g.fillStyle=l;g.fillRect(0,0,W,H);
+  g.save();g.translate(cx,cy);g.strokeStyle='#c99408';g.globalAlpha=.3;g.lineWidth=1.5;
+  for(let i=0;i<40;i++){g.rotate(6.283/40);g.beginPath();g.moveTo(40,0);g.lineTo(H*(i%3?.36:.75),Math.sin(t/900+i)*4);g.stroke()}
+  g.globalAlpha=.8;[110,155,200].forEach((R,k)=>{const o=t/(2600+k*900)*(k%2?-1:1)+k,ry=R*(.12+.88*Math.abs(Math.sin(t/(2100+k*600)+k*2)));g.lineWidth=4-k;g.beginPath();g.ellipse(0,0,R,ry,o,0,7);g.stroke();
+   for(let j=0;j<10;j++){const a=j*.628+t/1900,px=Math.cos(a)*R,py=Math.sin(a)*ry,x=px*Math.cos(o)-py*Math.sin(o),y=px*Math.sin(o)+py*Math.cos(o);dot(x,y,8,5,'#fffdf0');dot(x,y,3,3,'#6d4c00')}});
+  g.restore()}
+ else{const o=Math.max(.05,Math.min(1,Math.sin(t/1900)*4+3.4)),dx=Math.max(-45,Math.min(45,(ex-cx)/4)),dy=Math.max(-18,Math.min(18,(ey-cy)/8));
+  g.save();g.translate(cx,cy);g.beginPath();g.moveTo(-190,0);g.quadraticCurveTo(0,-150*o,190,0);g.quadraticCurveTo(0,150*o,-190,0);g.strokeStyle='#8c0a16';g.lineWidth=4;g.stroke();g.clip();
+  g.fillStyle='#1c0003';g.fillRect(-200,-100,400,200);dot(dx,dy,66,66,'#9d0b16');dot(dx,dy,48,48,'#d8222f');dot(dx,dy,9+Math.sin(t/500)*3,58,'#000');g.restore();
+  g.lineCap='round';for(let k=0;k<9;k++){let x=k*W/8,y=H+10;for(let i=0;i<20;i++){const nx=x+Math.sin(t/700+k*2+i*.33)*8,ny=y-(9+k%3*4);g.strokeStyle=`rgba(96,2,14,${.75-i*.03})`;g.lineWidth=22-i;g.beginPath();g.moveTo(x,y);g.lineTo(nx,ny);g.stroke();x=nx;y=ny}}
+  for(let i=0;i<10;i++){const x=(i*97+23)%W,n=(t/(28+i*3)+i*131)%260;g.fillStyle='#8d0712';g.fillRect(x,0,2.5,n);dot(x+1.2,n,3,4,'#b00d1a')}}
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(paint)}
+requestAnimationFrame(paint);
+
+</script>
+</body></html>

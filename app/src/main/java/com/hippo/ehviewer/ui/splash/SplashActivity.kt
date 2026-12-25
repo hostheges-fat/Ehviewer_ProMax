@@ -10,7 +10,7 @@ import com.hippo.ehviewer.client.EhRequest
 import com.hippo.ehviewer.client.EhUrl
 import com.hippo.ehviewer.client.data.EhNewsDetail
 import com.hippo.ehviewer.ui.EhActivity
-import com.hippo.ehviewer.ui.MainActivity
+import com.hippo.ehviewer.ui.abyss.AbyssActivity
 //import com.hippo.ehviewer.ui.dialog.EhDistributeListener
 import java.lang.Exception
 
@@ -41,7 +41,7 @@ class SplashActivity : EhActivity() {
                 val intentIn = intent
                 val restart = intentIn.getBooleanExtra(KEY_RESTART, false)
                 //跳转至 MainActivity
-                val intent = Intent(this@SplashActivity, MainActivity::class.java)
+                val intent = Intent(this@SplashActivity, AbyssActivity::class.java)
                 if (restart) {
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                     intent.putExtra(KEY_RESTART, true)
