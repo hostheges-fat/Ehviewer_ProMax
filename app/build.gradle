@@ -54,8 +54,24 @@ android {
         checkReleaseBuilds true
     }
 
+    signingConfigs {
+        release {
+            // Forge injects the owner's fixed signing identity via env.
+            def storePath = System.getenv('EHVIEWER_RELEASE_STORE_FILE')
+            if (storePath) {
+                storeFile file(storePath)
+                storePassword System.getenv('EHVIEWER_RELEASE_STORE_PASSWORD')
+                keyAlias System.getenv('EHVIEWER_RELEASE_KEY_ALIAS')
+                keyPassword System.getenv('EHVIEWER_RELEASE_KEY_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (System.getenv('EHVIEWER_RELEASE_STORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             buildConfigField 'String', 'FILE_PROVIDER_AUTHORITY', '"com.hippo.ehviewer.fileprovider"'
