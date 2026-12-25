@@ -46,7 +46,7 @@ import com.hippo.ehviewer.download.DownloadService;
 import com.hippo.ehviewer.ui.GalleryActivity;
 import com.hippo.ehviewer.ui.MainActivity;
 import com.hippo.ehviewer.ui.SettingsActivity;
-import com.hippo.util.LongList;
+import com.hippo.lib.yorozuya.collect.LongList;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -417,8 +417,8 @@ public class AbyssBridge {
         if (labels != null) {
             for (DownloadLabel l : labels) {
                 JSONObject o = new JSONObject();
-                o.put("label", l.label);
-                o.put("count", dm.getLabelCount(l.label));
+                o.put("label", l.getLabel());
+                o.put("count", dm.getLabelCount(l.getLabel()));
                 arr.put(o);
             }
         }
