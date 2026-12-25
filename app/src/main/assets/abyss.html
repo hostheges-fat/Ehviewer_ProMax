@@ -90,21 +90,10 @@ img.cv.in{opacity:1}
  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
 .errslab h3{margin:0 0 10px}
 .errslab p{line-height:1.9;word-break:break-word}
-.qwrap{position:relative}
-.qwrap #q{padding-right:52px}
-.qnode{position:absolute;right:2px;top:2px;width:38px;height:38px;border-radius:50%;
- background:var(--bg);color:var(--a);box-shadow:0 0 0 1px var(--a),0 0 12px var(--a2);
- font-size:13px;letter-spacing:0;cursor:pointer}
-#searchLayer{display:none;margin:2px 0 10px}
-#searchLayer.on{display:block}
 .slabact{display:block;width:100%;margin-bottom:7px;padding:14px 18px;text-align:left;
  background:var(--slab);border-left:3px solid var(--a);color:var(--ink);letter-spacing:.3em;cursor:pointer;
  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
 .slabact:active{background:var(--a);color:var(--bg)}
-#acctLine{position:absolute;left:0;right:0;top:calc(45% + 238px);text-align:center}
-#acctLine button{background:none;border:0;color:var(--sub);letter-spacing:.24em;font-size:13px;padding:8px 2px;cursor:pointer}
-#acctLine button+button::before{content:'·';margin:0 12px;color:var(--a)}
-#acctLine button:active{color:var(--a)}
 #pull{display:grid;place-items:center;height:0;overflow:hidden;transition:height .25s}
 #pull .g{width:54px;height:54px}
 #pull.go .g{animation:spin 1.1s linear infinite}
@@ -165,7 +154,7 @@ input[type=range]{accent-color:var(--a);width:100%}
 <div id="app">
  <canvas id="bg"></canvas>
  <main id="list"></main>
- <div id="wheel"><div id="ring"></div><button id="ip">↻ 图片配额</button><div id="acctLine"><button data-w="site">站点 E</button><button data-w="account">登录</button></div></div>
+ <div id="wheel"><div id="ring"></div><button id="ip">↻ 图片配额</button></div>
  <button id="sig" aria-label="召唤导航法阵"></button>
  <section id="rit"></section><section id="read"></section>
  <div id="flash"></div><div id="toast" role="status"></div>
@@ -236,16 +225,9 @@ function render(){
   `<button class="row" data-s="${k}" style="--i:${k};display:block;padding:18px">${t}</button>`).join('');
   list.scrollTop=0;return}
  list.innerHTML=`<h1>${N[cur]}</h1><div id="pull"><svg class="g" viewBox="0 0 200 200">${SIG}</svg></div>
-  <div class="qwrap"><input id="q" value="${esc(q)}" placeholder="搜索标题或标签" aria-label="搜索">
-  ${cur===0?'<button class="qnode" id="qToggle" aria-label="展开搜索阵">阵</button>':''}</div>
-  ${cur===0?`<div id="searchLayer">
-   <button class="slabact" data-x="advanced">高级搜索</button>
-   <button class="slabact" data-x="quick">快速搜索</button>
-   <button class="slabact" data-x="tagsel">标签检索</button></div>`:''}
+  <input id="q" value="${esc(q)}" placeholder="搜索标题或标签" aria-label="搜索" ${cur===0?'readonly':''}>
   ${xbarHtml()}<div id="rows"></div>`;
- const qt=$('#qToggle');
- if(qt){qt.onclick=()=>$('#searchLayer').classList.toggle('on');
-  $('#q').addEventListener('focus',()=>$('#searchLayer').classList.add('on'))}
+ if(cur===0)$('#q').onclick=searchSheet;
  list.scrollTop=0;items=[];nextHref='';load(true)}
 let qTimer=null;
 list.addEventListener('input',e=>{if(e.target.id!=='q')return;q=e.target.value;
@@ -258,12 +240,6 @@ async function load(reset){
  if(loading&&!reset)return;
  const seq=++loadSeq;loading=true;
  if(reset)setRows(`<div class="spin"><svg class="g" viewBox="0 0 200 200">${SIG}</svg></div>`);
- if(reset&&(cur===0||cur===1||cur===2)&&account&&account.site===1&&!account.signedIn){
-  setRows(errHtml('Ex 站需要登录且账号具备权限，未登录无法加载列表。',
-   [['account','去登录'],['siteE','切回 E 站']]));loading=false;return}
- if(reset&&cur===4&&favCat!==-2&&account&&!account.signedIn){
-  setRows(errHtml('云端收藏需要登录。本地收藏不受影响。',
-   [['account','去登录'],['favLocal','看本地收藏']]));loading=false;return}
  try{
   let d;
   if(cur===0||cur===1||cur===2){
@@ -282,20 +258,18 @@ async function load(reset){
   if(seq!==loadSeq)return;
   const fresh=d.items||[];
   if(d.customError&&reset){setRows(errHtml(d.customError,
-    [['account','去登录'],['refresh','重试']]));loading=false;return}
+    [['refresh','重试']]));loading=false;return}
   if(reset&&d.noWatchedTags){items=[];nextHref='';
-   setRows(voidHtml(account&&account.signedIn?['subs','订阅标签']:['account','去登录']));
+   setRows(voidHtml(['subs','订阅标签']));
    loading=false;return}
   if(reset){items=fresh;
    setRows(fresh.length?fresh.map(rowHtml).join('')
-    :voidHtml(cur===1&&!(account&&account.signedIn)?['account','去登录']
-     :(cur===4||cur===6)?['gotoHome','去主页']:null));
+    :voidHtml((cur===4||cur===6)?['gotoHome','去主页']:null));
   }else{const base=items.length;items=items.concat(fresh);
    rowsEl().insertAdjacentHTML('beforeend',fresh.map((it,k)=>rowHtml(it,base+k)).join(''))}
   nextHref=d.nextHref||'';
  }catch(err){if(seq!==loadSeq){}
-  else if(reset)setRows(errHtml(err.message,
-   account&&!account.signedIn?[['account','去登录'],['refresh','重试']]:[['refresh','重试']]));
+  else if(reset)setRows(errHtml(err.message,[['refresh','重试']]));
   else toast('加载下一页失败：'+err.message)}
  loading=false}
 // ---- wheel / sigil (design mechanics verbatim) ----
@@ -310,13 +284,7 @@ sig.onpointerdown=e=>{wasOpen=wheel.classList.contains('on');wheel.classList.add
 sig.onpointermove=e=>{if(!sig.hasPointerCapture(e.pointerId))return;const h=near(e);nodes.forEach(n=>n.classList.toggle('hot',n==h))};
 sig.onpointerup=e=>{const h=near(e);if(h)go(+h.dataset.n);else if(wasOpen)wheel.classList.remove('on')};
 sig.onclick=e=>{if(!e.detail)wheel.classList.toggle('on')};
-function updateWheelAccount(){
- const sb=document.querySelector('[data-w="site"]'),ab=document.querySelector('[data-w="account"]');
- if(sb)sb.textContent='站点 '+(account&&account.site===1?'Ex':'E');
- if(ab)ab.textContent=account&&account.signedIn?(account.displayName||'账号')
-  :account&&account.guest?'游客 · 登录':'登录'}
 wheel.onclick=e=>{const b=e.target.closest('button');if(!b)return wheel.classList.remove('on');
- if(b.dataset.w){wheel.classList.remove('on');xAction(b.dataset.w);return}
  if(b.dataset.n)go(+b.dataset.n);
  else if(b.id==='ip')quotaSheet();
  else{const toLight=!document.body.classList.contains('holy');
@@ -328,7 +296,6 @@ try{if(localStorage.getItem('abyssHoly')==='1'){document.body.classList.add('hol
 // ---- quota (real SXJ home.php data; no invented numbers) ----
 async function refreshQuota(){
  const core=$('#coreQuota');if(!core)return;
- if(account&&!account.signedIn){core.textContent='未登录';setQuotaBtn('图片配额 · 去登录');return}
  if(account&&account.showLimits===false){core.textContent='配额已隐藏';setQuotaBtn('图片配额 · 已关闭显示');return}
  try{quota=await call('quota',{});
   if(quota.ipBased){core.textContent='IP 基础限制';setQuotaBtn('图片配额 · IP 基础限制')}
@@ -342,7 +309,6 @@ async function refreshQuota(){
 function setQuotaBtn(t){const b=$('#ip');if(b)b.textContent=t}
 function quotaSheet(){
  wheel.classList.remove('on');
- if(account&&!account.signedIn){sheet(`<h1 style="font-size:22px">图片配额</h1>`+voidHtml(['account','去登录']));return}
  if(account&&account.showLimits===false){
   sheet(`<h1 style="font-size:22px">图片配额</h1><div class="kv"><span>显示</span><span>已关闭</span></div>
    <div class="seg"><button class="xbtn" id="qSet">去设置开启</button><button class="xbtn" data-close>关闭</button></div>`);
@@ -402,10 +368,22 @@ async function downloadAction(action,gid){
   await call('downloadAction',{action,gid});toast(action==='stop'?'已停止':'已开始');
   setTimeout(()=>load(true),600);
  }catch(err){toast('失败：'+err.message)}}
+function searchSheet(){
+ sheet(`<h1 style="font-size:22px">搜索</h1>
+  <input class="field" id="sKw" value="${esc(q)}" placeholder="标题或标签">
+  <button class="slabact" id="sGo">搜索</button>
+  <button class="slabact" id="sAdv">高级搜索</button>
+  <button class="slabact" id="sQuick">快速搜索</button>
+  <button class="slabact" id="sTag">标签检索</button>`);
+ const kw=()=>{q=$('#sKw').value};
+ $('#sGo').onclick=()=>{kw();closeSheet();cur=0;render()};
+ $('#sAdv').onclick=()=>{kw();advancedSheet()};
+ $('#sQuick').onclick=()=>{kw();quickSheet()};
+ $('#sTag').onclick=()=>{closeSheet();call('openNative',{target:'TagSelectorActivity'})};
+ setTimeout(()=>{const i=$('#sKw');if(i)i.focus()},60)}
 async function xAction(x){
  if(x==='refresh'){load(true);refreshQuota();return}
  if(x==='gotoHome'){go(0);return}
- if(x==='siteE'){account=await call('site',{site:0});updateWheelAccount();render();return}
  if(x==='favLocal'){favCat=-2;load(true);return}
  if(x==='site'){sheet(`<h1 style="font-size:22px">画廊站点</h1><div class="seg">
    <button class="xbtn ${account&&account.site===0?'on':''}" data-site="0">e-hentai</button>
@@ -499,7 +477,7 @@ async function subsSheet(){
    ((d.items||[]).length?d.items.map(it=>`<div class="kv"><span>${esc(it.name)}${it.hidden?' · 隐藏':''}</span>
     <span><button class="xbtn" data-sub="${esc(it.name)}">查看</button>
     <button class="xbtn" data-subd="${esc(it.id||'')}" data-name="${esc(it.name)}">删除</button></span></div>`).join('')
-    :voidHtml(account&&account.signedIn?null:['account','去登录'],true))+
+    :voidHtml(null,true))+
    `<div class="seg"><button class="xbtn" id="subNative">原生管理</button><button class="xbtn" data-close>关闭</button></div>`);
   const add=async(hidden)=>{const name=$('#subName').value.trim();if(!name)return;
    try{await call('subscriptionAction',{action:'add',name,hidden});toast('已添加');subsSheet()}
@@ -513,7 +491,7 @@ async function subsSheet(){
   sh.querySelectorAll('[data-subd]').forEach(b=>b.onclick=async()=>{
    await call('subscriptionAction',{action:'delete',id:b.dataset.subd,name:b.dataset.name});
    subsSheet()});
- }catch(e){sheet(errHtml(e.message,[['account','去登录'],['subs','重试']]))}}
+ }catch(e){sheet(errHtml(e.message,[['subs','重试']]))}}
 function favCatsSheet(){
  const cats=favCats.length?favCats:Array.from({length:10},(_,i)=>({name:'Favorites '+i,count:0}));
  sheet(`<h1 style="font-size:22px">收藏夹</h1><div class="seg">
@@ -566,11 +544,11 @@ function accountSheet(){
    toast('用户名和密码都要填');return}
   try{account=await call('signIn',
    {username:$('#liUser').value,password:$('#liPass').value});
-   toast('登录成功');closeSheet();updateWheelAccount();render();refreshQuota()}
+   toast('登录成功');closeSheet();render();refreshQuota()}
   catch(e){toast('登录失败：'+e.message)}};
  $('#liWeb').onclick=()=>{call('webLogin',{holy:document.body.classList.contains('holy')})};
  $('#liGuest').onclick=async()=>{account=await call('guest',{});
-  toast('游客模式 · e-hentai');closeSheet();updateWheelAccount();render()};
+  toast('游客模式 · e-hentai');closeSheet();render()};
  $('#liReg').onclick=()=>call('browser',{url:'https://forums.e-hentai.org/index.php?act=Reg&CODE=00'});
  $('#liCookie').onclick=()=>{
   sheet(`<h1 style="font-size:22px">Cookie 登录</h1>
@@ -965,6 +943,10 @@ async function settingsPage(idx){
  const val=r=>vals[r[0]]!==undefined?vals[r[0]]:r[3];
  sub(`<h1 style="font-size:22px">${esc(title)}</h1>
   <div class="xbar"><button data-subback>← 返回设置</button></div>`+
+  (idx===0?`<button class="row" id="setAccount" style="--i:0;display:block;padding:16px">
+    <span class="setrow"><span>账号</span><span class="val">${esc(account&&account.signedIn?(account.displayName||'已登录'):account&&account.guest?'游客':'未登录')}</span></span></button>
+   <button class="row" id="setSite" style="--i:1;display:block;padding:16px">
+    <span class="setrow"><span>站点切换</span><span class="val">${account&&account.site===1?'exhentai':'e-hentai'}</span></span></button>`:'')+
   rowsDef.map((r,k)=>{
    const[key,label,type]=r;let right='';
    if(type==='bool')right=`<span class="val">${val(r)?'开':'关'}</span>`;
@@ -977,6 +959,8 @@ async function settingsPage(idx){
     <span class="setrow"><span>${esc(label)}</span>${right}</span></button>`}).join(''));
  const s=$('#sub');
  s.querySelector('[data-subback]').onclick=closeSub;
+ const sa=$('#setAccount');if(sa)sa.onclick=accountSheet;
+ const ss=$('#setSite');if(ss)ss.onclick=()=>xAction('site');
  s.querySelectorAll('[data-set]').forEach(b=>b.onclick=async()=>{
   const r=rowsDef[+b.dataset.set];const[key,label,type]=r;
   if(type==='bool'){const nv=!val(r);
@@ -1006,7 +990,7 @@ async function settingsPage(idx){
   else if(type==='url'){call('browser',{url:r[3]})}
   else if(type==='action'&&r[3]==='signOut'){
    confirmSheet('退出登录？',async()=>{account=await call('signOut',{});
-    quota=null;closeSub();render();refreshQuota()})}
+    quota=null;closeSub();firstRunStep()})}
   else if(type==='info'){toast(key==='version'?'EhviewerProMax '+((account&&account.versionName)||''):key==='check_for_updates'?'ProMax 不走 SXJ 上游更新，新版本见 Forge 构建页':'本应用与 E-Hentai 无关')}
  })}
 // ---- list gestures (design thresholds verbatim: 14 / 90 / edge 24 / 60) ----
@@ -1035,7 +1019,7 @@ list.addEventListener('click',e=>{
 // stacked dialogs. Light face keeps its own angel-wheel world.
 let firstStep=null;
 const firstPending=()=>account&&(account.showWarning||account.askAnalytics
- ||account.selectSite||(account.needSignIn&&!account.signedIn));
+ ||account.selectSite||((account.needSignIn||account.site===1)&&!account.signedIn));
 function firstShell(step,title,inner){
  firstStep=step;const f=$('#first');
  f.innerHTML=`<svg class="g fsig" viewBox="0 0 200 200">${SIG}</svg>
@@ -1069,7 +1053,7 @@ function firstRunStep(){
   const done=async site=>{account=await call('firstRun',{step:'site',site});firstRunStep()};
   $('#frE').onclick=()=>done(0);$('#frEx').onclick=()=>done(1);
   return}
- if(account.needSignIn&&!account.signedIn){
+ if((account.needSignIn||account.site===1)&&!account.signedIn){
   firstShell('登录','登录',`
    <input class="field" id="liUser" placeholder="用户名" autocomplete="username">
    <input class="field" id="liPass" type="password" placeholder="密码" autocomplete="current-password">
@@ -1082,11 +1066,11 @@ function firstRunStep(){
    toast('用户名和密码都要填');return}
   try{account=await call('signIn',
     {username:$('#liUser').value,password:$('#liPass').value});
-    toast('登录成功');updateWheelAccount();finishFirst()}
+    toast('登录成功');finishFirst()}
    catch(e){toast('登录失败：'+e.message)}};
   $('#liWeb').onclick=()=>call('webLogin',{holy:document.body.classList.contains('holy')});
   $('#liGuest').onclick=async()=>{account=await call('guest',{});
-   toast('游客模式 · e-hentai');updateWheelAccount();finishFirst()};
+   toast('游客模式 · e-hentai');finishFirst()};
   $('#liReg').onclick=()=>call('browser',{url:'https://forums.e-hentai.org/index.php?act=Reg&CODE=00'});
   $('#liCookie').onclick=()=>{
    sheet(`<h1 style="font-size:22px">Cookie 登录</h1>
@@ -1098,7 +1082,7 @@ function firstRunStep(){
    $('#ckGo').onclick=async()=>{try{account=await call('cookieSignIn',
      {memberId:$('#ckId').value.trim(),passHash:$('#ckHash').value.trim(),
       igneous:$('#ckIg').value.trim()});
-     if(account.signedIn){toast('登录成功');closeSheet();updateWheelAccount();finishFirst()}
+     if(account.signedIn){toast('登录成功');closeSheet();finishFirst()}
      else toast('Cookie 未通过验证')}
     catch(e){toast('失败：'+e.message)}}};
   return}
@@ -1112,7 +1096,7 @@ window.__back=()=>{
  if($('#sub').classList.contains('on')){closeSub();return true}
  if(wheel.classList.contains('on')){wheel.classList.remove('on');return true}
  return false};
-window.__resume=()=>{call('state',{}).then(s=>{account=s;updateWheelAccount();
+window.__resume=()=>{call('state',{}).then(s=>{account=s;
  if(firstStep==='登录'&&account.signedIn)finishFirst();
  else if(account.signedIn&&$('#sheet').classList.contains('on')
   &&$('#liGo')){closeSheet();render();refreshQuota()}}).catch(()=>{})};
@@ -1146,7 +1130,7 @@ async function init(){
  catch(e){list.innerHTML=`<h1>${N[cur]}</h1>`+errHtml(e.message,[['initRetry','重试']]);
   const b=list.querySelector('[data-x="initRetry"]');
   if(b)b.onclick=init;return}
- updateWheelAccount();
+ 
  if(firstPending())firstRunStep();else{render();refreshQuota()}}
 init();
 
